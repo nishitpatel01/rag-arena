@@ -65,18 +65,18 @@ const mkModel = (
 
 const LIVE_CATALOG: ModelsResponse = {
   models: [
-    mkModel("gemini-4-argon", "vertex_gemini", ["synthesis", "judge"]),
+    mkModel("gemini-4-neon", "vertex_gemini", ["synthesis", "judge"]),
     mkModel("gemini-3.8-flash", "vertex_gemini", ["synthesis", "judge"]),
     mkModel("claude-opus-5-5", "anthropic_vertex", ["synthesis", "judge"]),
     mkModel(MANAGED_SUMMARY_MODEL, "vertex_ai_search", ["synthesis"], { allowed_levels: ["managed_vertex"] }),
     mkModel(RAG_ENGINE_GROUNDED_MODEL, "vertex_rag_engine", ["synthesis"], { allowed_levels: ["rag_engine"] }),
   ],
-  defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+  defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
   demo_mode: "live",
   recorded_pairs: [
     {
       engine: "rag_engine",
-      synthesis_model: "gemini-4-argon",
+      synthesis_model: "gemini-4-neon",
       judge_model: "claude-opus-5-5",
       question_ids: ["q_exact_clin_lookup"],
     },
@@ -286,7 +286,7 @@ test("model compatibility, replay gate, enabled gate, and wire serialization", (
   const adkSpec = defaultPresetSpec("level4_agentic");
   assert.match(modelRestrictionForSpec(claudeEntry, adkSpec) ?? "", /Gemini/i);
   assert.match(
-    validateModelsForSpec(LIVE_CATALOG, { synthesis: "claude-opus-5-5", judge: "gemini-4-argon" }, adkSpec) ?? "",
+    validateModelsForSpec(LIVE_CATALOG, { synthesis: "claude-opus-5-5", judge: "gemini-4-neon" }, adkSpec) ?? "",
     /Gemini/i,
   );
 
@@ -296,7 +296,7 @@ test("model compatibility, replay gate, enabled gate, and wire serialization", (
     replayCatalog,
     ragPreset,
     "q_exact_clin_lookup",
-    { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" },
+    { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" },
   );
   assert.equal(presetGate.blockedReason, null);
 
@@ -304,7 +304,7 @@ test("model compatibility, replay gate, enabled gate, and wire serialization", (
     replayCatalog,
     ragReranked,
     "q_exact_clin_lookup",
-    { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" },
+    { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" },
   );
   assert.match(customGate.blockedReason ?? "", /Custom component recipes require Live mode/);
 
@@ -328,7 +328,7 @@ test("model compatibility, replay gate, enabled gate, and wire serialization", (
     { synthesis: RAG_ENGINE_GROUNDED_MODEL, judge: "claude-opus-5-5" },
     ragReranked,
   );
-  assert.equal(coercedSel.synthesis, "gemini-4-argon");
+  assert.equal(coercedSel.synthesis, "gemini-4-neon");
   assert.equal(coercedSel.judge, "claude-opus-5-5");
 
   // Spec picker details surface recipe-restricted models in blockedModels

@@ -38,8 +38,8 @@ from app.recording.store import (
 from fakes import fake_clients, live_settings, run
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
-PAIR = ("gemini-4-argon", "claude-opus-5-5")
-DEV_FIXTURE = _PROJECT_ROOT / "data" / "recordings" / "_dev" / "level1_naive" / "gemini-4-argon__claude-opus-5-5" / "dev_q01.json"
+PAIR = ("gemini-4-neon", "claude-opus-5-5")
+DEV_FIXTURE = _PROJECT_ROOT / "data" / "recordings" / "_dev" / "level1_naive" / "gemini-4-neon__claude-opus-5-5" / "dev_q01.json"
 _RECORDINGS_ROOT = DEV_FIXTURE.parents[3]
 _DEV_QUERY = "What is the hourly labor rate for CLIN-0004-AB and did an amendment change it?"
 
@@ -86,7 +86,7 @@ def test_generate_dev_fixture_from_mocked_live_run() -> None:
     regenerate = os.environ.get("REGENERATE_DEV_FIXTURES", "").strip() == "1"
     root = _RECORDINGS_ROOT if regenerate else Path(tempfile.mkdtemp(prefix="rag_arena_devfix_"))
     path = record_run(RecordingStore(root, allow_dev_fixtures=True), recording)
-    assert path == root / "_dev" / "level1_naive" / "gemini-4-argon__claude-opus-5-5" / "dev_q01.json" and path.is_file()
+    assert path == root / "_dev" / "level1_naive" / "gemini-4-neon__claude-opus-5-5" / "dev_q01.json" and path.is_file()
     doc = json.loads(path.read_text(encoding="utf-8"))
     assert doc["header"]["synthetic_dev_fixture"] is True
     for key in ("recorded_at", "project_id", "demo_mode", "model_ids", "git_sha", "app_version"):
@@ -160,7 +160,7 @@ def test_replay_refuses_unknown_questions_and_dev_fixtures_without_opt_in() -> N
     try:
         run(engine.run_query("adhoc question", question_id="q_missing", solicitation_filter=None, emitter=emitter))
     except ReplayUnavailableError as exc:
-        assert str(exc) == "No recording for question q_missing with synthesis=gemini-4-argon, judge=claude-opus-5-5 in replay mode"
+        assert str(exc) == "No recording for question q_missing with synthesis=gemini-4-neon, judge=claude-opus-5-5 in replay mode"
     else:
         raise AssertionError("DID NOT RAISE ReplayUnavailableError")
     with pytest.raises(ReplayUnavailableError, match="question_id missing"):

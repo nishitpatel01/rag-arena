@@ -1,29 +1,29 @@
 {
   "header": {
     "format_version": 1,
-    "recorded_at": "2026-11-03T17:03:55.258Z",
+    "recorded_at": "2026-12-08T16:37:50.479Z",
     "project_id": "${GCP_PROJECT_ID}",
     "demo_mode": "record",
     "synthesis_model": "vertex-rag-engine-grounded",
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "vertex-rag-engine-grounded",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "text-embedding-005",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
     },
-    "git_sha": "8e4a18873722f0a8c739d191d28f9be35d883287",
-    "app_version": "1.2.0",
+    "git_sha": "c017c6352ebdc919c25629afb6c8ee6ece2cd24c",
+    "app_version": "1.6.5",
     "engine": "rag_engine",
     "question_id": "q_zero_trust_pep_diagram",
     "query": "Based on the NIST SP 800-207 Zero Trust Architecture diagram in Solicitation 03 (02_Zero_Trust_Architecture_Specs.pdf), how do the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact before granting enclave access?",
-    "run_id": "run_e93d2bec8d8e"
+    "run_id": "run_0ea074a5ae96"
   },
   "events": [
     {
       "event": "stage_started",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "query_prep",
       "label": "Query preparation (acronym expansion)",
@@ -97,12 +97,12 @@
           }
         ]
       },
-      "ts": "2026-11-03T17:03:06.776Z",
+      "ts": "2026-12-08T16:37:22.132Z",
       "t_rel_ms": 0
     },
     {
       "event": "stage_completed",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "query_prep",
       "duration_ms": 0,
@@ -117,12 +117,12 @@
         ],
         "sent_to": "Vertex AI RAG Engine query.text"
       },
-      "ts": "2026-11-03T17:03:06.776Z",
+      "ts": "2026-12-08T16:37:22.132Z",
       "t_rel_ms": 0
     },
     {
       "event": "stage_started",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "retrieve",
       "label": "Vertex AI RAG Engine (:retrieveContexts)",
@@ -147,15 +147,15 @@
           }
         }
       },
-      "ts": "2026-11-03T17:03:06.777Z",
+      "ts": "2026-12-08T16:37:22.132Z",
       "t_rel_ms": 0
     },
     {
       "event": "stage_completed",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "retrieve",
-      "duration_ms": 1019,
+      "duration_ms": 997,
       "payload": {
         "api_request": {
           "vertexRagStore": {
@@ -176,7 +176,7 @@
         "location": "us-central1",
         "embedding_model": "text-embedding-005",
         "rows_returned": 10,
-        "api_ms": 1019,
+        "api_ms": 996,
         "attempts": 1,
         "retrieval_api_fee_usd": 0.0,
         "query_embedding_tokens": "managed internally by Vertex AI RAG Engine",
@@ -304,18 +304,18 @@
           }
         ]
       },
-      "ts": "2026-11-03T17:03:07.796Z",
-      "t_rel_ms": 1020
+      "ts": "2026-12-08T16:37:23.130Z",
+      "t_rel_ms": 998
     },
     {
       "event": "stage_started",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "synthesize",
       "label": "VertexRagStore grounded synthesis",
-      "service": "Vertex AI \u00b7 Gemini 4 Argon + VertexRagStore",
+      "service": "Vertex AI \u00b7 Gemini 4 Neon + VertexRagStore",
       "request": {
-        "model": "gemini-4-argon",
+        "model": "gemini-4-neon",
         "pseudo_model": "vertex-rag-engine-grounded",
         "location": "global",
         "corpus": "ragCorpora/${RAG_ENGINE_CORPUS_ID}",
@@ -323,35 +323,35 @@
         "thinking_level": "HIGH",
         "method": "models.generate_content (VertexRagStore tool)"
       },
-      "ts": "2026-11-03T17:03:07.797Z",
-      "t_rel_ms": 1021
+      "ts": "2026-12-08T16:37:23.131Z",
+      "t_rel_ms": 999
     },
     {
       "event": "stage_completed",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "synthesize",
-      "duration_ms": 43781,
+      "duration_ms": 22160,
       "payload": {
         "model": "vertex-rag-engine-grounded",
-        "underlying_gemini_model": "gemini-4-argon",
+        "underlying_gemini_model": "gemini-4-neon",
         "provider": "vertex_rag_engine",
         "corpus": "ragCorpora/${RAG_ENGINE_CORPUS_ID}",
         "thinking_level": "HIGH",
-        "prompt_tokens": 366,
-        "output_tokens": 549,
-        "thinking_tokens": 827,
+        "prompt_tokens": 369,
+        "output_tokens": 473,
+        "thinking_tokens": 850,
         "grounding_chunks_count": 1,
         "stop_reason": "STOP",
-        "response_id": "yxPqaqzzNOjM5OMP3cOvgQU",
-        "answer": "Based on the NIST SP 800-207 Zero Trust Control Plane & PEP Topology diagram and specification (Section `ZTA-NIST-800-207`, Exhibit A) in Solicitation `SOL-2026-SEC-03`, the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact through the following Zero Trust Enforcement Flow before granting access to the Protected Enterprise Enclave (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1):\n\n1. **Control Plane Evaluation and Token Minting (PE $\\rightarrow$ PA):** When an untrusted subject and device initiate a request, the **Policy Engine (PE)** evaluates continuous device posture, BeyondCorp context-aware access levels, and Chronicle threat intelligence feeds (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). Following this evaluation, the PE signals the **Policy Administrator (PA)** to mint short-lived mTLS / OIDC session tokens (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n2. **Data Plane Verification and Access Enforcement (PA $\\rightarrow$ PEP):** The **Policy Enforcement Point (PEP)**\u2014implemented via BeyondCorp Identity-Aware Proxy (IAP) and Envoy Service Mesh (mTLS Mesh) ingress gateways\u2014terminates all untrusted traffic (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). The PEP permits per-request access to protected enterprise enclave resources only upon verification from the **Policy Administrator (PA)** (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n3. **Continuous Telemetry (PEP $\\rightarrow$ SIEM):** Every allow or deny decision enforced by the PEP is continuously streamed to the Google SecOps SIEM (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1)."
+        "response_id": "QzIYa5OtDPzyptQPpYnr4QE",
+        "answer": "Based on Exhibit A (`ZTA-NIST-800-207`) in `02_Zero_Trust_Architecture_Specs.pdf` (Page 1), the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact through the following Zero Trust enforcement flow before granting access to the Protected Enterprise Enclave:\n\n1. **Control Plane Evaluation (PE to PA):** The Policy Engine (PE) evaluates continuous device posture, BeyondCorp context-aware access levels, and Chronicle threat intelligence feeds (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). Based on this context evaluation, the PE signals the Policy Administrator (PA) to mint short-lived mTLS / OIDC session tokens (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n2. **Data Plane Enforcement (PA to PEP):** At the Data Plane Policy Enforcement Point (PEP), Identity-Aware Proxy (IAP) and Envoy Service Mesh ingress gateways (BeyondCorp IAP + mTLS Mesh) terminate all untrusted traffic from the untrusted subject and device (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). The PEP permits per-request access to protected enterprise enclave resources only upon verification by the PA (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n3. **Continuous Telemetry:** Every allow/deny decision made by the PEP streams continuously to Google SecOps SIEM (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1)."
       },
-      "ts": "2026-11-03T17:03:51.579Z",
-      "t_rel_ms": 44803
+      "ts": "2026-12-08T16:37:45.291Z",
+      "t_rel_ms": 23159
     },
     {
       "event": "stage_started",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
@@ -362,40 +362,40 @@
         "judge_provider": "anthropic_vertex",
         "judge_model": "claude-opus-5-5",
         "judge_location": "global",
-        "max_tokens": 1024,
-        "reference_answer_used": true
+        "reference_answer_used": true,
+        "max_tokens": 1024
       },
-      "ts": "2026-11-03T17:03:51.580Z",
-      "t_rel_ms": 44803
+      "ts": "2026-12-08T16:37:45.291Z",
+      "t_rel_ms": 23159
     },
     {
       "event": "stage_completed",
-      "run_id": "run_e93d2bec8d8e",
+      "run_id": "run_0ea074a5ae96",
       "engine": "rag_engine",
       "stage": "evaluate",
-      "duration_ms": 3678,
+      "duration_ms": 5187,
       "payload": {
         "judge_provider": "anthropic_vertex",
         "judge_model": "claude-opus-5-5",
         "judge_location": "global",
         "groundedness": 0.97,
-        "qa_relevance": 0.97,
+        "qa_relevance": 0.96,
         "context_precision": 0.35,
         "reference_answer_used": true,
-        "input_tokens": 6828,
-        "output_tokens": 274,
-        "judge_cost_usd": 0.032792,
-        "rationale": "Every claim in the candidate answer (PE evaluation inputs, PA minting short-lived mTLS/OIDC tokens, PEP via IAP and Envoy mesh permitting per-request access upon PA verification, telemetry to Google SecOps SIEM) is directly supported by the ZTA-NIST-800-207 exhibit, with only minor interpretive phrasing such as 'continuously streamed'. The answer fully matches the reference answer's flow and components. Only the first chunk is directly relevant and one other SEC-03 chunk is tangential, while the remaining chunks come from unrelated solicitations or external filings (Bank of America, Elephant T",
-        "judge_response_id": "msg_vrtx_011CggMekqM7GfCG43DsSpsi"
+        "input_tokens": 6822,
+        "output_tokens": 401,
+        "judge_cost_usd": 0.035308,
+        "rationale": "Every claim in the candidate answer, including PE evaluation inputs, PA token minting, PEP termination via IAP/Envoy with PA verification, and SIEM telemetry, is directly supported by the ZTA-NIST-800-207 exhibit chunk. The answer fully addresses the PE-PA-PEP interaction and aligns closely with the reference answer. The relevant exhibit is ranked first, but most other retrieved chunks are off-topic, including other solicitations, SLA matrices, and unrelated Bank of America and Elephant Talk text.",
+        "judge_response_id": "msg_vrtx_011ChpayNMXQWRodoUgvcvUh"
       },
-      "ts": "2026-11-03T17:03:55.258Z",
-      "t_rel_ms": 48482
+      "ts": "2026-12-08T16:37:50.479Z",
+      "t_rel_ms": 28346
     }
   ],
   "result": {
     "engine_id": "rag_engine",
-    "engine_label": "Level 6: Managed Vertex AI RAG Engine",
-    "answer": "Based on the NIST SP 800-207 Zero Trust Control Plane & PEP Topology diagram and specification (Section `ZTA-NIST-800-207`, Exhibit A) in Solicitation `SOL-2026-SEC-03`, the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact through the following Zero Trust Enforcement Flow before granting access to the Protected Enterprise Enclave (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1):\n\n1. **Control Plane Evaluation and Token Minting (PE $\\rightarrow$ PA):** When an untrusted subject and device initiate a request, the **Policy Engine (PE)** evaluates continuous device posture, BeyondCorp context-aware access levels, and Chronicle threat intelligence feeds (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). Following this evaluation, the PE signals the **Policy Administrator (PA)** to mint short-lived mTLS / OIDC session tokens (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n2. **Data Plane Verification and Access Enforcement (PA $\\rightarrow$ PEP):** The **Policy Enforcement Point (PEP)**\u2014implemented via BeyondCorp Identity-Aware Proxy (IAP) and Envoy Service Mesh (mTLS Mesh) ingress gateways\u2014terminates all untrusted traffic (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). The PEP permits per-request access to protected enterprise enclave resources only upon verification from the **Policy Administrator (PA)** (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n3. **Continuous Telemetry (PEP $\\rightarrow$ SIEM):** Every allow or deny decision enforced by the PEP is continuously streamed to the Google SecOps SIEM (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).",
+    "engine_label": "Level 2: Managed Vertex AI RAG Engine",
+    "answer": "Based on Exhibit A (`ZTA-NIST-800-207`) in `02_Zero_Trust_Architecture_Specs.pdf` (Page 1), the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact through the following Zero Trust enforcement flow before granting access to the Protected Enterprise Enclave:\n\n1. **Control Plane Evaluation (PE to PA):** The Policy Engine (PE) evaluates continuous device posture, BeyondCorp context-aware access levels, and Chronicle threat intelligence feeds (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). Based on this context evaluation, the PE signals the Policy Administrator (PA) to mint short-lived mTLS / OIDC session tokens (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n2. **Data Plane Enforcement (PA to PEP):** At the Data Plane Policy Enforcement Point (PEP), Identity-Aware Proxy (IAP) and Envoy Service Mesh ingress gateways (BeyondCorp IAP + mTLS Mesh) terminate all untrusted traffic from the untrusted subject and device (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). The PEP permits per-request access to protected enterprise enclave resources only upon verification by the PA (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n3. **Continuous Telemetry:** Every allow/deny decision made by the PEP streams continuously to Google SecOps SIEM (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).",
     "citations": [
       {
         "chunk_id": "rag_5823471412009843_p1_5823471412015639",
@@ -821,15 +821,15 @@
       }
     ],
     "agent_steps": [],
-    "latency_ms": 44803,
-    "cost_usd": 0.014492,
+    "latency_ms": 23159,
+    "cost_usd": 0.020952,
     "stage_log": [
       {
         "stage": "query_prep",
         "label": "Query preparation (acronym expansion)",
         "service": "Engine (local)",
         "status": "completed",
-        "started_at": "2026-11-03T17:03:06.776Z",
+        "started_at": "2026-12-08T16:37:22.132Z",
         "duration_ms": 0,
         "request": {},
         "payload": {
@@ -851,8 +851,8 @@
         "label": "Vertex AI RAG Engine (:retrieveContexts)",
         "service": "Vertex AI RAG Engine \u00b7 retrieveContexts",
         "status": "completed",
-        "started_at": "2026-11-03T17:03:06.777Z",
-        "duration_ms": 1019,
+        "started_at": "2026-12-08T16:37:22.132Z",
+        "duration_ms": 997,
         "request": {},
         "payload": {
           "api_request": {
@@ -874,7 +874,7 @@
           "location": "us-central1",
           "embedding_model": "text-embedding-005",
           "rows_returned": 10,
-          "api_ms": 1019,
+          "api_ms": 996,
           "attempts": 1,
           "retrieval_api_fee_usd": 0.0,
           "query_embedding_tokens": "managed internally by Vertex AI RAG Engine",
@@ -1008,34 +1008,34 @@
       {
         "stage": "synthesize",
         "label": "VertexRagStore grounded synthesis",
-        "service": "Vertex AI \u00b7 Gemini 4 Argon + VertexRagStore",
+        "service": "Vertex AI \u00b7 Gemini 4 Neon + VertexRagStore",
         "status": "completed",
-        "started_at": "2026-11-03T17:03:07.797Z",
-        "duration_ms": 43781,
+        "started_at": "2026-12-08T16:37:23.131Z",
+        "duration_ms": 22160,
         "request": {},
         "payload": {
           "model": "vertex-rag-engine-grounded",
-          "underlying_gemini_model": "gemini-4-argon",
+          "underlying_gemini_model": "gemini-4-neon",
           "provider": "vertex_rag_engine",
           "corpus": "ragCorpora/${RAG_ENGINE_CORPUS_ID}",
           "thinking_level": "HIGH",
-          "prompt_tokens": 366,
-          "output_tokens": 549,
-          "thinking_tokens": 827,
+          "prompt_tokens": 369,
+          "output_tokens": 473,
+          "thinking_tokens": 850,
           "grounding_chunks_count": 1,
           "stop_reason": "STOP",
-          "response_id": "yxPqaqzzNOjM5OMP3cOvgQU",
-          "answer": "Based on the NIST SP 800-207 Zero Trust Control Plane & PEP Topology diagram and specification (Section `ZTA-NIST-800-207`, Exhibit A) in Solicitation `SOL-2026-SEC-03`, the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact through the following Zero Trust Enforcement Flow before granting access to the Protected Enterprise Enclave (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1):\n\n1. **Control Plane Evaluation and Token Minting (PE $\\rightarrow$ PA):** When an untrusted subject and device initiate a request, the **Policy Engine (PE)** evaluates continuous device posture, BeyondCorp context-aware access levels, and Chronicle threat intelligence feeds (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). Following this evaluation, the PE signals the **Policy Administrator (PA)** to mint short-lived mTLS / OIDC session tokens (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n2. **Data Plane Verification and Access Enforcement (PA $\\rightarrow$ PEP):** The **Policy Enforcement Point (PEP)**\u2014implemented via BeyondCorp Identity-Aware Proxy (IAP) and Envoy Service Mesh (mTLS Mesh) ingress gateways\u2014terminates all untrusted traffic (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). The PEP permits per-request access to protected enterprise enclave resources only upon verification from the **Policy Administrator (PA)** (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n3. **Continuous Telemetry (PEP $\\rightarrow$ SIEM):** Every allow or deny decision enforced by the PEP is continuously streamed to the Google SecOps SIEM (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1)."
+          "response_id": "QzIYa5OtDPzyptQPpYnr4QE",
+          "answer": "Based on Exhibit A (`ZTA-NIST-800-207`) in `02_Zero_Trust_Architecture_Specs.pdf` (Page 1), the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact through the following Zero Trust enforcement flow before granting access to the Protected Enterprise Enclave:\n\n1. **Control Plane Evaluation (PE to PA):** The Policy Engine (PE) evaluates continuous device posture, BeyondCorp context-aware access levels, and Chronicle threat intelligence feeds (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). Based on this context evaluation, the PE signals the Policy Administrator (PA) to mint short-lived mTLS / OIDC session tokens (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n2. **Data Plane Enforcement (PA to PEP):** At the Data Plane Policy Enforcement Point (PEP), Identity-Aware Proxy (IAP) and Envoy Service Mesh ingress gateways (BeyondCorp IAP + mTLS Mesh) terminate all untrusted traffic from the untrusted subject and device (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1). The PEP permits per-request access to protected enterprise enclave resources only upon verification by the PA (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1).\n3. **Continuous Telemetry:** Every allow/deny decision made by the PEP streams continuously to Google SecOps SIEM (`02_Zero_Trust_Architecture_Specs.pdf`, Page 1)."
         },
         "error_type": null,
         "error": null
       }
     ],
     "usage": {
-      "prompt_tokens": 366,
-      "output_tokens": 549,
+      "prompt_tokens": 369,
+      "output_tokens": 473,
       "embedding_tokens": 0,
-      "thinking_tokens": 827,
+      "thinking_tokens": 850,
       "model": "vertex-rag-engine-grounded",
       "embedding_model": "text-embedding-005"
     },
@@ -1048,18 +1048,18 @@
   "evaluation": {
     "metrics": {
       "groundedness": 0.97,
-      "qa_relevance": 0.97,
+      "qa_relevance": 0.96,
       "context_precision": 0.35
     },
     "judge_model": "claude-opus-5-5",
     "reference_answer_used": true,
-    "duration_ms": 3677,
+    "duration_ms": 5186,
     "judge_provider": "anthropic_vertex",
     "judge_location": "global",
-    "input_tokens": 6828,
-    "output_tokens": 274,
-    "judge_cost_usd": 0.032792,
-    "rationale": "Every claim in the candidate answer (PE evaluation inputs, PA minting short-lived mTLS/OIDC tokens, PEP via IAP and Envoy mesh permitting per-request access upon PA verification, telemetry to Google SecOps SIEM) is directly supported by the ZTA-NIST-800-207 exhibit, with only minor interpretive phrasing such as 'continuously streamed'. The answer fully matches the reference answer's flow and components. Only the first chunk is directly relevant and one other SEC-03 chunk is tangential, while the remaining chunks come from unrelated solicitations or external filings (Bank of America, Elephant T",
-    "judge_response_id": "msg_vrtx_011CggMekqM7GfCG43DsSpsi"
+    "input_tokens": 6822,
+    "output_tokens": 401,
+    "judge_cost_usd": 0.035308,
+    "rationale": "Every claim in the candidate answer, including PE evaluation inputs, PA token minting, PEP termination via IAP/Envoy with PA verification, and SIEM telemetry, is directly supported by the ZTA-NIST-800-207 exhibit chunk. The answer fully addresses the PE-PA-PEP interaction and aligns closely with the reference answer. The relevant exhibit is ranked first, but most other retrieved chunks are off-topic, including other solicitations, SLA matrices, and unrelated Bank of America and Elephant Talk text.",
+    "judge_response_id": "msg_vrtx_011ChpayNMXQWRodoUgvcvUh"
   }
 }

@@ -43,13 +43,13 @@ function setup() {
 }
 
 const runStarted = (run: string, engines: readonly string[]) => ({
-  event: "run_started", run_id: run, engines, demo_mode: "replay", question_id: "q_cross", synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5", ts: T,
+  event: "run_started", run_id: run, engines, demo_mode: "replay", question_id: "q_cross", synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5", ts: T,
 });
 const stageStarted = (run: string, engine: string) => ({ event: "stage_started", run_id: run, engine, stage: "retrieve", label: "retrieve", service: "svc", request: {}, ts: T });
 const evalDone = (run: string, engine: string) => ({
   event: "eval_complete", run_id: run, engine, metrics: { groundedness: 1, qa_relevance: 1, context_precision: 1 }, judge_model: "claude-opus-5-5", reference_answer_used: true, duration_ms: 5, ts: T,
 });
-const COMPARE = { query: "total cost?", questionId: "q_cross", engines: [L2, L4], synthesisModel: "gemini-4-argon", judgeModel: "claude-opus-5-5" };
+const COMPARE = { query: "total cost?", questionId: "q_cross", engines: [L2, L4], synthesisModel: "gemini-4-neon", judgeModel: "claude-opus-5-5" };
 const LEVEL = { query: "clin?", questionId: "q_exact_clin_lookup", engines: [L2] };
 
 const snap = (s: BattleSession): RunSnapshot => s.getSnapshot();
@@ -91,7 +91,7 @@ test("a streaming Compare run shows live progress for the level from the same st
   assert.equal(v.source, "compare");
   assert.equal(v.isStreaming, true);
   assert.equal(v.state.timelines[L4]?.stages.retrieve?.status, "active");
-  assert.deepEqual(runModels(v), { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" });
+  assert.deepEqual(runModels(v), { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" });
   assert.equal(v.state.questionId, "q_cross");
   // L4 finishes while L2 still runs: L4's page stops "streaming", L2's does not.
   t.runs[0].onFrame(evalDone("rc", L4));
@@ -148,7 +148,7 @@ test("viewing a Compare run never writes the stored model preference", () => {
   t.runs[0].onFrame(runStarted("rc", [L2, L4]));
   const v = view(L2, level, compare);
   // The view exposes the run's models for display; nothing in the model layer touches storage.
-  assert.deepEqual(runModels(v), { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" });
+  assert.deepEqual(runModels(v), { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" });
   assert.equal(store.get(MODEL_SELECTION_STORAGE_KEY), before);
   assert.equal(emptyCompareView(1).modelsEdited, false);
 });

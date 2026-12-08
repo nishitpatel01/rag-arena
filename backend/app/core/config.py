@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlsplit
 
-DEFAULT_GEMINI_FAST_MODEL: str = "gemini-4-argon"
-DEFAULT_GEMINI_PRO_MODEL: str = "gemini-4-argon"
+DEFAULT_GEMINI_FAST_MODEL: str = "gemini-4-neon"
+DEFAULT_GEMINI_PRO_MODEL: str = "gemini-4-neon"
 DEFAULT_GEMINI_THINKING_LEVEL: str = "high"
 DEFAULT_EMBEDDING_MODEL: str = "gemini-embedding-2"
 # LLM-as-a-judge: owner decision 2026-10-21 — the judge must be a different model than synthesis (Claude Opus 5.5).
@@ -83,7 +83,7 @@ DEFAULT_LIVE_LEVELS: tuple[str, ...] = (
 DEFAULT_ENABLED_LEVELS: tuple[str, ...] = ALL_LEVEL_IDS
 DEFAULT_MAX_SSE_FRAMES: int = 600
 DEFAULT_INGEST_JOB_TIMEOUT_SECONDS: int = 1800
-DEFAULT_APP_VERSION: str = "1.6.4"  # x-release-please-version
+DEFAULT_APP_VERSION: str = "1.6.5"  # x-release-please-version
 # Level 2 hybrid retrieval + Ranking API bounds (env: HYBRID_CANDIDATE_K, RERANK_TOP_N, RANKING_TIMEOUT_SECONDS).
 DEFAULT_HYBRID_CANDIDATE_K: int = 50
 DEFAULT_RERANK_TOP_N: int = 5
@@ -96,7 +96,7 @@ DEFAULT_AGENT_MAX_TURNS: int = 8
 DEFAULT_AGENT_MAX_TOOL_CALLS_PER_TURN: int = 8
 # Per-turn thinking level of the Level 4 agent (env: AGENT_THINKING_LEVEL). Lower than synthesis by default: an agent
 # run makes several model calls and must finish inside QUERY_TIMEOUT_SECONDS (≤ 120 s); measured with HIGH, a 4-turn
-# Argon run spent 56 s in one turn and exceeded the budget.
+# frontier Gemini run spent 56 s in one turn and exceeded the budget.
 DEFAULT_AGENT_THINKING_LEVEL: str = "low"
 # Per model call HTTP timeout of the agent (env: AGENT_MODEL_CALL_TIMEOUT_SECONDS); a timed-out call is retried once by
 # google-genai (bounded). Measured 2026-10-22: single Flash turns on the global endpoint stalled 74–110 s for ~50

@@ -16,8 +16,8 @@ from app.core.pricing import (
 
 def test_price_table_covers_required_models_with_positive_rates() -> None:
     for model in (
+        "gemini-4-neon",
         "gemini-4-hydrogen",
-        "gemini-4-argon",
         "gemini-4-carbon",
         "claude-sonnet-4-6",
         "claude-opus-5-5",
@@ -30,9 +30,8 @@ def test_price_table_covers_required_models_with_positive_rates() -> None:
         assert price.model == model
         assert price.source.startswith("https://")
         assert price.price_as_of
+    assert (PRICE_TABLE["gemini-4-neon"].input_usd_per_1m, PRICE_TABLE["gemini-4-neon"].output_usd_per_1m) == (3.00, 15.00)
     assert (PRICE_TABLE["gemini-4-hydrogen"].input_usd_per_1m, PRICE_TABLE["gemini-4-hydrogen"].output_usd_per_1m) == (1.50, 7.50)
-    assert PRICE_TABLE["gemini-4-argon"].input_usd_per_1m > 0
-    assert PRICE_TABLE["gemini-4-argon"].output_usd_per_1m > 0
     assert (PRICE_TABLE["gemini-4-carbon"].input_usd_per_1m, PRICE_TABLE["gemini-4-carbon"].output_usd_per_1m) == (2.00, 10.00)
     assert (PRICE_TABLE["claude-sonnet-4-6"].input_usd_per_1m, PRICE_TABLE["claude-sonnet-4-6"].output_usd_per_1m) == (3.00, 15.00)
     assert (PRICE_TABLE["claude-fable-5-2"].input_usd_per_1m, PRICE_TABLE["claude-fable-5-2"].output_usd_per_1m) == (10.00, 50.00)
@@ -42,15 +41,15 @@ def test_price_table_covers_required_models_with_positive_rates() -> None:
 
 
 def test_cost_from_usage_is_linear_in_tokens_and_zero_for_zero_usage() -> None:
-    usage = TokenUsage(prompt_tokens=1_000_000, output_tokens=1_000_000, model="gemini-4-argon")
-    gen = PRICE_TABLE["gemini-4-argon"]
-    assert cost_from_usage(usage, "gemini-4-argon") == pytest.approx(gen.input_usd_per_1m + gen.output_usd_per_1m)
-    assert cost_from_usage(TokenUsage(), "gemini-4-argon") == 0.0
+    usage = TokenUsage(prompt_tokens=1_000_000, output_tokens=1_000_000, model="gemini-4-neon")
+    gen = PRICE_TABLE["gemini-4-neon"]
+    assert cost_from_usage(usage, "gemini-4-neon") == pytest.approx(gen.input_usd_per_1m + gen.output_usd_per_1m)
+    assert cost_from_usage(TokenUsage(), "gemini-4-neon") == 0.0
     with_embed = TokenUsage(
         prompt_tokens=0, output_tokens=0, embedding_tokens=2_000_000, embedding_model="gemini-embedding-2"
     )
     emb = PRICE_TABLE["gemini-embedding-2"]
-    assert cost_from_usage(with_embed, "gemini-4-argon") == pytest.approx(2 * emb.input_usd_per_1m)
+    assert cost_from_usage(with_embed, "gemini-4-neon") == pytest.approx(2 * emb.input_usd_per_1m)
 
 
 def test_unknown_model_raises_and_no_tier_multipliers_exist() -> None:

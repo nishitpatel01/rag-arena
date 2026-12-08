@@ -137,7 +137,7 @@ test("transcription box title is honest about the layout source", () => {
 
 test("diagram transcription: full text from retrieved_chunks by chunk_id; excerpt fallback flagged", () => {
   const citation = { chunk_id: "c_diag", excerpt: "Architecture Specification … [DIAGRAM transcription] Diagram: VECTOR DIAGRAM …" };
-  const full = "Architecture Specification ARCH-TOPOLOGY-01\n[DIAGRAM transcription · gemini-4-argon]\n" + "- component (box)\n".repeat(80);
+  const full = "Architecture Specification ARCH-TOPOLOGY-01\n[DIAGRAM transcription · gemini-4-neon]\n" + "- component (box)\n".repeat(80);
   const chunks = [{ chunk_id: "other", content: "nope" }, { chunk_id: "c_diag", content: full }];
   assert.deepEqual(diagramTranscription(citation, chunks), { text: full, full: true });
   assert.deepEqual(diagramTranscription(citation, [{ chunk_id: "other", content: "nope" }]), { text: citation.excerpt, full: false }, "no match → excerpt");
@@ -218,7 +218,7 @@ test("synthesize: authority header objects keep context order with supersedes ch
   assert.ok(v.elementMix);
   assert.equal(elementMixLine(v.elementMix), "DIAGRAM 1 · TEXT 4", "known order, only reported types");
   assert.deepEqual(elementMixSegments(v.elementMix).map((s) => [s.type, s.fraction]), [["diagram", 0.2], ["narrative_text", 0.8]]);
-  assert.equal(parseSynthesizeL3({ model: "gemini-4-argon", prompt_tokens: 10 }), null, "Level 1–2 synthesize payload → generic view");
+  assert.equal(parseSynthesizeL3({ model: "gemini-4-neon", prompt_tokens: 10 }), null, "Level 1–2 synthesize payload → generic view");
   const odd = parseSynthesizeL3({ element_mix: { figure: 2, table: -1 } });
   assert.deepEqual(odd?.elementMix, [["figure", 2]], "unknown types verbatim, invalid counts dropped");
   assert.equal(elementMixLine(odd?.elementMix ?? []), "FIGURE 2");
@@ -235,7 +235,7 @@ test("ingest parse summary: published contract (vision_pages[], failures, proces
     vision_failed_pages: [{ doc_name: "07.pdf", page: 3, reason: "vector drawings", status: "failed", error_type: "VisionTranscriptionError", error: "no labelled components" }],
     layout_source_counts: { documentai_layout: 517, gemini_vision: 2, bad: "x" },
     docai_ms: 61234, vision_ms: 17100,
-    processor_version: "pretrained-layout-parser-v1.5-2025-08-25", processor_version_channel: "release candidate (preview)", vision_model: "gemini-4-argon",
+    processor_version: "pretrained-layout-parser-v1.5-2025-08-25", processor_version_channel: "release candidate (preview)", vision_model: "gemini-4-neon",
     truncated: true,
   });
   assert.ok(v);

@@ -138,8 +138,8 @@ def test_settings_default_to_2026_models_and_replay_mode():
     assert settings.demo_mode in ("replay", "live")
     assert "2.0" not in settings.gemini_fast_model
     assert "3.1" not in settings.gemini_fast_model
-    assert settings.gemini_fast_model == "gemini-4-argon"
-    assert settings.gemini_pro_model == "gemini-4-argon"
+    assert settings.gemini_fast_model == "gemini-4-neon"
+    assert settings.gemini_pro_model == "gemini-4-neon"
     assert settings.gemini_thinking_level == "high"
     assert settings.text_embedding_model == "gemini-embedding-2"
     assert settings.multimodal_embedding_model == "gemini-embedding-2"

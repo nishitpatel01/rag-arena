@@ -38,7 +38,7 @@
         },
         {
           "type": "json",
-          "path": "data/recordings/_dev/level1_naive/gemini-4-argon__claude-opus-5-5/dev_q01.json",
+          "path": "data/recordings/_dev/level1_naive/gemini-4-neon__claude-opus-5-5/dev_q01.json",
           "jsonpath": "$.header.app_version"
         }
       ]

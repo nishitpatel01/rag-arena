@@ -232,7 +232,7 @@ def test_level2_result_flags_cost_and_citations_follow_rerank_order() -> None:
     assert result.flags == EngineFlags(reranker_used=True, adk_runner_used=False, layout_source="pymupdf")
     assert [c.chunk_id for c in result.retrieved_chunks] == [_ROWS[2]["chunk_id"], _ROWS[1]["chunk_id"], _ROWS[0]["chunk_id"]]
     assert result.citations[0].chunk_id == _ROWS[2]["chunk_id"] and result.retrieved_chunks[0].tier_profile == "hybrid"
-    expected = round(cost_from_usage(result.usage, "gemini-4-argon") + rank_cost_usd(rank_billed_counts(3)), 8)
+    expected = round(cost_from_usage(result.usage, "gemini-4-neon") + rank_cost_usd(rank_billed_counts(3)), 8)
     assert result.cost_usd == expected and rank_cost_usd(1) == 0.001
     assert rank_billed_counts(50) == 1 and rank_billed_counts(132) == 2 and rank_billed_counts(401) == 5
     assert [s.stage for s in result.stage_log] == ["query_prep", "embed_query", "retrieve", "rerank", "synthesize"]
@@ -260,7 +260,7 @@ def test_empty_hybrid_tier_fails_loud_in_retrieve() -> None:
 
 def test_level2_accepts_any_catalog_synthesis_model() -> None:
     settings = live_settings(enabled_levels=("level1_naive", "level2_hybrid"))
-    for synth, judge in (("gemini-3.8-flash", "claude-opus-5-5"), ("claude-fable-5-1", "gemini-4-argon")):
+    for synth, judge in (("gemini-3.8-flash", "claude-opus-5-5"), ("claude-fable-5-1", "gemini-4-neon")):
         engine = build_engine("level2_hybrid", settings, load_catalog(settings).select(synth, judge))
         assert isinstance(engine, Level2HybridEngine) and engine.synthesis_model.id == synth
     result, *_ = _run_level2(synthesis="gemini-3.8-flash")
@@ -363,4 +363,4 @@ def test_judge_and_synthesis_see_exactly_the_reranked_top_n_that_citations_come_
     synth_prompt = next(c for c in genai.calls if c[0] == "generate_content")[1]["contents"]
     assert _ROWS[0]["content"] not in synth_prompt and _ROWS[2]["content"] in synth_prompt
     done = {e["stage"]: e for e in emitter.events if e["event"] == "stage_completed"}
-    assert done["rerank"]["payload"]["candidates_out"] == 2 and done["synthesize"]["payload"]["model"] == "gemini-4-argon"
+    assert done["rerank"]["payload"]["candidates_out"] == 2 and done["synthesize"]["payload"]["model"] == "gemini-4-neon"

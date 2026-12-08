@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-4-hydrogen",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -208,7 +208,7 @@
       "engine": "level4_agentic",
       "stage": "agent_turn",
       "label": "ADK agent loop (tools)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+      "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
       "request": {
         "framework": "google-adk",
         "agent": "LlmAgent",
@@ -218,7 +218,7 @@
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "LOW",
-        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results \u2014 never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs \u2014 report the superseded and the governing value. check_amendments is authoritative for amendment lookups: when it returns zero amendments (no amendments found), the base clause governs \u2014 do NOT call search_procurement_corpus again just to hunt for amendments.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
+        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results — never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs — report the superseded and the governing value. check_amendments is authoritative for amendment lookups: when it returns zero amendments (no amendments found), the base clause governs — do NOT call search_procurement_corpus again just to hunt for amendments.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
         "tools": [
           "search_procurement_corpus",
           "check_amendments",
@@ -354,7 +354,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 45/45 RRF candidates \u00b7 top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9442) \u00b7 44.3 MB scanned",
+      "tool_result_summary": "5 chunks of 45/45 RRF candidates · top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9442) · 44.3 MB scanned",
       "duration_ms": 1505,
       "status": "ok",
       "tokens": null,
@@ -372,7 +372,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 47/47 RRF candidates \u00b7 top 05_SLA_and_QASP_Requirements.pdf p.1 (0.659) \u00b7 44.3 MB scanned",
+      "tool_result_summary": "5 chunks of 47/47 RRF candidates · top 05_SLA_and_QASP_Requirements.pdf p.1 (0.659) · 44.3 MB scanned",
       "duration_ms": 1787,
       "status": "ok",
       "tokens": null,
@@ -390,7 +390,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names CLIN-0001-AA in solicitation_01 \u00b7 7.3 MB scanned",
+      "tool_result_summary": "no amendment row names CLIN-0001-AA in solicitation_01 · 7.3 MB scanned",
       "duration_ms": 635,
       "status": "ok",
       "tokens": null,
@@ -408,7 +408,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names CLIN-0002-AA in solicitation_01 \u00b7 7.3 MB scanned",
+      "tool_result_summary": "no amendment row names CLIN-0002-AA in solicitation_01 · 7.3 MB scanned",
       "duration_ms": 714,
       "status": "ok",
       "tokens": null,
@@ -499,7 +499,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names SLA-4.2 in solicitation_01 \u00b7 7.3 MB scanned",
+      "tool_result_summary": "no amendment row names SLA-4.2 in solicitation_01 · 7.3 MB scanned",
       "duration_ms": 636,
       "status": "ok",
       "tokens": null,
@@ -560,7 +560,7 @@
       "turn_index": 3,
       "kind": "tool_call",
       "tool_name": "verify_citations",
-      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal\"], \"draft_answer\": \"In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\\n\\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee.\\n   - Service Credit: $45,000 \u00d7 25% = **$11,250.00**.\\n\\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes = **$25,000.00** (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee.\\n   - Service Credit: $25,000 \u00d7 10% = **$2,500.00**.\\n\\n**Combined SLA Service Credit:** $11,25\u2026",
+      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal\"], \"draft_answer\": \"In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\\n\\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee.\\n   - Service Credit: $45,000 × 25% = **$11,250.00**.\\n\\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes = **$25,000.00** (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee.\\n   - Service Credit: $25,000 × 10% = **$2,500.00**.\\n\\n**Combined SLA Service Credit:** $11,25…",
       "tool_result_summary": null,
       "duration_ms": null,
       "tokens": null,
@@ -578,7 +578,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "16 claims checked \u00b7 3 unsupported ($25,000.00, $25,000, $2,500.00)",
+      "tool_result_summary": "16 claims checked · 3 unsupported ($25,000.00, $25,000, $2,500.00)",
       "duration_ms": 0,
       "status": "ok",
       "tokens": null,
@@ -621,7 +621,7 @@
       "turn_index": 4,
       "kind": "tool_call",
       "tool_name": "verify_citations",
-      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal\"], \"draft_answer\": \"In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\\n\\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 \u00d7 25% = **$11,250.00**).\\n\\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 \u00d7 $1,250 \u00d7 10%).\\n\\n**Combined SLA Service Credit:** **$13,750.00**.\\n\\nCITED_CHUNK_IDS: solicitation_01_04_pricing_schedule_clins\u2026",
+      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal\", \"solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal\"], \"draft_answer\": \"In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\\n\\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 × 25% = **$11,250.00**).\\n\\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 × $1,250 × 10%).\\n\\n**Combined SLA Service Credit:** **$13,750.00**.\\n\\nCITED_CHUNK_IDS: solicitation_01_04_pricing_schedule_clins…",
       "tool_result_summary": null,
       "duration_ms": null,
       "tokens": null,
@@ -639,7 +639,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "13 claims checked \u00b7 0 unsupported",
+      "tool_result_summary": "13 claims checked · 0 unsupported",
       "duration_ms": 0,
       "status": "ok",
       "tokens": null,
@@ -666,7 +666,7 @@
         "total": 9197
       },
       "function_calls": [],
-      "text_preview": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 \u00d7 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n  ",
+      "text_preview": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 × 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n  ",
       "call_id": null,
       "repair": false,
       "ts": "2026-11-18T23:47:28.080Z",
@@ -742,13 +742,13 @@
       "engine": "level4_agentic",
       "stage": "synthesize",
       "label": "Final response (ADK agent)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+      "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
       "request": {
         "model": "gemini-4-hydrogen",
         "provider": "vertex_gemini",
         "source": "adk_final_response",
         "final_turn_index": 5,
-        "note": "no extra model call \u2014 the answer is the ADK runner's final response (measured in agent_turn)"
+        "note": "no extra model call — the answer is the ADK runner's final response (measured in agent_turn)"
       },
       "ts": "2026-11-18T23:47:28.082Z",
       "t_rel_ms": 26053
@@ -778,7 +778,7 @@
           }
         },
         "final_answer_source": "adk_final_response",
-        "answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 \u00d7 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 \u00d7 $1,250 \u00d7 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**."
+        "answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 × 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 × $1,250 × 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**."
       },
       "ts": "2026-11-18T23:47:28.082Z",
       "t_rel_ms": 26053
@@ -789,7 +789,7 @@
       "engine": "level4_agentic",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -829,7 +829,7 @@
   "result": {
     "engine_id": "level4_agentic",
     "engine_label": "Level 8: Agentic RAG (Google ADK)",
-    "answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 \u00d7 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 \u00d7 $1,250 \u00d7 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**.",
+    "answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 × 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 × $1,250 × 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**.",
     "citations": [
       {
         "chunk_id": "solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal",
@@ -954,7 +954,7 @@
           "x1": 0.4162,
           "y1": 0.3399
         },
-        "content": "2. License and Hosting Fees\n| # of Monthly Video Views | Fee |\n| --- | --- |\n| Up to 9,999 | $0 |\n| Between 10,000 \u2013 24,999 | $1,000 |\n| Between 25,000 \u2013 49,999 | $1,500 |\n| Over 50,000 | $2,000 |",
+        "content": "2. License and Hosting Fees\n| # of Monthly Video Views | Fee |\n| --- | --- |\n| Up to 9,999 | $0 |\n| Between 10,000 – 24,999 | $1,000 |\n| Between 25,000 – 49,999 | $1,500 |\n| Over 50,000 | $2,000 |",
         "score": 0.615,
         "layout_source": "documentai_layout",
         "bbox_source": "pdf_text_layer"
@@ -1074,7 +1074,7 @@
           "x1": 0.3198,
           "y1": 0.5407
         },
-        "content": "Exclusivity of Remedies\nCustomer agrees that its sole remedy for IBM\u2019s failure to meet an SLA Target Percentage is the Availability Credit as provided in this Agreement.",
+        "content": "Exclusivity of Remedies\nCustomer agrees that its sole remedy for IBM’s failure to meet an SLA Target Percentage is the Availability Credit as provided in this Agreement.",
         "score": 0.3608,
         "layout_source": "documentai_layout",
         "bbox_source": "pdf_text_layer"
@@ -1098,7 +1098,7 @@
           "x1": 0.7854,
           "y1": 0.2543
         },
-        "content": "Service Levels\nIBM will provide the following monthly availability Service Level Agreement (\u201cSLA\u201d) for the Services provided by IBM:\n- For Managed Devices and Managed Servers (including firewall(s) and switches) that are not clustered or configured in a high availability configuration, the SLA is a minimum of 99.7 percent.\n- For Managed Devices and Managed Servers (including firewall(s) and switches) that are clustered or configured in a high availability configuration, the SLA is a minimum of 99.9 percent.\n- For Managed Application Solution (including firewall(s) and switches) that are clustered or configured in a high availability configuration, the SLA is a minimum of 98.0 percent.\n- For Managed Application Solution (including firewall(s) and switches) that is not clustered or configured in a high availability configuration, the SLA is a minimum of 99.5 percent.\n- For Basic Monitoring Services the SLA is a minimum of 99.9 percent applicable only for the core infrastructure components (including power, cooling, Internet connectivity, firewalls, load balancers, SSL acceleration, Network Intrusion Detection, VLAN segments, switches, VPN connection at the Hosting Center, and all related connections).\n- For Advanced Monitoring Services the SLA is a minimum of 99.9 percent applicable only for the core infrastructure components (including power, cooling, Internet connectivity, firewalls, load balancers, SSL acceleration, Network Intrusion Detection, VLAN segments, switches, VPN connection at the Hosting Center, and all related connections).",
+        "content": "Service Levels\nIBM will provide the following monthly availability Service Level Agreement (“SLA”) for the Services provided by IBM:\n- For Managed Devices and Managed Servers (including firewall(s) and switches) that are not clustered or configured in a high availability configuration, the SLA is a minimum of 99.7 percent.\n- For Managed Devices and Managed Servers (including firewall(s) and switches) that are clustered or configured in a high availability configuration, the SLA is a minimum of 99.9 percent.\n- For Managed Application Solution (including firewall(s) and switches) that are clustered or configured in a high availability configuration, the SLA is a minimum of 98.0 percent.\n- For Managed Application Solution (including firewall(s) and switches) that is not clustered or configured in a high availability configuration, the SLA is a minimum of 99.5 percent.\n- For Basic Monitoring Services the SLA is a minimum of 99.9 percent applicable only for the core infrastructure components (including power, cooling, Internet connectivity, firewalls, load balancers, SSL acceleration, Network Intrusion Detection, VLAN segments, switches, VPN connection at the Hosting Center, and all related connections).\n- For Advanced Monitoring Services the SLA is a minimum of 99.9 percent applicable only for the core infrastructure components (including power, cooling, Internet connectivity, firewalls, load balancers, SSL acceleration, Network Intrusion Detection, VLAN segments, switches, VPN connection at the Hosting Center, and all related connections).",
         "score": 0.3533,
         "layout_source": "documentai_layout",
         "bbox_source": "pdf_text_layer"
@@ -1113,7 +1113,7 @@
           "solicitation_id": "solicitation_01",
           "element_types": null
         },
-        "result_summary": "5 chunks of 45/45 RRF candidates \u00b7 top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9442) \u00b7 44.3 MB scanned",
+        "result_summary": "5 chunks of 45/45 RRF candidates · top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9442) · 44.3 MB scanned",
         "latency_ms": 1505
       },
       {
@@ -1124,7 +1124,7 @@
           "solicitation_id": "solicitation_01",
           "element_types": null
         },
-        "result_summary": "5 chunks of 47/47 RRF candidates \u00b7 top 05_SLA_and_QASP_Requirements.pdf p.1 (0.659) \u00b7 44.3 MB scanned",
+        "result_summary": "5 chunks of 47/47 RRF candidates · top 05_SLA_and_QASP_Requirements.pdf p.1 (0.659) · 44.3 MB scanned",
         "latency_ms": 1787
       },
       {
@@ -1134,7 +1134,7 @@
           "solicitation_id": "solicitation_01",
           "section_or_clin_id": "CLIN-0001-AA"
         },
-        "result_summary": "no amendment row names CLIN-0001-AA in solicitation_01 \u00b7 7.3 MB scanned",
+        "result_summary": "no amendment row names CLIN-0001-AA in solicitation_01 · 7.3 MB scanned",
         "latency_ms": 635
       },
       {
@@ -1144,7 +1144,7 @@
           "solicitation_id": "solicitation_01",
           "section_or_clin_id": "CLIN-0002-AA"
         },
-        "result_summary": "no amendment row names CLIN-0002-AA in solicitation_01 \u00b7 7.3 MB scanned",
+        "result_summary": "no amendment row names CLIN-0002-AA in solicitation_01 · 7.3 MB scanned",
         "latency_ms": 714
       },
       {
@@ -1154,7 +1154,7 @@
           "solicitation_id": "solicitation_01",
           "section_or_clin_id": "SLA-4.2"
         },
-        "result_summary": "no amendment row names SLA-4.2 in solicitation_01 \u00b7 7.3 MB scanned",
+        "result_summary": "no amendment row names SLA-4.2 in solicitation_01 · 7.3 MB scanned",
         "latency_ms": 636
       },
       {
@@ -1177,28 +1177,28 @@
         "step_number": 7,
         "tool_name": "verify_citations",
         "tool_args": {
-          "draft_answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee.\n   - Service Credit: $45,000 \u00d7 25% = **$11,250.00**.\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes = **$25,000.00** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee.\n   - Service Credit: $25,000 \u00d7 10% = **$2,500.00**.\n\n**Combined SLA Service Credit:** $11,250.00 + $2,500.00 = **$13,750.00**.\n\nCITED_CHUNK_IDS: solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal",
+          "draft_answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee.\n   - Service Credit: $45,000 × 25% = **$11,250.00**.\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes = **$25,000.00** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee.\n   - Service Credit: $25,000 × 10% = **$2,500.00**.\n\n**Combined SLA Service Credit:** $11,250.00 + $2,500.00 = **$13,750.00**.\n\nCITED_CHUNK_IDS: solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal",
           "cited_chunk_ids": [
             "solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal",
             "solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal",
             "solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal"
           ]
         },
-        "result_summary": "16 claims checked \u00b7 3 unsupported ($25,000.00, $25,000, $2,500.00)",
+        "result_summary": "16 claims checked · 3 unsupported ($25,000.00, $25,000, $2,500.00)",
         "latency_ms": 0
       },
       {
         "step_number": 8,
         "tool_name": "verify_citations",
         "tool_args": {
-          "draft_answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 \u00d7 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 \u00d7 $1,250 \u00d7 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**.\n\nCITED_CHUNK_IDS: solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal",
+          "draft_answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 × 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 × $1,250 × 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**.\n\nCITED_CHUNK_IDS: solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal, solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal",
           "cited_chunk_ids": [
             "solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal",
             "solicitation_01_05_sla_and_qasp_requirements_p1_e3_multimodal",
             "solicitation_01_05_sla_and_qasp_requirements_p1_e4_multimodal"
           ]
         },
-        "result_summary": "13 claims checked \u00b7 0 unsupported",
+        "result_summary": "13 claims checked · 0 unsupported",
         "latency_ms": 0
       }
     ],
@@ -1255,7 +1255,7 @@
       {
         "stage": "agent_turn",
         "label": "ADK agent loop (tools)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+        "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
         "status": "completed",
         "started_at": "2026-11-18T23:47:02.029Z",
         "duration_ms": 26052,
@@ -1321,7 +1321,7 @@
       {
         "stage": "synthesize",
         "label": "Final response (ADK agent)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+        "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
         "status": "completed",
         "started_at": "2026-11-18T23:47:28.082Z",
         "duration_ms": 0,
@@ -1345,7 +1345,7 @@
             }
           },
           "final_answer_source": "adk_final_response",
-          "answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 \u00d7 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node \u00d7 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 \u00d7 $1,250 \u00d7 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**."
+          "answer": "In Solicitation 01, the combined SLA service credit owed under Exhibit 05 (Clause SLA-4.2 in 05_SLA_and_QASP_Requirements.pdf) is **$13,750.00**. No amendments supersede CLIN-0001-AA, CLIN-0002-AA, or SLA-4.2, so the base terms govern.\n\n1. **CLIN-0001-AA (Shared VPC & Landing Zone Core):**\n   - Monthly CLIN Fee: **$45,000/mo** (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.40%** (< 99.50% Monthly Availability), which triggers a **P1 Severe Breach** credit of **25%** of the Monthly CLIN Fee ($45,000 × 25% = **$11,250.00**).\n\n2. **CLIN-0002-AA (GKE Enterprise Managed Cluster):**\n   - Monthly CLIN Fee: **$1,250/mo** per node × 20 active nodes (per 04_Pricing_Schedule_CLINs.pdf).\n   - Availability: **99.70%** (< 99.99% to 99.50%), which triggers a **P1 Critical** credit of **10%** of the Monthly CLIN Fee (20 × $1,250 × 10%).\n\n**Combined SLA Service Credit:** **$13,750.00**."
         },
         "error_type": null,
         "error": null

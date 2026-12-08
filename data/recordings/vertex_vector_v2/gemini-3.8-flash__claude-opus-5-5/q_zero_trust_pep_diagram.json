@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -125,7 +125,7 @@
       "engine": "vertex_vector_v2",
       "stage": "embed_query",
       "label": "Query embedding",
-      "service": "Vertex AI \u00b7 gemini-embedding-2",
+      "service": "Vertex AI · gemini-embedding-2",
       "request": {
         "model": "gemini-embedding-2",
         "contents": "task: question answering | query: Based on the NIST SP 800-207 Zero Trust Architecture diagram in Solicitation 03 (02_Zero_Trust_Architecture_Specs.pdf), how do the Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) interact before granting enclave access? (PEP = Policy Enforcement Point)",
@@ -156,7 +156,7 @@
       "engine": "vertex_vector_v2",
       "stage": "retrieve",
       "label": "Hybrid ScaNN ANN + sparse RRF (dataObjects:batchSearch)",
-      "service": "Vertex AI Vector Search 2.0 (REST v1beta \u00b7 ScaNN + Sparse RRF)",
+      "service": "Vertex AI Vector Search 2.0 (REST v1beta · ScaNN + Sparse RRF)",
       "request": {
         "searches": [
           {
@@ -524,7 +524,7 @@
       "engine": "vertex_vector_v2",
       "stage": "rerank",
       "label": "Cross-encoder reranking",
-      "service": "Discovery Engine Ranking API \u00b7 semantic-ranker-default@latest",
+      "service": "Discovery Engine Ranking API · semantic-ranker-default@latest",
       "request": {
         "endpoint": "https://discoveryengine.googleapis.com/v1/projects/${GCP_PROJECT_ID}/locations/global/rankingConfigs/default_ranking_config:rank",
         "model": "semantic-ranker-default@latest",
@@ -787,7 +787,7 @@
       "engine": "vertex_vector_v2",
       "stage": "synthesize",
       "label": "Answer synthesis",
-      "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
@@ -829,7 +829,7 @@
       "engine": "vertex_vector_v2",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -859,7 +859,7 @@
         "input_tokens": 3508,
         "output_tokens": 395,
         "judge_cost_usd": 0.021932,
-        "rationale": "Every claim in the answer, including the PE evaluation inputs, PA token minting and PEP enforcement via IAP and Envoy gateways, is directly supported by the ZTA-NIST-800-207 exhibit. The answer correctly explains the PE\u2192PA\u2192PEP interaction before enclave access, but it omits the continuous telemetry streaming to Google SecOps SIEM and the Control/Data Plane framing that the reference includes. Only the top chunk is directly relevant and the second is marginally related; the remaining three come from unrelated solicitations (01 and 02).",
+        "rationale": "Every claim in the answer, including the PE evaluation inputs, PA token minting and PEP enforcement via IAP and Envoy gateways, is directly supported by the ZTA-NIST-800-207 exhibit. The answer correctly explains the PE→PA→PEP interaction before enclave access, but it omits the continuous telemetry streaming to Google SecOps SIEM and the Control/Data Plane framing that the reference includes. Only the top chunk is directly relevant and the second is marginally related; the remaining three come from unrelated solicitations (01 and 02).",
         "judge_response_id": "msg_vrtx_011CgidabeCaJWvUPNFXz3N6"
       },
       "ts": "2026-11-04T21:54:00.321Z",
@@ -1112,7 +1112,7 @@
       {
         "stage": "embed_query",
         "label": "Query embedding",
-        "service": "Vertex AI \u00b7 gemini-embedding-2",
+        "service": "Vertex AI · gemini-embedding-2",
         "status": "completed",
         "started_at": "2026-11-04T21:53:49.203Z",
         "duration_ms": 256,
@@ -1129,7 +1129,7 @@
       {
         "stage": "retrieve",
         "label": "Hybrid ScaNN ANN + sparse RRF (dataObjects:batchSearch)",
-        "service": "Vertex AI Vector Search 2.0 (REST v1beta \u00b7 ScaNN + Sparse RRF)",
+        "service": "Vertex AI Vector Search 2.0 (REST v1beta · ScaNN + Sparse RRF)",
         "status": "completed",
         "started_at": "2026-11-04T21:53:49.461Z",
         "duration_ms": 331,
@@ -1402,7 +1402,7 @@
       {
         "stage": "rerank",
         "label": "Cross-encoder reranking",
-        "service": "Discovery Engine Ranking API \u00b7 semantic-ranker-default@latest",
+        "service": "Discovery Engine Ranking API · semantic-ranker-default@latest",
         "status": "completed",
         "started_at": "2026-11-04T21:53:49.792Z",
         "duration_ms": 219,
@@ -1650,7 +1650,7 @@
       {
         "stage": "synthesize",
         "label": "Answer synthesis",
-        "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-11-04T21:53:50.012Z",
         "duration_ms": 5771,
@@ -1701,7 +1701,7 @@
     "input_tokens": 3508,
     "output_tokens": 395,
     "judge_cost_usd": 0.021932,
-    "rationale": "Every claim in the answer, including the PE evaluation inputs, PA token minting and PEP enforcement via IAP and Envoy gateways, is directly supported by the ZTA-NIST-800-207 exhibit. The answer correctly explains the PE\u2192PA\u2192PEP interaction before enclave access, but it omits the continuous telemetry streaming to Google SecOps SIEM and the Control/Data Plane framing that the reference includes. Only the top chunk is directly relevant and the second is marginally related; the remaining three come from unrelated solicitations (01 and 02).",
+    "rationale": "Every claim in the answer, including the PE evaluation inputs, PA token minting and PEP enforcement via IAP and Envoy gateways, is directly supported by the ZTA-NIST-800-207 exhibit. The answer correctly explains the PE→PA→PEP interaction before enclave access, but it omits the continuous telemetry streaming to Google SecOps SIEM and the Control/Data Plane framing that the reference includes. Only the top chunk is directly relevant and the second is marginally related; the remaining three come from unrelated solicitations (01 and 02).",
     "judge_response_id": "msg_vrtx_011CgidabeCaJWvUPNFXz3N6"
   }
 }

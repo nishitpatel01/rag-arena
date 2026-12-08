@@ -62,17 +62,17 @@ const mkModel = (
 
 const REPLAY_CATALOG: ModelsResponse = {
   models: [
-    mkModel("gemini-4-argon", "vertex_gemini", ["synthesis", "judge"]),
+    mkModel("gemini-4-neon", "vertex_gemini", ["synthesis", "judge"]),
     mkModel("claude-opus-5-5", "anthropic_vertex", ["synthesis", "judge"]),
     mkModel(MANAGED_SUMMARY_MODEL, "vertex_ai_search", ["synthesis"]),
     mkModel(RAG_ENGINE_GROUNDED_MODEL, "vertex_rag_engine", ["synthesis"]),
   ],
-  defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+  defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
   demo_mode: "replay",
   recorded_pairs: [
     {
       engine: "level2_hybrid",
-      synthesis_model: "gemini-4-argon",
+      synthesis_model: "gemini-4-neon",
       judge_model: "claude-opus-5-5",
       question_ids: ["q_exact_clin_lookup"],
     },
@@ -139,7 +139,7 @@ test("enabling guardrail=model_armor switches preset to custom recipe, adds stag
 
   // Wire format carries guardrail explicitly
   const wire = toRecipeWire(armored, WORKBENCH_SLOT_ID, {
-    synthesis: "gemini-4-argon",
+    synthesis: "gemini-4-neon",
     judge: "claude-opus-5-5",
   });
   assert.equal(wire.guardrail, "model_armor");
@@ -160,7 +160,7 @@ test("modelRestrictionForSpec and coerceSelectionForSpec disallow inline managed
     { synthesis: RAG_ENGINE_GROUNDED_MODEL, judge: "claude-opus-5-5" },
     ragArmored,
   );
-  assert.equal(coerced.synthesis, "gemini-4-argon");
+  assert.equal(coerced.synthesis, "gemini-4-neon");
 });
 
 test("Try Prompt-Injection Test helper and replay banner behave honestly in replay vs live mode", () => {
@@ -174,7 +174,7 @@ test("Try Prompt-Injection Test helper and replay banner behave honestly in repl
     REPLAY_CATALOG,
     applied.spec,
     "q_exact_clin_lookup",
-    { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" },
+    { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" },
   );
   assert.equal(gate.replay, true);
   assert.match(gate.blockedReason ?? "", /Model Armor/i);

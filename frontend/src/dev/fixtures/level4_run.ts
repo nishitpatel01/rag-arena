@@ -35,12 +35,12 @@ function push(dt: number, e: JsonObject): void {
 }
 const turn = (dt: number, e: JsonObject): void => push(dt, { ...base, event: "agent_turn", ...e });
 
-push(0, { event: "run_started", run_id: RUN_ID, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_cross_solicitation_total_cost", synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" });
+push(0, { event: "run_started", run_id: RUN_ID, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_cross_solicitation_total_cost", synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" });
 push(30, { ...base, event: "stage_started", stage: "query_prep", label: "Query preparation", service: "Python (in-process)", request: { query: QUERY } });
 push(15, { ...base, event: "stage_completed", stage: "query_prep", duration_ms: 3, payload: { original_query: QUERY, prepared_query: QUERY, expansions: [] } });
 push(20, {
-  ...base, event: "stage_started", stage: "agent_turn", label: "ADK agent loop", service: "Google ADK Runner · gemini-4-argon (dev fixture)",
-  request: { runner: "InMemoryRunner", model: "gemini-4-argon", max_turns: 8, tools: ["search_procurement_corpus", "check_amendments", "calculate_contract_pricing", "verify_citations"] },
+  ...base, event: "stage_started", stage: "agent_turn", label: "ADK agent loop", service: "Google ADK Runner · gemini-4-neon (dev fixture)",
+  request: { runner: "InMemoryRunner", model: "gemini-4-neon", max_turns: 8, tools: ["search_procurement_corpus", "check_amendments", "calculate_contract_pricing", "verify_citations"] },
 });
 
 turn(900, { turn_index: 1, kind: "model", tokens: { prompt_tokens: 1420, output_tokens: 64, thinking_tokens: 210 }, duration_ms: 880 });
@@ -82,10 +82,10 @@ push(20, {
     final_answer_source: "adk_final_response",
   },
 });
-push(15, { ...base, event: "stage_started", stage: "synthesize", label: "ADK final response", service: "Google ADK · gemini-4-argon (dev fixture)", request: { source: "ADK Runner final event", model: "gemini-4-argon" } });
+push(15, { ...base, event: "stage_started", stage: "synthesize", label: "ADK final response", service: "Google ADK · gemini-4-neon (dev fixture)", request: { source: "ADK Runner final event", model: "gemini-4-neon" } });
 const ANSWER =
   "[DEV FIXTURE] Combined first-year cost of CLIN-0004-AB: **$802,500.00** — Solicitation 02 at $245.00/h × 2,000 h = $490,000.00 (Amendment 0002 rate) plus Solicitation 01's $312,500.00. Availability: 99.95% (Sol. 01) vs 99.9% (Sol. 02).";
-push(10, { ...base, event: "stage_completed", stage: "synthesize", duration_ms: 1, payload: { model: "gemini-4-argon", prompt_tokens: 16400, output_tokens: 614, thinking_tokens: 605, model_calls: 6, answer: ANSWER } });
+push(10, { ...base, event: "stage_completed", stage: "synthesize", duration_ms: 1, payload: { model: "gemini-4-neon", prompt_tokens: 16400, output_tokens: 614, thinking_tokens: 605, model_calls: 6, answer: ANSWER } });
 push(30, {
   ...base, event: "answer_complete", answer: ANSWER,
   citations: [
@@ -93,7 +93,7 @@ push(30, {
     { chunk_id: "devfix-l4-002", doc_name: "04_CLIN_Rate_Card.pdf", solicitation_id: "solicitation_01", page_number: 2, section_id: "CLIN-0004", element_type: "table", layout_source: "documentai_layout", bbox_source: "page", bbox: { page: 2, x0: 0, y0: 0, x1: 1, y1: 1 }, excerpt: "CLIN-0004-AB | 156.25" },
   ],
   latency_ms: 9600, cost_usd: 0.0611,
-  usage: { prompt_tokens: 16400, output_tokens: 614, embedding_tokens: 48, model: "gemini-4-argon" },
+  usage: { prompt_tokens: 16400, output_tokens: 614, embedding_tokens: 48, model: "gemini-4-neon" },
   flags: { reranker_used: true, adk_runner_used: true, layout_source: "documentai_layout+gemini_vision" },
 });
 push(30, { ...base, event: "stage_started", stage: "evaluate", label: "LLM-as-a-judge", service: "Vertex AI · Claude Opus 5.5 (dev fixture)", request: { model: "claude-opus-5-5" } });
@@ -111,12 +111,12 @@ export const LEVEL4_DEV_ARCHITECTURE: ArchitectureDescriptor = {
   level_id: "level4_agentic",
   nodes: [
     { id: "user", label: "User question", service: "Browser", kind: "actor", col: 0, row: 1, stage_ids: ["query_prep"] },
-    { id: "agent", label: "ADK agent loop", service: "Google ADK Runner · gemini-4-argon", kind: "agent", col: 1, row: 1, stage_ids: ["agent_turn"] },
+    { id: "agent", label: "ADK agent loop", service: "Google ADK Runner · gemini-4-neon", kind: "agent", col: 1, row: 1, stage_ids: ["agent_turn"] },
     { id: "t_search", label: "search corpus", service: "Level 3 retrieval (BigQuery)", kind: "api", col: 2, row: 0, stage_ids: ["agent_turn"], tool_names: ["search_procurement_corpus"] },
     { id: "t_amend", label: "check amendments", service: "BigQuery amends_section", kind: "store", col: 2, row: 1, stage_ids: ["agent_turn"], tool_names: ["check_amendments"] },
     { id: "t_calc", label: "calculate pricing", service: "AST-safe calculator", kind: "compute", col: 3, row: 0, stage_ids: ["agent_turn"], tool_names: ["calculate_contract_pricing"] },
     { id: "t_verify", label: "verify citations", service: "claim ↔ chunk check", kind: "compute", col: 3, row: 1, stage_ids: ["agent_turn"], tool_names: ["verify_citations"] },
-    { id: "llm", label: "Final response", service: "Google ADK · gemini-4-argon", kind: "model", col: 4, row: 1, stage_ids: ["synthesize"] },
+    { id: "llm", label: "Final response", service: "Google ADK · gemini-4-neon", kind: "model", col: 4, row: 1, stage_ids: ["synthesize"] },
     { id: "judge", label: "LLM-as-a-judge", service: "Vertex AI · claude-opus-5-5", kind: "model", col: 5, row: 1, stage_ids: ["evaluate"] },
   ],
   edges: [

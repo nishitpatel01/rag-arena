@@ -151,7 +151,7 @@ def test_verify_alignment_detects_version_drift_and_cli_script_succeeds() -> Non
         (fake_root / "backend" / "app" / "core").mkdir(parents=True)
         (fake_root / "frontend").mkdir(parents=True)
         (fake_root / "docs").mkdir(parents=True)
-        dev_dir = fake_root / "data" / "recordings" / "_dev" / "level1_naive" / "gemini-4-argon__claude-opus-5-5"
+        dev_dir = fake_root / "data" / "recordings" / "_dev" / "level1_naive" / "gemini-4-neon__claude-opus-5-5"
         dev_dir.mkdir(parents=True)
 
         (fake_root / "CHANGELOG.md").write_text("## [1.5.0] — 2026-11-16\n### Added\n- feature\n", encoding="utf-8")
@@ -206,7 +206,7 @@ def test_release_please_and_workflow_configs_are_valid_and_secret_free() -> None
         "backend/app/core/config.py",
         "frontend/package.json",
         "frontend/package-lock.json",
-        "data/recordings/_dev/level1_naive/gemini-4-argon__claude-opus-5-5/dev_q01.json",
+        "data/recordings/_dev/level1_naive/gemini-4-neon__claude-opus-5-5/dev_q01.json",
     } <= extra_paths
     assert rp_man["."] == ArenaSettings().app_version
 

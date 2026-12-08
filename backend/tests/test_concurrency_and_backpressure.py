@@ -45,7 +45,7 @@ class _HangingEngine(BaseRAGEngine):
         return EngineResult(
             engine_id=self.engine_id, engine_label=self.engine_label, answer="never",
             citations=[], retrieved_chunks=[], agent_steps=[], latency_ms=1, cost_usd=0.0,
-            stage_log=(), usage=TokenUsage(model="gemini-4-argon"), flags=EngineFlags(),
+            stage_log=(), usage=TokenUsage(model="gemini-4-neon"), flags=EngineFlags(),
         )
 
 

@@ -324,8 +324,8 @@ def test_record_engine_benchmarks_persists_redacted_recordings() -> None:
         catalog = ModelCatalog(
             models=(
                 ModelSpec(
-                    id="gemini-4-argon",
-                    label="Gemini 4 Argon",
+                    id="gemini-4-neon",
+                    label="Gemini 4 Neon",
                     provider="vertex_gemini",
                     location="us-central1",
                     roles=ROLES,
@@ -381,7 +381,7 @@ def test_record_engine_benchmarks_persists_redacted_recordings() -> None:
             scann_cli.record_engine_benchmarks(
                 settings=settings,
                 engine_id="alloydb_scann",
-                synthesis_ids=("gemini-4-argon",),
+                synthesis_ids=("gemini-4-neon",),
                 judge_id="claude-opus-5-5",
                 benchmark_path=bench_path,
                 catalog=catalog,

@@ -248,8 +248,8 @@ test("upload workspaces explicitly block Ephemeral ScaNN Levels 5–6 with corpu
   const catalog: ModelsResponse = {
     models: [
       {
-        id: "gemini-4-argon",
-        label: "Gemini 4 Argon",
+        id: "gemini-4-neon",
+        label: "Gemini 4 Neon",
         provider: "vertex_gemini",
         location: "us-central1",
         roles: ["synthesis", "judge"],
@@ -276,11 +276,11 @@ test("upload workspaces explicitly block Ephemeral ScaNN Levels 5–6 with corpu
         verified_at: null,
       },
     ],
-    defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+    defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
     demo_mode: "live",
     recorded_pairs: [],
   };
-  const baseChoices = levelChoices(eightLevels, catalog, { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" }, "q1");
+  const baseChoices = levelChoices(eightLevels, catalog, { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" }, "q1");
   const scoped = applyUploadScopeToChoices(baseChoices, ws);
   assert.equal(scoped.find((c) => c.levelId === "level1_naive")?.disabledReason, null);
   assert.match(scoped.find((c) => c.levelId === "alloydb_scann")?.disabledReason ?? "", /Standing Levels 1–4 & 8–10/);

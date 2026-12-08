@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-4-hydrogen",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -193,7 +193,7 @@
       "engine": "level4_agentic",
       "stage": "agent_turn",
       "label": "ADK agent loop (tools)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+      "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
       "request": {
         "framework": "google-adk",
         "agent": "LlmAgent",
@@ -203,7 +203,7 @@
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "LOW",
-        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results \u2014 never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs \u2014 report the superseded and the governing value. check_amendments is authoritative for amendment lookups: when it returns zero amendments (no amendments found), the base clause governs \u2014 do NOT call search_procurement_corpus again just to hunt for amendments.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
+        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results — never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs — report the superseded and the governing value. check_amendments is authoritative for amendment lookups: when it returns zero amendments (no amendments found), the base clause governs — do NOT call search_procurement_corpus again just to hunt for amendments.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
         "tools": [
           "search_procurement_corpus",
           "check_amendments",
@@ -280,7 +280,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 44/47 RRF candidates \u00b7 top 02_Zero_Trust_Architecture_Specs.pdf p.1 (0.9435) \u00b7 44.3 MB scanned",
+      "tool_result_summary": "5 chunks of 44/47 RRF candidates · top 02_Zero_Trust_Architecture_Specs.pdf p.1 (0.9435) · 44.3 MB scanned",
       "duration_ms": 1712,
       "status": "ok",
       "tokens": null,
@@ -344,7 +344,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names ZTA-NIST-800-207 in solicitation_03 \u00b7 7.3 MB scanned",
+      "tool_result_summary": "no amendment row names ZTA-NIST-800-207 in solicitation_03 · 7.3 MB scanned",
       "duration_ms": 636,
       "status": "ok",
       "tokens": null,
@@ -411,7 +411,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "1 claims checked \u00b7 0 unsupported",
+      "tool_result_summary": "1 claims checked · 0 unsupported",
       "duration_ms": 0,
       "status": "ok",
       "tokens": null,
@@ -507,13 +507,13 @@
       "engine": "level4_agentic",
       "stage": "synthesize",
       "label": "Final response (ADK agent)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+      "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
       "request": {
         "model": "gemini-4-hydrogen",
         "provider": "vertex_gemini",
         "source": "adk_final_response",
         "final_turn_index": 4,
-        "note": "no extra model call \u2014 the answer is the ADK runner's final response (measured in agent_turn)"
+        "note": "no extra model call — the answer is the ADK runner's final response (measured in agent_turn)"
       },
       "ts": "2026-11-18T23:46:53.896Z",
       "t_rel_ms": 24745
@@ -554,7 +554,7 @@
       "engine": "level4_agentic",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -628,7 +628,7 @@
           "x1": 1.0,
           "y1": 1.0
         },
-        "excerpt": "EXHIBIT A: NIST SP 800-207 ZERO TRUST CONTROL PLANE & PEP TOPOLOGY [DIAGRAM transcription \u00b7 gemini-4-argon] Diagram: VECTOR DIAGRAM: SOL-2026-SEC-03 NIST SP 800-207 Zero Trust Control Plane & PEP Components: - Untrusted Subject + Device (bo",
+        "excerpt": "EXHIBIT A: NIST SP 800-207 ZERO TRUST CONTROL PLANE & PEP TOPOLOGY [DIAGRAM transcription · gemini-vision] Diagram: VECTOR DIAGRAM: SOL-2026-SEC-03 NIST SP 800-207 Zero Trust Control Plane & PEP Components: - Untrusted Subject + Device (bo",
         "layout_source": "gemini_vision",
         "bbox_source": "page"
       }
@@ -677,7 +677,7 @@
           "x1": 1.0,
           "y1": 1.0
         },
-        "content": "EXHIBIT A: NIST SP 800-207 ZERO TRUST CONTROL PLANE & PEP TOPOLOGY\n[DIAGRAM transcription \u00b7 gemini-4-argon]\nDiagram: VECTOR DIAGRAM: SOL-2026-SEC-03 NIST SP 800-207 Zero Trust Control Plane & PEP\nComponents:\n- Untrusted Subject + Device (box)\n- Policy Engine (PE) Context (box)\n- Policy Administrator (PA) (box)\n- Policy Enforcement Point (PEP) (box)\n- BeyondCorp IAP + mTLS Mesh (box)\n- Protected Enterprise Enclave (box)\nConnections:\n- Untrusted Subject + Device -- Policy Engine (PE) Context\n- Policy Engine (PE) Context -- Policy Administrator (PA)\n- Policy Enforcement Point (PEP) -- BeyondCorp IAP + mTLS Mesh\n- BeyondCorp IAP + mTLS Mesh -- Protected Enterprise Enclave\nRegions:\n- VECTOR DIAGRAM: SOL-2026-SEC-03 NIST SP 800-207 Zero Trust Control Plane & PEP: Untrusted Subject + Device, Policy Engine (PE) Context, Policy Administrator (PA), Policy Enforcement Point (PEP), BeyondCorp IAP + mTLS Mesh, Protected Enterprise Enclave\nNotes:\n- The document header reads: EXHIBIT A: NIST SP 800-207 ZERO TRUST CONTROL PLANE & PEP TOPOLOGY.\n- The diagram is arranged in two horizontal rows of three boxes each inside an outer container box.\n- Row 1 (C1, C2, C3) and Row 2 (C4, C5, C6) have horizontal connecting lines between adjacent boxes, with no vertical line drawn between Row 1 and Row 2.\n- Above the diagram, text lists Architecture Specification ZTA-NIST-800-207 (Zero Trust Enforcement Flow) with numbered items 1, 2, and 3.",
+        "content": "EXHIBIT A: NIST SP 800-207 ZERO TRUST CONTROL PLANE & PEP TOPOLOGY\n[DIAGRAM transcription · gemini-vision]\nDiagram: VECTOR DIAGRAM: SOL-2026-SEC-03 NIST SP 800-207 Zero Trust Control Plane & PEP\nComponents:\n- Untrusted Subject + Device (box)\n- Policy Engine (PE) Context (box)\n- Policy Administrator (PA) (box)\n- Policy Enforcement Point (PEP) (box)\n- BeyondCorp IAP + mTLS Mesh (box)\n- Protected Enterprise Enclave (box)\nConnections:\n- Untrusted Subject + Device -- Policy Engine (PE) Context\n- Policy Engine (PE) Context -- Policy Administrator (PA)\n- Policy Enforcement Point (PEP) -- BeyondCorp IAP + mTLS Mesh\n- BeyondCorp IAP + mTLS Mesh -- Protected Enterprise Enclave\nRegions:\n- VECTOR DIAGRAM: SOL-2026-SEC-03 NIST SP 800-207 Zero Trust Control Plane & PEP: Untrusted Subject + Device, Policy Engine (PE) Context, Policy Administrator (PA), Policy Enforcement Point (PEP), BeyondCorp IAP + mTLS Mesh, Protected Enterprise Enclave\nNotes:\n- The document header reads: EXHIBIT A: NIST SP 800-207 ZERO TRUST CONTROL PLANE & PEP TOPOLOGY.\n- The diagram is arranged in two horizontal rows of three boxes each inside an outer container box.\n- Row 1 (C1, C2, C3) and Row 2 (C4, C5, C6) have horizontal connecting lines between adjacent boxes, with no vertical line drawn between Row 1 and Row 2.\n- Above the diagram, text lists Architecture Specification ZTA-NIST-800-207 (Zero Trust Enforcement Flow) with numbered items 1, 2, and 3.",
         "score": 0.7176,
         "layout_source": "gemini_vision",
         "bbox_source": "page"
@@ -767,7 +767,7 @@
             "narrative_text"
           ]
         },
-        "result_summary": "5 chunks of 44/47 RRF candidates \u00b7 top 02_Zero_Trust_Architecture_Specs.pdf p.1 (0.9435) \u00b7 44.3 MB scanned",
+        "result_summary": "5 chunks of 44/47 RRF candidates · top 02_Zero_Trust_Architecture_Specs.pdf p.1 (0.9435) · 44.3 MB scanned",
         "latency_ms": 1712
       },
       {
@@ -777,7 +777,7 @@
           "solicitation_id": "solicitation_03",
           "section_or_clin_id": "ZTA-NIST-800-207"
         },
-        "result_summary": "no amendment row names ZTA-NIST-800-207 in solicitation_03 \u00b7 7.3 MB scanned",
+        "result_summary": "no amendment row names ZTA-NIST-800-207 in solicitation_03 · 7.3 MB scanned",
         "latency_ms": 636
       },
       {
@@ -790,7 +790,7 @@
             "solicitation_03_02_zero_trust_architecture_specs_p1_e0_multimodal"
           ]
         },
-        "result_summary": "1 claims checked \u00b7 0 unsupported",
+        "result_summary": "1 claims checked · 0 unsupported",
         "latency_ms": 0
       }
     ],
@@ -832,7 +832,7 @@
       {
         "stage": "agent_turn",
         "label": "ADK agent loop (tools)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+        "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
         "status": "completed",
         "started_at": "2026-11-18T23:46:29.152Z",
         "duration_ms": 24743,
@@ -891,7 +891,7 @@
       {
         "stage": "synthesize",
         "label": "Final response (ADK agent)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+        "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
         "status": "completed",
         "started_at": "2026-11-18T23:46:53.896Z",
         "duration_ms": 0,

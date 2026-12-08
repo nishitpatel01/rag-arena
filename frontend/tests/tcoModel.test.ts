@@ -58,7 +58,7 @@ test("parseTcoWorkload enforces strict bounds, enums, and rejects invalid inputs
     latency_sla: "deep_agentic_reasoning",
     compliance_posture: "cmek_vpc",
     doc_complexity: "multi_hop_math",
-    synthesis_model: "gemini-4-argon",
+    synthesis_model: "gemini-4-neon",
   });
   assert.equal(maxWl.monthly_queries, 10_000_000);
   assert.equal(maxWl.corpus_pages, 500_000);
@@ -67,7 +67,7 @@ test("parseTcoWorkload enforces strict bounds, enums, and rejects invalid inputs
   assert.equal(LATENCY_SLA_OPTIONS.length, 3);
   assert.equal(COMPLIANCE_POSTURE_OPTIONS.length, 4);
   assert.equal(DOC_COMPLEXITY_OPTIONS.length, 3);
-  assert.equal(TCO_SYNTHESIS_MODELS.length, 7);
+  assert.equal(TCO_SYNTHESIS_MODELS.length, 6);
   assert.equal(DEFAULT_WORKLOAD.synthesis_model, "gemini-4-hydrogen");
   assert.deepEqual(
     [...TCO_SYNTHESIS_MODELS],
@@ -75,7 +75,6 @@ test("parseTcoWorkload enforces strict bounds, enums, and rejects invalid inputs
       "gemini-4-neon",
       "gemini-4-hydrogen",
       "gemini-4-carbon",
-      "gemini-4-argon",
       "claude-sonnet-4-6",
       "claude-opus-5-5",
       "gemini-3.8-flash",
@@ -219,7 +218,7 @@ test("extractRecordedCohorts joins real LeaderboardResponse groups honestly (exa
         ],
       },
       {
-        synthesis_model: "gemini-4-argon",
+        synthesis_model: "gemini-4-neon",
         judge_model: "claude-opus-5-5",
         pair_known: true,
         rows: [
@@ -248,7 +247,7 @@ test("extractRecordedCohorts joins real LeaderboardResponse groups honestly (exa
   assert.equal(byId.level3_multimodal.recorded_cohort, null);
   assert.equal(byId.level3_multimodal.alternate_cohort?.avg_qa_relevance, 0.825);
   assert.equal(byId.managed_vertex.recorded_cohort, null);
-  assert.equal(byId.managed_vertex.alternate_cohort?.synthesis_model, "gemini-4-argon");
+  assert.equal(byId.managed_vertex.alternate_cohort?.synthesis_model, "gemini-4-neon");
   assert.equal(byId.managed_vertex.alternate_cohort?.avg_qa_relevance, 0.905);
 
   // Explicit gemini-3.8-flash workload joins exact Flash cohort cleanly

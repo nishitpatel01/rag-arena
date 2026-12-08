@@ -114,18 +114,18 @@ test("parseManagedSynthesize: summary mode, references, skipped reasons verbatim
 });
 
 test("parseManagedSynthesize: model_over_segments mode, inference, unknown mode verbatim, L1–3 untouched", () => {
-  const m = parseManagedSynthesize({ mode: "model_over_segments", model: "gemini-4-argon", prompt_tokens: 10, output_tokens: 2 });
+  const m = parseManagedSynthesize({ mode: "model_over_segments", model: "gemini-4-neon", prompt_tokens: 10, output_tokens: 2 });
   assert.ok(m);
   assert.equal(m.mode, "model_over_segments");
-  assert.equal(synthesizeModeLabel(m, (id) => (id === "gemini-4-argon" ? "Gemini 4 Argon" : id)), "Gemini 4 Argon over extractive segments");
-  assert.equal(managedSynthesizeSummary(m), "gemini-4-argon · over segments");
+  assert.equal(synthesizeModeLabel(m, (id) => (id === "gemini-4-neon" ? "Gemini 4 Neon" : id)), "Gemini 4 Neon over extractive segments");
+  assert.equal(managedSynthesizeSummary(m), "gemini-4-neon · over segments");
   // No mode key but managed-summary keys → summary mode inferred.
   assert.equal(parseManagedSynthesize({ summary: "s", summary_skipped_reasons: [] })?.mode, "vertex_ai_search_summary");
   const odd = parseManagedSynthesize({ mode: "something_new" });
   assert.equal(odd?.mode, null);
   assert.equal(odd ? synthesizeModeLabel(odd) : null, "mode: something_new");
   // Level 1–3 synthesize payloads are not Level 5.
-  assert.equal(parseManagedSynthesize({ model: "gemini-4-argon", prompt_tokens: 1, output_tokens: 1 }), null);
+  assert.equal(parseManagedSynthesize({ model: "gemini-4-neon", prompt_tokens: 1, output_tokens: 1 }), null);
   assert.equal(parseManagedSynthesize({ authority_headers: [], element_mix: { table: 1 } }), null);
   assert.ok(parseSynthesizeL3({ authority_headers: [], element_mix: { table: 1 } }));
 });
@@ -159,11 +159,11 @@ const entry = (id: string, provider: string, roles: string[], extra: Partial<Mod
 
 const CATALOG: ModelsResponse = {
   models: [
-    entry("gemini-4-argon", "vertex_gemini", ["synthesis", "judge"]),
+    entry("gemini-4-neon", "vertex_gemini", ["synthesis", "judge"]),
     entry("claude-opus-5-5", "anthropic_vertex", ["synthesis", "judge"]),
     entry(MANAGED_SUMMARY_MODEL, "vertex_ai_search", ["synthesis"]),
   ],
-  defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+  defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
   demo_mode: "replay",
   recorded_pairs: [],
 };
@@ -189,7 +189,7 @@ test("picker rule: vertex-ai-search-summary is synthesis-only and valid only on 
   assert.equal(validateSelection(CATALOG, sel, "managed_vertex"), null);
   assert.match(validateSelection(CATALOG, sel, "level2_hybrid") ?? "", /cannot run on this level/);
   // A stored Level 5 selection falls back to defaults on Level 1 but is kept on Level 5.
-  assert.deepEqual(loadSelection(CATALOG, serializeSelection(sel), "level1_naive"), { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" });
+  assert.deepEqual(loadSelection(CATALOG, serializeSelection(sel), "level1_naive"), { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" });
   assert.deepEqual(loadSelection(CATALOG, serializeSelection(sel), "managed_vertex"), sel);
 });
 
@@ -244,8 +244,8 @@ test("compare teaser on Level 5: covers L1–L4 and substitutes the default synt
   const lower = lowerEnabledLevels(levels, { order: 5 });
   assert.deepEqual(lower.map((l) => l.engine), ["level1_naive", "level2_hybrid", "level3_multimodal", "level4_agentic"]);
   assert.equal(teaserTitle(lower), "Same question on Levels 1–4");
-  assert.deepEqual(baselinePair(CATALOG, MANAGED_SUMMARY_MODEL, "claude-opus-5-5"), { synthesisModel: "gemini-4-argon", judgeModel: "claude-opus-5-5", substituted: true });
-  assert.deepEqual(baselinePair(CATALOG, "gemini-4-argon", "claude-opus-5-5"), { synthesisModel: "gemini-4-argon", judgeModel: "claude-opus-5-5", substituted: false });
+  assert.deepEqual(baselinePair(CATALOG, MANAGED_SUMMARY_MODEL, "claude-opus-5-5"), { synthesisModel: "gemini-4-neon", judgeModel: "claude-opus-5-5", substituted: true });
+  assert.deepEqual(baselinePair(CATALOG, "gemini-4-neon", "claude-opus-5-5"), { synthesisModel: "gemini-4-neon", judgeModel: "claude-opus-5-5", substituted: false });
   assert.deepEqual(baselinePair(null, MANAGED_SUMMARY_MODEL, "j"), { synthesisModel: MANAGED_SUMMARY_MODEL, judgeModel: "j", substituted: false });
 });
 
@@ -282,7 +282,7 @@ test("DEV fixture: both synthesize modes reduce to a complete managed_vertex tim
     const s = parseManagedSynthesize(tl.stages.synthesize.payload);
     assert.equal(s?.mode, mode === "summary" ? "vertex_ai_search_summary" : "model_over_segments");
     assert.ok(tl.answer && tl.answer.citations.every((c) => c.bbox_source === "page"));
-    assert.equal(state.synthesisModel, mode === "summary" ? MANAGED_SUMMARY_MODEL : "gemini-4-argon");
+    assert.equal(state.synthesisModel, mode === "summary" ? MANAGED_SUMMARY_MODEL : "gemini-4-neon");
   }
   // Every query stage maps to ≥ 1 descriptor node; ingest stages too.
   for (const stage of ["query_prep", "retrieve", "synthesize", "evaluate"]) assert.ok(LEVEL5_DEV_ARCHITECTURE.nodes.some((n) => n.stage_ids.includes(stage)), stage);
@@ -325,7 +325,7 @@ test("backend shape (in-progress contract): api_request, row rank, summary paylo
   assert.deepEqual(s.references.map((x) => [x.documentId, x.docName, x.pageNumber]), [["abc", "03_Technical_Exhibit_Architecture.pdf", 4]]);
   assert.equal(referenceCitationIndex(s.references[0], [cit("03_Technical_Exhibit_Architecture.pdf", 1), cit("03_Technical_Exhibit_Architecture.pdf", 4)]), 1);
 
-  const m = parseManagedSynthesize({ model: "gemini-4-argon", prompt_tokens: 900, output_tokens: 80, context_source: "Vertex AI Search extractive segments", context_segments: 12 });
+  const m = parseManagedSynthesize({ model: "gemini-4-neon", prompt_tokens: 900, output_tokens: 80, context_source: "Vertex AI Search extractive segments", context_segments: 12 });
   assert.equal(m?.mode, "model_over_segments");
 });
 
@@ -334,7 +334,7 @@ test("catalog: allowed_levels and request pricing from the backend", async () =>
   const e = entry(MANAGED_SUMMARY_MODEL, "vertex_ai_search", ["synthesis"], { allowed_levels: ["managed_vertex"], usd_per_1k_requests: 4, input_usd_per_1m: 0, output_usd_per_1m: 0, price_as_of: "2026-10-23" });
   assert.deepEqual(allowedLevels(e), ["managed_vertex"]);
   assert.equal(formatModelPrice(e), "$4 per 1,000 requests · as of 2026-10-23");
-  assert.equal(allowedLevels(entry("gemini-4-argon", "vertex_gemini", ["synthesis"], { allowed_levels: [] })), null);
+  assert.equal(allowedLevels(entry("gemini-4-neon", "vertex_gemini", ["synthesis"], { allowed_levels: [] })), null);
 });
 
 test("final contract: reference title without .pdf links to the citation by file stem", () => {

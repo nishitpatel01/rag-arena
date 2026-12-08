@@ -274,7 +274,7 @@ def test_vertex_vector_v2_engine_runs_hybrid_scann_rrf_rerank_and_synthesizes() 
     fake_vvs2 = _FakeVvs2Client()
     eng = VertexVectorSearchV2Engine(
         settings=settings,
-        synthesis_model=spec_for_settings_model(settings, "gemini-4-argon"),
+        synthesis_model=spec_for_settings_model(settings, "gemini-4-neon"),
         ranking_client=fake_ranker,
         vvs2_client=fake_vvs2,
     )

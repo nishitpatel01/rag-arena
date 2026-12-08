@@ -44,10 +44,10 @@ the registry) until Levels 1–5 are signed off.
 
 | Order | Engine ID | Name | Retrieval | Synthesis | What it proves |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 | `level1_naive` | Naive Vector RAG | BigQuery `VECTOR_SEARCH` (COSINE, top-5) over 360-char sliding windows, `gemini-embedding-2` | `gemini-4-argon` | Misses exact CLIN IDs, scrambles tables, no amendment awareness |
-| 2 | `level2_hybrid` | BigQuery Hybrid + Reranker | `VECTOR_SEARCH` + `SEARCH()` inverted index → RRF (k=60) → Discovery Engine Ranking API (`semantic-ranker-default@latest`) top-50→5 | `gemini-4-argon` | Exact identifier recall; reranker precision |
-| 3 | `level3_multimodal` | Layout-Aware Multimodal RAG | **Document AI Layout Parser** (tables → Markdown, blocks → bbox) + **Gemini vision transcription of diagram pages** at ingestion; `gemini-embedding-2` multimodal column; metadata pre-filter; amendment authority headers | `gemini-4-argon` | Tables and diagrams answered correctly |
-| 4 | `level4_agentic` | Agentic RAG (Google ADK) | **Real ADK `Runner`** (`gemini-4-argon`) choosing among 4 tools: `search_procurement_corpus` (Level 3 retrieval), `check_amendments` (BigQuery `amends_section` lookup), `calculate_contract_pricing` (AST-safe math), `verify_citations` (claim ↔ chunk check) | ADK final response | Multi-hop supersession + deterministic math + self-verification |
+| 1 | `level1_naive` | Naive Vector RAG | BigQuery `VECTOR_SEARCH` (COSINE, top-5) over 360-char sliding windows, `gemini-embedding-2` | `gemini-4-neon` | Misses exact CLIN IDs, scrambles tables, no amendment awareness |
+| 2 | `level2_hybrid` | BigQuery Hybrid + Reranker | `VECTOR_SEARCH` + `SEARCH()` inverted index → RRF (k=60) → Discovery Engine Ranking API (`semantic-ranker-default@latest`) top-50→5 | `gemini-4-neon` | Exact identifier recall; reranker precision |
+| 3 | `level3_multimodal` | Layout-Aware Multimodal RAG | **Document AI Layout Parser** (tables → Markdown, blocks → bbox) + **Gemini vision transcription of diagram pages** at ingestion; `gemini-embedding-2` multimodal column; metadata pre-filter; amendment authority headers | `gemini-4-neon` | Tables and diagrams answered correctly |
+| 4 | `level4_agentic` | Agentic RAG (Google ADK) | **Real ADK `Runner`** (`gemini-4-neon`) choosing among 4 tools: `search_procurement_corpus` (Level 3 retrieval), `check_amendments` (BigQuery `amends_section` lookup), `calculate_contract_pricing` (AST-safe math), `verify_citations` (claim ↔ chunk check) | ADK final response | Multi-hop supersession + deterministic math + self-verification |
 | 5 | `managed_vertex` | Managed Vertex AI Search | Discovery Engine data store built from the GCS corpus; `SearchServiceClient.search` with extractive segments + summary | Vertex AI Search summary | Build vs. Buy baseline |
 
 ### Per-level pipeline stages (canonical stage IDs)
@@ -192,7 +192,7 @@ BigQuery). `GET /api/v1/ingest/status` returns live `COUNT(*) GROUP BY tier_prof
 
 ### 6.5 Evaluation
 
-`evaluate_engine_result()` is the only source of metrics: structured-output judge (`gemini-4-argon`,
+`evaluate_engine_result()` is the only source of metrics: structured-output cross-family judge (`claude-opus-5-5` / `gemini-4-neon`,
 `thinking_level=LOW`, `temperature=0`) returning Groundedness, QA Relevance (vs. golden
 `reference_answer` when `question_id` is known), Context Precision. The Compare page's Battle Score
 (`0–100`) = 40% QA Relevance + 35% Groundedness + 15% Context Precision + 10% Efficiency, computed from
@@ -272,8 +272,8 @@ alongside.
       {"id": "embed", "label": "Query embedding", "service": "Vertex AI · gemini-embedding-2", "kind": "model", "col": 1, "row": 0, "stage_ids": ["embed_query"]},
       {"id": "bq", "label": "document_chunks", "service": "BigQuery VECTOR_SEARCH + SEARCH()", "kind": "store", "col": 2, "row": 1, "stage_ids": ["retrieve"]},
       {"id": "rank", "label": "Cross-encoder rerank", "service": "Discovery Engine Ranking API", "kind": "api", "col": 3, "row": 1, "stage_ids": ["rerank"]},
-      {"id": "llm", "label": "Answer synthesis", "service": "Vertex AI · gemini-4-argon", "kind": "model", "col": 4, "row": 1, "stage_ids": ["synthesize"]},
-      {"id": "judge", "label": "LLM-as-a-judge", "service": "Vertex AI · gemini-4-argon", "kind": "model", "col": 5, "row": 1, "stage_ids": ["evaluate"]}
+      {"id": "llm", "label": "Answer synthesis", "service": "Vertex AI · gemini-4-neon", "kind": "model", "col": 4, "row": 1, "stage_ids": ["synthesize"]},
+      {"id": "judge", "label": "LLM-as-a-judge", "service": "Vertex AI · claude-opus-5-5", "kind": "model", "col": 5, "row": 1, "stage_ids": ["evaluate"]}
     ],
     "edges": [{"from": "user", "to": "embed", "label": "text"}, {"from": "embed", "to": "bq", "label": "3072-d vector"}, ...],
     "ingest_nodes": [...], "ingest_edges": [...]

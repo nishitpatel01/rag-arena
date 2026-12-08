@@ -26,9 +26,9 @@ def test_settings_default_to_2026_models_and_replay_mode():
     assert "1.5" not in settings.gemini_fast_model
     assert "2.5" not in settings.gemini_fast_model
     assert "3.1" not in settings.gemini_fast_model
-    assert settings.gemini_fast_model == "gemini-4-argon"
-    assert settings.gemini_pro_model == "gemini-4-argon"
-    assert settings.gemini_reasoning_model == "gemini-4-argon"
+    assert settings.gemini_fast_model == "gemini-4-neon"
+    assert settings.gemini_pro_model == "gemini-4-neon"
+    assert settings.gemini_reasoning_model == "gemini-4-neon"
     assert settings.gemini_thinking_level == "high"
     assert settings.text_embedding_model == "gemini-embedding-2"
     assert settings.multimodal_embedding_model == "gemini-embedding-2"
@@ -36,16 +36,16 @@ def test_settings_default_to_2026_models_and_replay_mode():
 
     custom = get_settings(
         {
-            "GEMINI_FAST_MODEL": "gemini-4-argon",
-            "GEMINI_REASONING_MODEL": "gemini-4-argon",
+            "GEMINI_FAST_MODEL": "gemini-4-neon",
+            "GEMINI_REASONING_MODEL": "gemini-4-neon",
             "GEMINI_THINKING_LEVEL": "high",
             "CLOUDSDK_CONFIG": "/tmp/custom-gcloud-profile",
             "GOOGLE_APPLICATION_CREDENTIALS": "/tmp/custom-adc.json",
         }
     )
-    assert custom.gemini_fast_model == "gemini-4-argon"
-    assert custom.gemini_pro_model == "gemini-4-argon"
-    assert custom.gemini_reasoning_model == "gemini-4-argon"
+    assert custom.gemini_fast_model == "gemini-4-neon"
+    assert custom.gemini_pro_model == "gemini-4-neon"
+    assert custom.gemini_reasoning_model == "gemini-4-neon"
     assert custom.gemini_thinking_level == "high"
     assert custom.cloudsdk_config == "/tmp/custom-gcloud-profile"
     assert custom.google_application_credentials == "/tmp/custom-adc.json"

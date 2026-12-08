@@ -91,8 +91,8 @@ def test_i1_gcp_client_singleton_caching() -> None:
         demo_mode="live",
         gcp_project_id="cache-test-proj",
         gcp_location="us-central1",
-        gemini_fast_model="gemini-4-argon",
-        gemini_pro_model="gemini-4-argon",
+        gemini_fast_model="gemini-4-neon",
+        gemini_pro_model="gemini-4-neon",
     )
 
     with patch.dict(

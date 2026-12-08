@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -220,7 +220,7 @@
       "engine": "level4_agentic",
       "stage": "agent_turn",
       "label": "ADK agent loop (tools)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
       "request": {
         "framework": "google-adk",
         "agent": "LlmAgent",
@@ -230,7 +230,7 @@
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "LOW",
-        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results \u2014 never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs \u2014 report the superseded and the governing value.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
+        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results — never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs — report the superseded and the governing value.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
         "tools": [
           "search_procurement_corpus",
           "check_amendments",
@@ -300,7 +300,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 03_Technical_Exhibit_Architecture.pdf p.1 (0.8996) \u00b7 41.3 MB scanned",
+      "tool_result_summary": "5 chunks of 50/50 RRF candidates · top 03_Technical_Exhibit_Architecture.pdf p.1 (0.8996) · 41.3 MB scanned",
       "duration_ms": 1956,
       "status": "ok",
       "tokens": null,
@@ -364,7 +364,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-15) \u00b7 06_Amendment_0001_Scope_Update.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-15) · 06_Amendment_0001_Scope_Update.pdf p.1 · 2 row(s) · 0.0 MB scanned",
       "duration_ms": 652,
       "status": "ok",
       "tokens": null,
@@ -432,7 +432,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "6 claims checked \u00b7 0 unsupported",
+      "tool_result_summary": "6 claims checked · 0 unsupported",
       "duration_ms": 0,
       "status": "ok",
       "tokens": null,
@@ -529,13 +529,13 @@
       "engine": "level4_agentic",
       "stage": "synthesize",
       "label": "Final response (ADK agent)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
         "source": "adk_final_response",
         "final_turn_index": 4,
-        "note": "no extra model call \u2014 the answer is the ADK runner's final response (measured in agent_turn)"
+        "note": "no extra model call — the answer is the ADK runner's final response (measured in agent_turn)"
       },
       "ts": "2026-10-22T16:38:00.301Z",
       "t_rel_ms": 23623
@@ -576,7 +576,7 @@
       "engine": "level4_agentic",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -632,7 +632,7 @@
           "x1": 1.0,
           "y1": 1.0
         },
-        "excerpt": "Architecture Specification ARCH-TOPOLOGY-01 (Multi-Region Cloud Network): [DIAGRAM transcription \u00b7 gemini-4-argon] Diagram: VECTOR DIAGRAM: SOL-2026-CLOUD-01 Multi-Region VPC & HA VPN Topology Components: - Cloud Armor WAF + Global LB (box)",
+        "excerpt": "Architecture Specification ARCH-TOPOLOGY-01 (Multi-Region Cloud Network): [DIAGRAM transcription · gemini-vision] Diagram: VECTOR DIAGRAM: SOL-2026-CLOUD-01 Multi-Region VPC & HA VPN Topology Components: - Cloud Armor WAF + Global LB (box)",
         "layout_source": "gemini_vision",
         "bbox_source": "page"
       },
@@ -717,7 +717,7 @@
           "x1": 1.0,
           "y1": 1.0
         },
-        "content": "Architecture Specification ARCH-TOPOLOGY-01 (Multi-Region Cloud Network):\n[DIAGRAM transcription \u00b7 gemini-4-argon]\nDiagram: VECTOR DIAGRAM: SOL-2026-CLOUD-01 Multi-Region VPC & HA VPN Topology\nComponents:\n- Cloud Armor WAF + Global LB (box)\n- Cloud HA VPN (BGP ASN 64512) (box)\n- Primary VPC: us-central1 (box)\n- Failover VPC: us-east4 (box)\n- Private Service Connect (PSC) (box)\n- BigQuery + Vertex AI Endpoints (box)\nConnections:\n- Cloud Armor WAF + Global LB -- Cloud HA VPN (BGP ASN 64512)\n- Cloud HA VPN (BGP ASN 64512) -- Primary VPC: us-central1\n- Failover VPC: us-east4 -- Private Service Connect (PSC)\n- Private Service Connect (PSC) -- BigQuery + Vertex AI Endpoints\nRegions:\n- VECTOR DIAGRAM: SOL-2026-CLOUD-01 Multi-Region VPC & HA VPN Topology: Cloud Armor WAF + Global LB, Cloud HA VPN (BGP ASN 64512), Primary VPC: us-central1, Failover VPC: us-east4, Private Service Connect (PSC), BigQuery + Vertex AI Endpoints\nNotes:\n- The page header is 'SOL-2026-CLOUD-01 | 03_Technical_Exhibit_Architecture.pdf' and the document heading is 'TECHNICAL EXHIBIT A: MULTI-REGION VPC & FAILOVER TOPOLOGY'.\n- Above the diagram, there is a text section 'Architecture Specification ARCH-TOPOLOGY-01 (Multi-Region Cloud Network):' with 4 numbered bullet points describing Ingress Layer, Hybrid Connectivity, Regional Compute, and Data & AI Plane.\n- The vector diagram consists of two horizontal rows of three rectangular boxes each, connected horizontally by solid lines without arrowheads.\n- There is no drawn connector between the top row (C1-C2-C3) and the bottom row (C4-C5-C6).",
+        "content": "Architecture Specification ARCH-TOPOLOGY-01 (Multi-Region Cloud Network):\n[DIAGRAM transcription · gemini-vision]\nDiagram: VECTOR DIAGRAM: SOL-2026-CLOUD-01 Multi-Region VPC & HA VPN Topology\nComponents:\n- Cloud Armor WAF + Global LB (box)\n- Cloud HA VPN (BGP ASN 64512) (box)\n- Primary VPC: us-central1 (box)\n- Failover VPC: us-east4 (box)\n- Private Service Connect (PSC) (box)\n- BigQuery + Vertex AI Endpoints (box)\nConnections:\n- Cloud Armor WAF + Global LB -- Cloud HA VPN (BGP ASN 64512)\n- Cloud HA VPN (BGP ASN 64512) -- Primary VPC: us-central1\n- Failover VPC: us-east4 -- Private Service Connect (PSC)\n- Private Service Connect (PSC) -- BigQuery + Vertex AI Endpoints\nRegions:\n- VECTOR DIAGRAM: SOL-2026-CLOUD-01 Multi-Region VPC & HA VPN Topology: Cloud Armor WAF + Global LB, Cloud HA VPN (BGP ASN 64512), Primary VPC: us-central1, Failover VPC: us-east4, Private Service Connect (PSC), BigQuery + Vertex AI Endpoints\nNotes:\n- The page header is 'SOL-2026-CLOUD-01 | 03_Technical_Exhibit_Architecture.pdf' and the document heading is 'TECHNICAL EXHIBIT A: MULTI-REGION VPC & FAILOVER TOPOLOGY'.\n- Above the diagram, there is a text section 'Architecture Specification ARCH-TOPOLOGY-01 (Multi-Region Cloud Network):' with 4 numbered bullet points describing Ingress Layer, Hybrid Connectivity, Regional Compute, and Data & AI Plane.\n- The vector diagram consists of two horizontal rows of three rectangular boxes each, connected horizontally by solid lines without arrowheads.\n- There is no drawn connector between the top row (C1-C2-C3) and the bottom row (C4-C5-C6).",
         "score": 0.6569,
         "layout_source": "gemini_vision",
         "bbox_source": "page"
@@ -828,7 +828,7 @@
           "solicitation_id": "solicitation_01",
           "element_types": null
         },
-        "result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 03_Technical_Exhibit_Architecture.pdf p.1 (0.8996) \u00b7 41.3 MB scanned",
+        "result_summary": "5 chunks of 50/50 RRF candidates · top 03_Technical_Exhibit_Architecture.pdf p.1 (0.8996) · 41.3 MB scanned",
         "latency_ms": 1956
       },
       {
@@ -838,7 +838,7 @@
           "solicitation_id": "solicitation_01",
           "section_or_clin_id": "SEC-4.2.1"
         },
-        "result_summary": "governing: Amendment 0001 (effective 2026-03-15) \u00b7 06_Amendment_0001_Scope_Update.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+        "result_summary": "governing: Amendment 0001 (effective 2026-03-15) · 06_Amendment_0001_Scope_Update.pdf p.1 · 2 row(s) · 0.0 MB scanned",
         "latency_ms": 652
       },
       {
@@ -852,7 +852,7 @@
             "solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal"
           ]
         },
-        "result_summary": "6 claims checked \u00b7 0 unsupported",
+        "result_summary": "6 claims checked · 0 unsupported",
         "latency_ms": 0
       }
     ],
@@ -921,7 +921,7 @@
       {
         "stage": "agent_turn",
         "label": "ADK agent loop (tools)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T16:37:36.678Z",
         "duration_ms": 23622,
@@ -981,7 +981,7 @@
       {
         "stage": "synthesize",
         "label": "Final response (ADK agent)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T16:38:00.301Z",
         "duration_ms": 0,

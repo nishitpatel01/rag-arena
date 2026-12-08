@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -201,7 +201,7 @@
       "engine": "level3_multimodal",
       "stage": "embed_query",
       "label": "Query embedding",
-      "service": "Vertex AI \u00b7 gemini-embedding-2",
+      "service": "Vertex AI · gemini-embedding-2",
       "request": {
         "model": "gemini-embedding-2",
         "contents": "task: question answering | query: In Solicitation 01 (SOL-2026-CLOUD-01), what is the exact base hourly rate and Year 1 base ceiling for CLIN-0004-AB prior to any contract amendments, and what is the mandatory Cloud KMS key rotation period specified in Amendment 0002 Q12? (CLIN = Contract Line Item Number; KMS = Key Management Service)",
@@ -231,7 +231,7 @@
       "run_id": "run_514ad23eb9d4",
       "engine": "level3_multimodal",
       "stage": "retrieve",
-      "label": "BigQuery VECTOR_SEARCH(embedding_multimodal) + SEARCH() \u2192 RRF",
+      "label": "BigQuery VECTOR_SEARCH(embedding_multimodal) + SEARCH() → RRF",
       "service": "BigQuery",
       "request": {
         "sql": "WITH vector_results AS (\n  SELECT\n    base.chunk_id,\n    distance AS vector_distance,\n    ROW_NUMBER() OVER (ORDER BY distance ASC, base.chunk_id) AS vector_rank\n  FROM VECTOR_SEARCH(\n    (SELECT chunk_id, embedding_multimodal FROM `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3` WHERE tier_profile = 'multimodal'),\n    'embedding_multimodal',\n    (SELECT @query_embedding AS embedding_multimodal),\n    top_k => 50,\n    distance_type => 'COSINE'\n  )\n),\nlexical_scored AS (\n  SELECT\n    chunk_id,\n    SEARCH(content, REGEXP_REPLACE(@lexical_query, r'[^a-zA-Z0-9 ]', ' ')) AS all_terms_match,\n    (\n      SELECT SUM(IF(STRPOS(LOWER(content), term) > 0, IF(REGEXP_CONTAINS(term, r'[0-9]'), 3, 1), 0))\n      FROM UNNEST(@lexical_terms) AS term\n    ) AS lexical_score\n  FROM `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3`\n  WHERE tier_profile = 'multimodal'\n),\nlexical_results AS (\n  SELECT chunk_id, lexical_score, lexical_rank\n  FROM (\n    SELECT\n      chunk_id,\n      lexical_score,\n      ROW_NUMBER() OVER (ORDER BY all_terms_match DESC, lexical_score DESC, chunk_id) AS lexical_rank\n    FROM lexical_scored\n    WHERE all_terms_match OR lexical_score > 0\n  )\n  WHERE lexical_rank <= 50\n),\nfused AS (\n  SELECT\n    COALESCE(v.chunk_id, l.chunk_id) AS chunk_id,\n    v.vector_rank,\n    v.vector_distance,\n    l.lexical_rank,\n    l.lexical_score,\n    COALESCE(1.0 / (60 + v.vector_rank), 0.0) + COALESCE(1.0 / (60 + l.lexical_rank), 0.0) AS rrf_score\n  FROM vector_results v\n  FULL OUTER JOIN lexical_results l\n    ON v.chunk_id = l.chunk_id\n)\nSELECT\n  f.chunk_id,\n  c.solicitation_id,\n  c.doc_name,\n  c.doc_type,\n  c.element_type,\n  c.section_id,\n  c.amendment_number,\n  c.effective_date,\n  c.amends_section,\n  c.page_number,\n  c.bbox,\n  c.content,\n  c.layout_source,\n  c.bbox_source,\n  f.vector_rank,\n  f.vector_distance,\n  f.lexical_rank,\n  f.lexical_score,\n  f.rrf_score\nFROM fused f\nJOIN `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3` c\n  ON c.chunk_id = f.chunk_id\nWHERE c.tier_profile = 'multimodal'\nORDER BY f.rrf_score DESC, f.chunk_id\nLIMIT 50;\n",
@@ -1686,13 +1686,13 @@
       "engine": "level3_multimodal",
       "stage": "synthesize",
       "label": "Answer synthesis",
-      "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "HIGH",
-        "prompt": "Answer the procurement question using ONLY the retrieved context chunks below. Each chunk starts with an authority header. When an [AMENDMENT \u2026] chunk SUPERSEDES a section, the amendment's terms govern over the base document for that section \u2014 state the superseded value and the governing value. [TABLE] chunks are Markdown tables (read values by row and column header). [DIAGRAM transcription] chunks list the components and connections a vision model transcribed from the diagram image.\n\nContext:\n[AMENDMENT 0002 \u00b7 effective 2026-04-02 \u00b7 SUPERSEDES SEC-4.3.5] [TEXT] 07_Amendment_0002_Vendor_QA.pdf \u00b7 p.1 \u00b7 AMD-0002-QA\n[AMENDMENT 0002 - VENDOR QUESTIONS AND ANSWERS (QA-01 TO QA-25)]\nSolicitation: SOL-2026-CLOUD-01 | Amendment Number: 0002 | Effective Date: 2026-04-02 Q12: What is the mandatory Cloud KMS Customer-Managed Encryption Key (CMEK) rotation period for BigQuery and Cloud SQL volumes under FedRAMP High? A12: All CMEK keys in Cloud HSM must enforce an automated 90-day rotation schedule (or 30-day rotation for Tier-0 identity signing keys). Q19: Does Amendment 0001 modify the 2,000 base hours on CLIN-0004-AB? A19: No. Base quantity remains 2,000 hours; the amended rate is $245/hr with the 5% volume discount (>1,500 hours), yielding $465,500.00 for Year 1.\n\n[AMENDMENT 0001 \u00b7 effective 2026-03-15 \u00b7 SUPERSEDES SEC-4.2.1,CLIN-0004-AB] [TEXT] 06_Amendment_0001_Scope_Update.pdf \u00b7 p.1 \u00b7 AMD-0001\n[AMENDMENT 0001 - SUPERSEDES SEC-4.2.1 AND CLIN-0004-AB]\nSolicitation: SOL-2026-CLOUD-01 | Amendment Number: 0001 | Effective Date: 2026-03-15\n- SUPERSESSION OF CLAUSE SEC-4.2.1 (DISASTER RECOVERY RTO/RPO):\nSection SEC-4.2.1 of 01_RFP_Base_Solicitation.pdf is hereby superseded in full. The required Recovery Time Objective (RTO) is tightened from 4 hours to 15 minutes, and the Recovery Point Objective (RPO) is tightened from 1 hour to 0 minutes (synchronous zero-data-loss cross-region replication between us-central1 and us-east4).\n- SUPERSESSION OF CLIN-0004-AB (CLOUD SECURITY ARCHITECT LABOR RATE):\nDue to added FedRAMP High Rev 5 zero-data-loss cryptographic verification scope, the CLIN-0004-AB Cloud Security Architect hourly rate in 04_Pricing_Schedule_CLINs.pdf is increased from $210.00/hr to $245.00/hr.\n- VOLUME DISCOUNT FORMULA FOR CLIN-0004-AB:\nWhen contracted CLIN-0004-AB hours exceed 1,500 hours in a contract year, a 5% volume discount applies to the entire CLIN-0004-AB order: For 2,000 base hours: 2,000 * $245.00 * (1 - 0.05) = $465,500.00 net total.\n\n[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-01-15 \u00b7 SUPERSEDED BY AMENDMENT 0001] [TEXT] 04_Pricing_Schedule_CLINs.pdf \u00b7 p.1 \u00b7 CLIN-0004-AB\nSCHEDULE B: CONTRACT LINE ITEM NUMBER (CLIN) PRICING MATRIX\nNote: CLIN-0004-AB base rate is $210/hr for 2,000 hours ($420,000 base Year 1).\n\n[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-01-15 \u00b7 SUPERSEDED BY AMENDMENT 0001] [TABLE] 04_Pricing_Schedule_CLINs.pdf \u00b7 p.1 \u00b7 CLIN-0004-AB\nSCHEDULE B: CONTRACT LINE ITEM NUMBER (CLIN) PRICING MATRIX\n| CLIN | Description | Unit | Qty | Base Rate | Year 1 Total |\n| --- | --- | --- | --- | --- | --- |\n| CLIN-0001-AA | Shared VPC & Landing Zone Core | Monthly | 12 | $45,000/mo | $540,000 |\n| CLIN-0002-AA | GKE Enterprise Managed Cluster | Node-Mo | 240 | $1,250/mo | $300,000 |\n| CLIN-0003-AA | Cloud SQL Enterprise Plus HA | Instance | 24 | $3,800/mo | $91,200 |\n| CLIN-0004-AB | Cloud Security Architect Labor | Hour | 2,000 | $210.00/hr | $420,000 |\n| CLIN-0005-AC | Principal SRE / Migration Eng | Hour | 3,000 | $195.00/hr | $585,000 |\n| CLIN-0006-AD | Cloud HA VPN & Interconnect | Monthly | 12 | $8,500/mo | $102,000 |\n| CLIN-0007-AE | Cloud Armor Enterprise Tier | Monthly | 12 | $4,200/mo | $50,400 |\n| CLIN-0008-AD | DR Failover Automation Suite | Annual | 1 | $115,000/yr | $115,000 |\n\n[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-02-10] [TABLE] 04_Pricing_Labor_Categories.pdf \u00b7 p.1 \u00b7 CLIN-2001\nBase Labor Rate Schedule (Prior to MSA Amendment 0001 Rate Cap):\n| CLIN | Labor Category | Clearance | Annual Hours | Base Hourly Rate | Extended Total |\n| --- | --- | --- | --- | --- | --- |\n| CLIN-2001 | Cloud Security Architect | Top Secret / SCI | 2,000 | $265.00/hr | $530,000 |\n| CLIN-2002 | SOC Incident Commander | Secret | 2,000 | $240.00/hr | $480,000 |\n| CLIN-2003 | Senior Threat Hunter (SOC L3) | Secret | 4,000 | $185.00/hr | $740,000 |\n| CLIN-2004 | Incident Response Analyst (L2) | Public Trust | 6,000 | $145.00/hr | $870,000 |\n| CLIN-2005 | Tier-1 Security Analyst (L1) | Public Trust | 8,000 | $110.00/hr | $880,000 |\n\nQuestion: In Solicitation 01 (SOL-2026-CLOUD-01), what is the exact base hourly rate and Year 1 base ceiling for CLIN-0004-AB prior to any contract amendments, and what is the mandatory Cloud KMS key rotation period specified in Amendment 0002 Q12?",
+        "prompt": "Answer the procurement question using ONLY the retrieved context chunks below. Each chunk starts with an authority header. When an [AMENDMENT …] chunk SUPERSEDES a section, the amendment's terms govern over the base document for that section — state the superseded value and the governing value. [TABLE] chunks are Markdown tables (read values by row and column header). [DIAGRAM transcription] chunks list the components and connections a vision model transcribed from the diagram image.\n\nContext:\n[AMENDMENT 0002 · effective 2026-04-02 · SUPERSEDES SEC-4.3.5] [TEXT] 07_Amendment_0002_Vendor_QA.pdf · p.1 · AMD-0002-QA\n[AMENDMENT 0002 - VENDOR QUESTIONS AND ANSWERS (QA-01 TO QA-25)]\nSolicitation: SOL-2026-CLOUD-01 | Amendment Number: 0002 | Effective Date: 2026-04-02 Q12: What is the mandatory Cloud KMS Customer-Managed Encryption Key (CMEK) rotation period for BigQuery and Cloud SQL volumes under FedRAMP High? A12: All CMEK keys in Cloud HSM must enforce an automated 90-day rotation schedule (or 30-day rotation for Tier-0 identity signing keys). Q19: Does Amendment 0001 modify the 2,000 base hours on CLIN-0004-AB? A19: No. Base quantity remains 2,000 hours; the amended rate is $245/hr with the 5% volume discount (>1,500 hours), yielding $465,500.00 for Year 1.\n\n[AMENDMENT 0001 · effective 2026-03-15 · SUPERSEDES SEC-4.2.1,CLIN-0004-AB] [TEXT] 06_Amendment_0001_Scope_Update.pdf · p.1 · AMD-0001\n[AMENDMENT 0001 - SUPERSEDES SEC-4.2.1 AND CLIN-0004-AB]\nSolicitation: SOL-2026-CLOUD-01 | Amendment Number: 0001 | Effective Date: 2026-03-15\n- SUPERSESSION OF CLAUSE SEC-4.2.1 (DISASTER RECOVERY RTO/RPO):\nSection SEC-4.2.1 of 01_RFP_Base_Solicitation.pdf is hereby superseded in full. The required Recovery Time Objective (RTO) is tightened from 4 hours to 15 minutes, and the Recovery Point Objective (RPO) is tightened from 1 hour to 0 minutes (synchronous zero-data-loss cross-region replication between us-central1 and us-east4).\n- SUPERSESSION OF CLIN-0004-AB (CLOUD SECURITY ARCHITECT LABOR RATE):\nDue to added FedRAMP High Rev 5 zero-data-loss cryptographic verification scope, the CLIN-0004-AB Cloud Security Architect hourly rate in 04_Pricing_Schedule_CLINs.pdf is increased from $210.00/hr to $245.00/hr.\n- VOLUME DISCOUNT FORMULA FOR CLIN-0004-AB:\nWhen contracted CLIN-0004-AB hours exceed 1,500 hours in a contract year, a 5% volume discount applies to the entire CLIN-0004-AB order: For 2,000 base hours: 2,000 * $245.00 * (1 - 0.05) = $465,500.00 net total.\n\n[BASE · PRICING_CLIN · effective 2026-01-15 · SUPERSEDED BY AMENDMENT 0001] [TEXT] 04_Pricing_Schedule_CLINs.pdf · p.1 · CLIN-0004-AB\nSCHEDULE B: CONTRACT LINE ITEM NUMBER (CLIN) PRICING MATRIX\nNote: CLIN-0004-AB base rate is $210/hr for 2,000 hours ($420,000 base Year 1).\n\n[BASE · PRICING_CLIN · effective 2026-01-15 · SUPERSEDED BY AMENDMENT 0001] [TABLE] 04_Pricing_Schedule_CLINs.pdf · p.1 · CLIN-0004-AB\nSCHEDULE B: CONTRACT LINE ITEM NUMBER (CLIN) PRICING MATRIX\n| CLIN | Description | Unit | Qty | Base Rate | Year 1 Total |\n| --- | --- | --- | --- | --- | --- |\n| CLIN-0001-AA | Shared VPC & Landing Zone Core | Monthly | 12 | $45,000/mo | $540,000 |\n| CLIN-0002-AA | GKE Enterprise Managed Cluster | Node-Mo | 240 | $1,250/mo | $300,000 |\n| CLIN-0003-AA | Cloud SQL Enterprise Plus HA | Instance | 24 | $3,800/mo | $91,200 |\n| CLIN-0004-AB | Cloud Security Architect Labor | Hour | 2,000 | $210.00/hr | $420,000 |\n| CLIN-0005-AC | Principal SRE / Migration Eng | Hour | 3,000 | $195.00/hr | $585,000 |\n| CLIN-0006-AD | Cloud HA VPN & Interconnect | Monthly | 12 | $8,500/mo | $102,000 |\n| CLIN-0007-AE | Cloud Armor Enterprise Tier | Monthly | 12 | $4,200/mo | $50,400 |\n| CLIN-0008-AD | DR Failover Automation Suite | Annual | 1 | $115,000/yr | $115,000 |\n\n[BASE · PRICING_CLIN · effective 2026-02-10] [TABLE] 04_Pricing_Labor_Categories.pdf · p.1 · CLIN-2001\nBase Labor Rate Schedule (Prior to MSA Amendment 0001 Rate Cap):\n| CLIN | Labor Category | Clearance | Annual Hours | Base Hourly Rate | Extended Total |\n| --- | --- | --- | --- | --- | --- |\n| CLIN-2001 | Cloud Security Architect | Top Secret / SCI | 2,000 | $265.00/hr | $530,000 |\n| CLIN-2002 | SOC Incident Commander | Secret | 2,000 | $240.00/hr | $480,000 |\n| CLIN-2003 | Senior Threat Hunter (SOC L3) | Secret | 4,000 | $185.00/hr | $740,000 |\n| CLIN-2004 | Incident Response Analyst (L2) | Public Trust | 6,000 | $145.00/hr | $870,000 |\n| CLIN-2005 | Tier-1 Security Analyst (L1) | Public Trust | 8,000 | $110.00/hr | $880,000 |\n\nQuestion: In Solicitation 01 (SOL-2026-CLOUD-01), what is the exact base hourly rate and Year 1 base ceiling for CLIN-0004-AB prior to any contract amendments, and what is the mandatory Cloud KMS key rotation period specified in Amendment 0002 Q12?",
         "context_chunks": 5,
         "method": "models.generate_content"
       },
@@ -1719,7 +1719,7 @@
         "authority_headers": [
           {
             "chunk_id": "solicitation_01_07_amendment_0002_vendor_qa_p1_e2_multimodal",
-            "header": "[AMENDMENT 0002 \u00b7 effective 2026-04-02 \u00b7 SUPERSEDES SEC-4.3.5] [TEXT] 07_Amendment_0002_Vendor_QA.pdf \u00b7 p.1 \u00b7 AMD-0002-QA",
+            "header": "[AMENDMENT 0002 · effective 2026-04-02 · SUPERSEDES SEC-4.3.5] [TEXT] 07_Amendment_0002_Vendor_QA.pdf · p.1 · AMD-0002-QA",
             "amendment_number": 2,
             "effective_date": "2026-04-02",
             "supersedes": [
@@ -1731,7 +1731,7 @@
           },
           {
             "chunk_id": "solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal",
-            "header": "[AMENDMENT 0001 \u00b7 effective 2026-03-15 \u00b7 SUPERSEDES SEC-4.2.1,CLIN-0004-AB] [TEXT] 06_Amendment_0001_Scope_Update.pdf \u00b7 p.1 \u00b7 AMD-0001",
+            "header": "[AMENDMENT 0001 · effective 2026-03-15 · SUPERSEDES SEC-4.2.1,CLIN-0004-AB] [TEXT] 06_Amendment_0001_Scope_Update.pdf · p.1 · AMD-0001",
             "amendment_number": 1,
             "effective_date": "2026-03-15",
             "supersedes": [
@@ -1744,7 +1744,7 @@
           },
           {
             "chunk_id": "solicitation_01_04_pricing_schedule_clins_p1_e3_multimodal",
-            "header": "[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-01-15 \u00b7 SUPERSEDED BY AMENDMENT 0001] [TEXT] 04_Pricing_Schedule_CLINs.pdf \u00b7 p.1 \u00b7 CLIN-0004-AB",
+            "header": "[BASE · PRICING_CLIN · effective 2026-01-15 · SUPERSEDED BY AMENDMENT 0001] [TEXT] 04_Pricing_Schedule_CLINs.pdf · p.1 · CLIN-0004-AB",
             "amendment_number": 0,
             "effective_date": "2026-01-15",
             "supersedes": [],
@@ -1756,7 +1756,7 @@
           },
           {
             "chunk_id": "solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal",
-            "header": "[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-01-15 \u00b7 SUPERSEDED BY AMENDMENT 0001] [TABLE] 04_Pricing_Schedule_CLINs.pdf \u00b7 p.1 \u00b7 CLIN-0004-AB",
+            "header": "[BASE · PRICING_CLIN · effective 2026-01-15 · SUPERSEDED BY AMENDMENT 0001] [TABLE] 04_Pricing_Schedule_CLINs.pdf · p.1 · CLIN-0004-AB",
             "amendment_number": 0,
             "effective_date": "2026-01-15",
             "supersedes": [],
@@ -1768,7 +1768,7 @@
           },
           {
             "chunk_id": "solicitation_03_04_pricing_labor_categories_p1_e3_multimodal",
-            "header": "[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-02-10] [TABLE] 04_Pricing_Labor_Categories.pdf \u00b7 p.1 \u00b7 CLIN-2001",
+            "header": "[BASE · PRICING_CLIN · effective 2026-02-10] [TABLE] 04_Pricing_Labor_Categories.pdf · p.1 · CLIN-2001",
             "amendment_number": 0,
             "effective_date": "2026-02-10",
             "supersedes": [],
@@ -1792,7 +1792,7 @@
       "engine": "level3_multimodal",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -2094,7 +2094,7 @@
       {
         "stage": "embed_query",
         "label": "Query embedding",
-        "service": "Vertex AI \u00b7 gemini-embedding-2",
+        "service": "Vertex AI · gemini-embedding-2",
         "status": "completed",
         "started_at": "2026-10-22T14:57:42.112Z",
         "duration_ms": 198,
@@ -2110,7 +2110,7 @@
       },
       {
         "stage": "retrieve",
-        "label": "BigQuery VECTOR_SEARCH(embedding_multimodal) + SEARCH() \u2192 RRF",
+        "label": "BigQuery VECTOR_SEARCH(embedding_multimodal) + SEARCH() → RRF",
         "service": "BigQuery",
         "status": "completed",
         "started_at": "2026-10-22T14:57:42.311Z",
@@ -3491,7 +3491,7 @@
       {
         "stage": "synthesize",
         "label": "Answer synthesis",
-        "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T14:57:43.462Z",
         "duration_ms": 15972,
@@ -3510,7 +3510,7 @@
           "authority_headers": [
             {
               "chunk_id": "solicitation_01_07_amendment_0002_vendor_qa_p1_e2_multimodal",
-              "header": "[AMENDMENT 0002 \u00b7 effective 2026-04-02 \u00b7 SUPERSEDES SEC-4.3.5] [TEXT] 07_Amendment_0002_Vendor_QA.pdf \u00b7 p.1 \u00b7 AMD-0002-QA",
+              "header": "[AMENDMENT 0002 · effective 2026-04-02 · SUPERSEDES SEC-4.3.5] [TEXT] 07_Amendment_0002_Vendor_QA.pdf · p.1 · AMD-0002-QA",
               "amendment_number": 2,
               "effective_date": "2026-04-02",
               "supersedes": [
@@ -3522,7 +3522,7 @@
             },
             {
               "chunk_id": "solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal",
-              "header": "[AMENDMENT 0001 \u00b7 effective 2026-03-15 \u00b7 SUPERSEDES SEC-4.2.1,CLIN-0004-AB] [TEXT] 06_Amendment_0001_Scope_Update.pdf \u00b7 p.1 \u00b7 AMD-0001",
+              "header": "[AMENDMENT 0001 · effective 2026-03-15 · SUPERSEDES SEC-4.2.1,CLIN-0004-AB] [TEXT] 06_Amendment_0001_Scope_Update.pdf · p.1 · AMD-0001",
               "amendment_number": 1,
               "effective_date": "2026-03-15",
               "supersedes": [
@@ -3535,7 +3535,7 @@
             },
             {
               "chunk_id": "solicitation_01_04_pricing_schedule_clins_p1_e3_multimodal",
-              "header": "[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-01-15 \u00b7 SUPERSEDED BY AMENDMENT 0001] [TEXT] 04_Pricing_Schedule_CLINs.pdf \u00b7 p.1 \u00b7 CLIN-0004-AB",
+              "header": "[BASE · PRICING_CLIN · effective 2026-01-15 · SUPERSEDED BY AMENDMENT 0001] [TEXT] 04_Pricing_Schedule_CLINs.pdf · p.1 · CLIN-0004-AB",
               "amendment_number": 0,
               "effective_date": "2026-01-15",
               "supersedes": [],
@@ -3547,7 +3547,7 @@
             },
             {
               "chunk_id": "solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal",
-              "header": "[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-01-15 \u00b7 SUPERSEDED BY AMENDMENT 0001] [TABLE] 04_Pricing_Schedule_CLINs.pdf \u00b7 p.1 \u00b7 CLIN-0004-AB",
+              "header": "[BASE · PRICING_CLIN · effective 2026-01-15 · SUPERSEDED BY AMENDMENT 0001] [TABLE] 04_Pricing_Schedule_CLINs.pdf · p.1 · CLIN-0004-AB",
               "amendment_number": 0,
               "effective_date": "2026-01-15",
               "supersedes": [],
@@ -3559,7 +3559,7 @@
             },
             {
               "chunk_id": "solicitation_03_04_pricing_labor_categories_p1_e3_multimodal",
-              "header": "[BASE \u00b7 PRICING_CLIN \u00b7 effective 2026-02-10] [TABLE] 04_Pricing_Labor_Categories.pdf \u00b7 p.1 \u00b7 CLIN-2001",
+              "header": "[BASE · PRICING_CLIN · effective 2026-02-10] [TABLE] 04_Pricing_Labor_Categories.pdf · p.1 · CLIN-2001",
               "amendment_number": 0,
               "effective_date": "2026-02-10",
               "supersedes": [],

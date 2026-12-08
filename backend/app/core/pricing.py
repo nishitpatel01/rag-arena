@@ -56,14 +56,6 @@ PRICE_TABLE: dict[str, ModelPrice] = {
         price_as_of="2026-11-18",
         note="Gemini 4 fast-tier global-endpoint rate (successor to gemini-3.8-flash); output rate includes thinking tokens.",
     ),
-    "gemini-4-argon": ModelPrice(
-        model="gemini-4-argon",
-        input_usd_per_1m=2.00,
-        output_usd_per_1m=10.00,
-        source=_VERTEX_PRICING_URL,
-        price_as_of="2026-10-20",
-        note="Introductory global-endpoint rate through 2026-11-30; output rate includes thinking tokens.",
-    ),
     "gemini-4-carbon": ModelPrice(
         model="gemini-4-carbon",
         input_usd_per_1m=2.00,

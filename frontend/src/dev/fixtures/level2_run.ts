@@ -117,7 +117,7 @@ const ev = (e: BattleEvent): Ev => ({ ...e, synthetic_dev_fixture: F }) as Ev;
 
 function head(): TimedFixtureEvent[] {
   return [
-    { t_rel: 0, event: ev({ event: "run_started", run_id: RUN_ID, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_exact_clin_lookup", synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5", ts: ts(0) }) },
+    { t_rel: 0, event: ev({ event: "run_started", run_id: RUN_ID, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_exact_clin_lookup", synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5", ts: ts(0) }) },
     { t_rel: 150, event: ev({ event: "stage_started", run_id: RUN_ID, engine: ENGINE, stage: "query_prep", label: "Query preparation (acronym expansion)", service: "engine (local)", request: { original_query: QUERY }, ts: ts(150) }) },
     { t_rel: 300, event: ev({ event: "stage_completed", run_id: RUN_ID, engine: ENGINE, stage: "query_prep", duration_ms: 2, payload: { original_query: QUERY, prepared_query: PREPARED, expansions: [{ term: "CLIN", expansion: "Contract Line Item Number" }, { term: "SOW", expansion: "Statement of Work" }] }, ts: ts(450) }) },
     { t_rel: 80, event: ev({ event: "stage_started", run_id: RUN_ID, engine: ENGINE, stage: "embed_query", label: "Embed query", service: "Vertex AI · gemini-embedding-2", request: { model: "gemini-embedding-2", task_type: "RETRIEVAL_QUERY", text_chars: PREPARED.length }, ts: ts(530) }) },
@@ -131,8 +131,8 @@ function head(): TimedFixtureEvent[] {
 function successTail(): TimedFixtureEvent[] {
   return [
     { t_rel: 450, event: ev({ event: "stage_completed", run_id: RUN_ID, engine: ENGINE, stage: "rerank", duration_ms: 431, payload: { service_used: SERVICE_RANK, model: RANK_MODEL, candidates_in: CANDIDATES.length, candidates_out: TOP_N, results: RERANK_RESULTS, rank_api_ms: 402 }, ts: ts(3450) }) },
-    { t_rel: 40, event: ev({ event: "stage_started", run_id: RUN_ID, engine: ENGINE, stage: "synthesize", label: "Answer synthesis", service: "Vertex AI · Gemini 4 Argon (dev fixture)", request: { model: "gemini-4-argon", thinking_level: "high", context_chunks: TOP_N }, ts: ts(3490) }) },
-    { t_rel: 2600, event: ev({ event: "stage_completed", run_id: RUN_ID, engine: ENGINE, stage: "synthesize", duration_ms: 2570, payload: { model: "gemini-4-argon", thinking_level: "high", prompt_tokens: 2104, output_tokens: 88 }, ts: ts(6090) }) },
+    { t_rel: 40, event: ev({ event: "stage_started", run_id: RUN_ID, engine: ENGINE, stage: "synthesize", label: "Answer synthesis", service: "Vertex AI · Gemini 4 Neon (dev fixture)", request: { model: "gemini-4-neon", thinking_level: "high", context_chunks: TOP_N }, ts: ts(3490) }) },
+    { t_rel: 2600, event: ev({ event: "stage_completed", run_id: RUN_ID, engine: ENGINE, stage: "synthesize", duration_ms: 2570, payload: { model: "gemini-4-neon", thinking_level: "high", prompt_tokens: 2104, output_tokens: 88 }, ts: ts(6090) }) },
     {
       t_rel: 40,
       event: ev({
@@ -142,7 +142,7 @@ function successTail(): TimedFixtureEvent[] {
           { chunk_id: CANDIDATES[2].chunk_id, doc_name: "04_Pricing_Schedule_CLINs.pdf", solicitation_id: "solicitation_01", page_number: 2, section_id: "CLIN-0004-AB", element_type: "table", bbox: { page: 2, x0: 0.08, y0: 0.31, x1: 0.92, y1: 0.47 }, excerpt: "CLIN-0004-AB | Cloud Security Architect Labor | $210.00/hr" },
         ],
         latency_ms: 6130, cost_usd: 0.0141,
-        usage: { prompt_tokens: 2104, output_tokens: 88, embedding_tokens: 27, model: "gemini-4-argon" },
+        usage: { prompt_tokens: 2104, output_tokens: 88, embedding_tokens: 27, model: "gemini-4-neon" },
         flags: { reranker_used: true, adk_runner_used: false, layout_source: "pymupdf" },
         ts: ts(6130),
       }),
@@ -175,7 +175,7 @@ export const LEVEL2_DEV_ARCHITECTURE: ArchitectureDescriptor = {
     { id: "embed", label: "Query embedding", service: "Vertex AI · gemini-embedding-2", kind: "model", col: 1, row: 0, stage_ids: ["embed_query"] },
     { id: "bq", label: "Hybrid RRF", service: "BigQuery VECTOR_SEARCH + SEARCH()", kind: "store", col: 2, row: 1, stage_ids: ["retrieve"] },
     { id: "rank", label: "Cross-encoder rerank", service: SERVICE_RANK, kind: "api", col: 3, row: 1, stage_ids: ["rerank"] },
-    { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-argon", kind: "model", col: 4, row: 1, stage_ids: ["synthesize"] },
+    { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-neon", kind: "model", col: 4, row: 1, stage_ids: ["synthesize"] },
     { id: "judge", label: "LLM-as-a-judge", service: "Vertex AI · claude-opus-5-5", kind: "model", col: 5, row: 1, stage_ids: ["evaluate"] },
   ],
   edges: [

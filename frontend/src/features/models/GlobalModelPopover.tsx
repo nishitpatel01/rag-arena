@@ -62,7 +62,7 @@ const GlobalModelPopoverInner: React.FC<{
     [catalog]
   );
 
-  const workerId = selection?.synthesis ?? catalog?.defaults.synthesis_model ?? "gemini-4-argon";
+  const workerId = selection?.synthesis ?? catalog?.defaults.synthesis_model ?? "gemini-4-neon";
   const judgeId = selection?.judge ?? catalog?.defaults.judge_model ?? "claude-opus-5-5";
   const workerShort = shortModelLabel(catalog, workerId);
   const judgeShort = shortModelLabel(catalog, judgeId);

@@ -241,7 +241,7 @@ _EMBED = ArchNode(
     region=_GENAI_REGION, code_ref="app.engines.level1_naive:Level1NaiveEngine._embed_query",
 )
 _LLM = ArchNode(
-    "llm", "Answer synthesis", "Vertex AI · gemini-4-argon", "model", 4, 1, ("synthesize",),
+    "llm", "Answer synthesis", "Vertex AI · gemini-4-neon", "model", 4, 1, ("synthesize",),
     region=_GENAI_REGION, code_ref="app.engines.level1_naive:Level1NaiveEngine._synthesize",
 )
 _JUDGE_CODE_REF = "app.evaluation.judges:build_judge"

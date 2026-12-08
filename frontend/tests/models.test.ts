@@ -49,17 +49,17 @@ const entry = (id: string, available = true, reason: string | null = null): Mode
 });
 
 const CATALOG: ModelsResponse = {
-  models: [entry("argon"), entry("flash"), entry("claude-opus"), entry("claude-fable", false, "quota exceeded in global")],
-  defaults: { synthesis_model: "argon", judge_model: "claude-opus" },
+  models: [entry("neon"), entry("flash"), entry("claude-opus"), entry("claude-fable", false, "quota exceeded in global")],
+  defaults: { synthesis_model: "neon", judge_model: "claude-opus" },
   demo_mode: "live",
   recorded_pairs: [],
 };
 
 test("judge select disables the current synthesis model (and vice versa) with the differ reason", () => {
-  const judgeOpts = optionStates(CATALOG, "judge", "argon");
-  const argon = judgeOpts.find((o) => o.entry.id === "argon");
-  assert.equal(argon?.disabled, true);
-  assert.equal(argon?.reason, MUST_DIFFER_REASON);
+  const judgeOpts = optionStates(CATALOG, "judge", "neon");
+  const neon = judgeOpts.find((o) => o.entry.id === "neon");
+  assert.equal(neon?.disabled, true);
+  assert.equal(neon?.reason, MUST_DIFFER_REASON);
   const synthOpts = optionStates(CATALOG, "synthesis", "claude-opus");
   assert.equal(synthOpts.find((o) => o.entry.id === "claude-opus")?.disabled, true);
   assert.equal(synthOpts.find((o) => o.entry.id === "flash")?.disabled, false);
@@ -67,28 +67,28 @@ test("judge select disables the current synthesis model (and vice versa) with th
 });
 
 test("unavailable models are listed but disabled with the server reason, and cannot be selected", () => {
-  const opts = optionStates(CATALOG, "judge", "argon");
+  const opts = optionStates(CATALOG, "judge", "neon");
   const fable = opts.find((o) => o.entry.id === "claude-fable");
   assert.ok(fable, "unavailable model stays listed");
   assert.equal(fable.disabled, true);
   assert.equal(fable.unavailable, true);
   assert.equal(fable.reason, "quota exceeded in global");
-  assert.match(validateSelection(CATALOG, { synthesis: "argon", judge: "claude-fable" }) ?? "", /unavailable: quota exceeded/);
-  assert.equal(validateSelection(CATALOG, { synthesis: "argon", judge: "claude-opus" }), null);
+  assert.match(validateSelection(CATALOG, { synthesis: "neon", judge: "claude-fable" }) ?? "", /unavailable: quota exceeded/);
+  assert.equal(validateSelection(CATALOG, { synthesis: "neon", judge: "claude-opus" }), null);
   // Role filter: a judge-only model is not offered for synthesis.
   const judgeOnly: ModelsResponse = { ...CATALOG, models: [...CATALOG.models, { ...entry("judge-only"), roles: ["judge"] }] };
   assert.equal(optionStates(judgeOnly, "synthesis", null).some((o) => o.entry.id === "judge-only"), false);
-  assert.match(validateSelection(judgeOnly, { synthesis: "judge-only", judge: "argon" }) ?? "", /cannot be used for synthesis/);
+  assert.match(validateSelection(judgeOnly, { synthesis: "judge-only", judge: "neon" }) ?? "", /cannot be used for synthesis/);
 });
 
 test("localStorage selection is validated against the catalog; invalid → defaults", () => {
-  const defaults = { synthesis: "argon", judge: "claude-opus" };
+  const defaults = { synthesis: "neon", judge: "claude-opus" };
   assert.deepEqual(loadSelection(CATALOG, serializeSelection({ synthesis: "flash", judge: "claude-opus" })), { synthesis: "flash", judge: "claude-opus" });
   assert.deepEqual(loadSelection(CATALOG, null), defaults);
   assert.deepEqual(loadSelection(CATALOG, "not json"), defaults);
   assert.deepEqual(loadSelection(CATALOG, JSON.stringify({ synthesis: 1, judge: "x" })), defaults);
   assert.deepEqual(loadSelection(CATALOG, serializeSelection({ synthesis: "flash", judge: "flash" })), defaults, "judge == synthesis");
-  assert.deepEqual(loadSelection(CATALOG, serializeSelection({ synthesis: "argon", judge: "claude-fable" })), defaults, "unavailable");
+  assert.deepEqual(loadSelection(CATALOG, serializeSelection({ synthesis: "neon", judge: "claude-fable" })), defaults, "unavailable");
   assert.deepEqual(loadSelection(CATALOG, serializeSelection({ synthesis: "gone", judge: "claude-opus" })), defaults, "not in catalog");
   assert.deepEqual(loadSelection(CATALOG, "x".repeat(5000)), defaults, "oversized");
 });
@@ -98,9 +98,9 @@ test("replay gate: only recorded pairs for the question can run", () => {
     ...CATALOG,
     demo_mode: "replay",
     recorded_pairs: [
-      { engine: "level1_naive", synthesis_model: "argon", judge_model: "claude-opus", question_ids: ["q1", "q2"] },
+      { engine: "level1_naive", synthesis_model: "neon", judge_model: "claude-opus", question_ids: ["q1", "q2"] },
       { engine: "level1_naive", synthesis_model: "flash", judge_model: "claude-opus", question_ids: ["q1"] },
-      { engine: "level2_hybrid", synthesis_model: "flash", judge_model: "argon", question_ids: ["q2"] },
+      { engine: "level2_hybrid", synthesis_model: "flash", judge_model: "neon", question_ids: ["q2"] },
     ],
   };
   const ok = replayGate(replay, "level1_naive", "q1", { synthesis: "flash", judge: "claude-opus" });
@@ -108,13 +108,13 @@ test("replay gate: only recorded pairs for the question can run", () => {
   assert.equal(ok.pairs.length, 2);
   const blocked = replayGate(replay, "level1_naive", "q2", { synthesis: "flash", judge: "claude-opus" });
   assert.match(blocked.blockedReason ?? "", /No recording of "q2"/);
-  assert.deepEqual(blocked.pairs.map((p) => p.synthesis_model), ["argon"]);
-  assert.match(replayGate(replay, "level1_naive", "", { synthesis: "argon", judge: "claude-opus" }).blockedReason ?? "", /choose a golden question/);
-  assert.equal(replayGate(CATALOG, "level1_naive", "q1", { synthesis: "flash", judge: "argon" }).replay, false, "live mode never gates on recordings");
+  assert.deepEqual(blocked.pairs.map((p) => p.synthesis_model), ["neon"]);
+  assert.match(replayGate(replay, "level1_naive", "", { synthesis: "neon", judge: "claude-opus" }).blockedReason ?? "", /choose a golden question/);
+  assert.equal(replayGate(CATALOG, "level1_naive", "q1", { synthesis: "flash", judge: "neon" }).replay, false, "live mode never gates on recordings");
 });
 
 test("price text and link come from the catalog; non-http links are dropped", () => {
-  assert.equal(formatModelPrice(entry("argon")), "$1.25 / $10 per 1M in/out · as of 2026-10-21");
+  assert.equal(formatModelPrice(entry("neon")), "$1.25 / $10 per 1M in/out · as of 2026-10-21");
   assert.equal(formatModelPrice({ ...entry("x"), input_usd_per_1m: null, output_usd_per_1m: null }), "price unknown");
   assert.equal(safeHttpUrl("javascript:alert(1)"), null);
   assert.equal(safeHttpUrl("https://example.test/p"), "https://example.test/p");
@@ -136,13 +136,13 @@ test("buildPickerDetails deduplicates unavailable/restricted reasons, omits swap
   };
 
   // On Level 1: 2 unavailable models (claude-fable, gemini-4-carbon) + 1 level-restricted (vertex-ai-search-summary);
-  // argon & claude-opus swap-locks ("must differ from...") are omitted from the disclosure list.
-  const l1 = buildPickerDetails(richCatalog, { synthesis: "argon", judge: "claude-opus" }, "level1_naive");
+  // neon & claude-opus swap-locks ("must differ from...") are omitted from the disclosure list.
+  const l1 = buildPickerDetails(richCatalog, { synthesis: "neon", judge: "claude-opus" }, "level1_naive");
   assert.equal(l1.summaryLabel, "Pricing & availability · 2 unavailable");
   assert.deepEqual(
     l1.prices.map((p) => [p.role, p.roleLabel, p.modelLabel, p.priceText, p.priceUrl]),
     [
-      ["synthesis", "Synthesis", "ARGON", "$1.25 / $10 per 1M in/out · as of 2026-10-21", "https://example.test/pricing"],
+      ["synthesis", "Synthesis", "NEON", "$1.25 / $10 per 1M in/out · as of 2026-10-21", "https://example.test/pricing"],
       ["judge", "Judge", "CLAUDE-OPUS", "$1.25 / $10 per 1M in/out · as of 2026-10-21", "https://example.test/pricing"],
     ]
   );
@@ -160,12 +160,12 @@ test("buildPickerDetails deduplicates unavailable/restricted reasons, omits swap
     ...richCatalog,
     models: richCatalog.models.map((m) => ({ ...m, available: true, unavailable_reason: null })),
   };
-  const cleanL1 = buildPickerDetails(allUp, { synthesis: "argon", judge: "claude-opus" }, "level1_naive");
+  const cleanL1 = buildPickerDetails(allUp, { synthesis: "neon", judge: "claude-opus" }, "level1_naive");
   assert.equal(cleanL1.summaryLabel, "Pricing & availability");
   assert.deepEqual(cleanL1.blockedModels.map((b) => b.id), ["vertex-ai-search-summary"]);
 
   // Boundary checks reject malformed inputs explicitly.
-  assert.throws(() => buildPickerDetails(null as unknown as ModelsResponse, { synthesis: "argon", judge: "claude-opus" }), TypeError);
+  assert.throws(() => buildPickerDetails(null as unknown as ModelsResponse, { synthesis: "neon", judge: "claude-opus" }), TypeError);
   assert.throws(() => buildPickerDetails(CATALOG, null as unknown as { synthesis: string; judge: string }), TypeError);
 });
 
@@ -185,8 +185,8 @@ test("reducer stores the run's models from run_started (null on pre-picker backe
 });
 
 test("diagram prefers stage_started.service over run model over the labelled descriptor default", () => {
-  const node: ArchNode = { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-argon", kind: "model", col: 0, row: 0, stage_ids: ["synthesize"] };
-  assert.deepEqual(resolveNodeService(node, undefined), { text: "Vertex AI · gemini-4-argon", source: "default" });
+  const node: ArchNode = { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-neon", kind: "model", col: 0, row: 0, stage_ids: ["synthesize"] };
+  assert.deepEqual(resolveNodeService(node, undefined), { text: "Vertex AI · gemini-4-neon", source: "default" });
   const runOnly = { synthesize: "FLASH" };
   assert.deepEqual(resolveNodeService(node, undefined, runOnly), { text: "FLASH", source: "run" });
   const s = reduceStreamEvents([
@@ -204,7 +204,7 @@ test("backend {error} bodies are surfaced verbatim; other bodies are bounded raw
 const BOARD = {
   source: "query_runs",
   groups: [
-    { synthesis_model: "argon", judge_model: "claude-opus", pair_known: true, note: null, rows: [
+    { synthesis_model: "neon", judge_model: "claude-opus", pair_known: true, note: null, rows: [
       { engine: "level2_hybrid", level_label: "L2", runs: 2, avg_battle_score: 80, avg_cost_usd: 0.05 },
       { engine: E, level_label: "L1", runs: 0, failures: 1, avg_battle_score: null },
       { engine: "level3_multimodal", runs: 1, avg_battle_score: 71.5 },
@@ -218,7 +218,7 @@ const BOARD = {
 test("leaderboard keeps the server's per-pair groups, ranks scored rows only, isolates unknown pairs", () => {
   const groups = groupLeaderboard(BOARD);
   assert.deepEqual(groups.map((g) => [g.key, g.pairKnown, g.rows.length]), [
-    ["argon|claude-opus", true, 3], ["flash|claude-opus", true, 1], ["unknown|unknown", false, 1],
+    ["neon|claude-opus", true, 3], ["flash|claude-opus", true, 1], ["unknown|unknown", false, 1],
   ]);
   assert.deepEqual(groups[0].rows.map((r) => [r.row.engine, r.rank]), [["level2_hybrid", 1], [E, null], ["level3_multimodal", 2]]);
   assert.equal(groups[2].note, "kept apart");
@@ -229,7 +229,7 @@ test("leaderboard keeps the server's per-pair groups, ranks scored rows only, is
 test("leaderboardRows flattens groups and stamps each row with its pair (Compare / teaser lookups)", () => {
   const rows = leaderboardRows(BOARD);
   assert.equal(rows.length, 5);
-  assert.deepEqual([rows[0].engine, rows[0].synthesis_model, rows[0].judge_model], ["level2_hybrid", "argon", "claude-opus"]);
+  assert.deepEqual([rows[0].engine, rows[0].synthesis_model, rows[0].judge_model], ["level2_hybrid", "neon", "claude-opus"]);
   assert.equal(rows.filter((r) => r.engine === E && r.synthesis_model === "flash").length, 1);
 });
 

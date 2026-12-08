@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "vertex-ai-search-summary",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -130,7 +130,7 @@
       "engine": "managed_vertex",
       "stage": "retrieve",
       "label": "Vertex AI Search (extractive segments)",
-      "service": "Vertex AI Search \u00b7 search + summary",
+      "service": "Vertex AI Search · search + summary",
       "request": {
         "method": "POST",
         "endpoint": "engines/rag-arena-procurement-search/servingConfigs/default_search:search",
@@ -391,7 +391,7 @@
       "engine": "managed_vertex",
       "stage": "synthesize",
       "label": "Vertex AI Search summary",
-      "service": "Vertex AI Search \u00b7 summary (Vertex AI Search summary)",
+      "service": "Vertex AI Search · summary (Vertex AI Search summary)",
       "request": {
         "source": "summarySpec on the retrieve search call (same request, no second call)",
         "summarySpec": {
@@ -487,7 +487,7 @@
       "engine": "managed_vertex",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -721,7 +721,7 @@
       {
         "stage": "retrieve",
         "label": "Vertex AI Search (extractive segments)",
-        "service": "Vertex AI Search \u00b7 search + summary",
+        "service": "Vertex AI Search · search + summary",
         "status": "completed",
         "started_at": "2026-10-23T14:20:13.791Z",
         "duration_ms": 3046,
@@ -948,7 +948,7 @@
       {
         "stage": "synthesize",
         "label": "Vertex AI Search summary",
-        "service": "Vertex AI Search \u00b7 summary (Vertex AI Search summary)",
+        "service": "Vertex AI Search · summary (Vertex AI Search summary)",
         "status": "completed",
         "started_at": "2026-10-23T14:20:16.838Z",
         "duration_ms": 0,

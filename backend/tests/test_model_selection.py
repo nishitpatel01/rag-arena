@@ -58,7 +58,6 @@ _FABLE_DOWN = {
     "gemini-4-neon": True,
     "gemini-4-hydrogen": True,
     "gemini-4-carbon": True,
-    "gemini-4-argon": True,
     "claude-sonnet-4-6": True,
     "claude-opus-5-5": True,
     "gemini-3.8-flash": True,
@@ -98,7 +97,7 @@ def _catalog(ok: dict[str, bool] | None = None, **overrides: Any) -> ModelCatalo
 
 def _battle(settings: ArenaSettings, body: dict[str, Any], writer: Any = None) -> tuple[int, list[dict[str, Any]], Any]:
     app = create_app(settings=settings, query_run_writer=writer)
-    with _clients(body.get("synthesis_model", "gemini-4-argon")) as (genai, raw), TestClient(app) as client:
+    with _clients(body.get("synthesis_model", "gemini-4-neon")) as (genai, raw), TestClient(app) as client:
         resp = client.post("/api/v1/battle/stream", json={"query": _QUERY, "question_id": _QID, **body})
     payload = _events(resp.text) if resp.status_code == 200 else resp.json()
     return resp.status_code, payload, (genai, raw)
@@ -118,7 +117,6 @@ def test_catalog_has_the_four_owner_models_with_prices_sources_and_both_roles() 
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
-        "gemini-4-argon",
         "claude-sonnet-4-6",
         "claude-opus-5-5",
         "gemini-3.8-flash",
@@ -129,7 +127,6 @@ def test_catalog_has_the_four_owner_models_with_prices_sources_and_both_roles() 
         "Gemini 4 Neon",
         "Gemini 4 Hydrogen",
         "Gemini 4 Carbon",
-        "Gemini 4 Argon",
         "Claude Sonnet 4.6",
         "Claude Opus 5.5",
         "Gemini 3.8 Flash (Legacy · Recorded)",
@@ -137,7 +134,6 @@ def test_catalog_has_the_four_owner_models_with_prices_sources_and_both_roles() 
         "Claude Fable 5.1",
     ]
     assert [m.provider for m in llms] == [
-        "vertex_gemini",
         "vertex_gemini",
         "vertex_gemini",
         "vertex_gemini",
@@ -180,7 +176,7 @@ def test_model_location_override_comes_from_the_environment() -> None:
     assert location_env_suffix("gemini-3.8-flash") == "GEMINI_3_8_FLASH"
     env = {"MODEL_LOCATION_CLAUDE_OPUS_5_5": "us-east5", "MODEL_VERIFICATION_FILE": str(write_verification_file())}
     catalog = load_catalog(get_settings(env))
-    assert catalog.get("claude-opus-5-5").location == "us-east5" and catalog.get("gemini-4-argon").location == "global"
+    assert catalog.get("claude-opus-5-5").location == "us-east5" and catalog.get("gemini-4-neon").location == "global"
 
 
 def test_committed_verification_file_is_identity_free_and_well_formed() -> None:
@@ -189,7 +185,6 @@ def test_committed_verification_file_is_identity_free_and_well_formed() -> None:
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
-        "gemini-4-argon",
         "claude-sonnet-4-6",
         "claude-opus-5-5",
         "gemini-3.8-flash",
@@ -206,7 +201,7 @@ def test_select_rejects_unknown_unavailable_role_and_same_model() -> None:
     catalog = _catalog(_FABLE_DOWN)
     for args, needle in (
         (("gemini-9-ultra", "claude-opus-5-5"), "Unknown synthesis_model"),
-        (("gemini-4-argon", "claude-fable-5-1"), "unavailable"),
+        (("gemini-4-neon", "claude-fable-5-1"), "unavailable"),
         (("claude-opus-5-5", "claude-opus-5-5"), "must differ"),
     ):
         try:
@@ -216,7 +211,7 @@ def test_select_rejects_unknown_unavailable_role_and_same_model() -> None:
         else:
             raise AssertionError(f"select{args} did not raise")
     synthesis_only = replace(catalog.get("gemini-3.8-flash"), roles=("synthesis",))
-    restricted = ModelCatalog(models=(catalog.get("gemini-4-argon"), synthesis_only))
+    restricted = ModelCatalog(models=(catalog.get("gemini-4-neon"), synthesis_only))
     with pytest.raises(ModelSelectionError):
         restricted.require("gemini-3.8-flash", "judge")
     with pytest.raises(ModelSelectionError):
@@ -230,8 +225,8 @@ def test_models_endpoint_shape_defaults_and_recorded_pairs() -> None:
     settings = ArenaSettings(demo_mode="replay", model_verification_file=str(write_verification_file(_FABLE_DOWN)))
     body = TestClient(create_app(settings=settings)).get("/api/v1/models").json()
     assert set(body) == {"models", "defaults", "demo_mode", "recorded_pairs", "recommended_pairs"}
-    assert body["defaults"] == {"synthesis_model": "gemini-4-argon", "judge_model": "claude-opus-5-5"}
-    assert body["demo_mode"] == "replay" and len(body["models"]) == 12
+    assert body["defaults"] == {"synthesis_model": "gemini-4-neon", "judge_model": "claude-opus-5-5"}
+    assert body["demo_mode"] == "replay" and len(body["models"]) == 11
     assert len(body["recommended_pairs"]) == 4
     keys = {"id", "label", "provider", "location", "roles", "input_usd_per_1m", "output_usd_per_1m", "price_source",
             "price_as_of", "available", "unavailable_reason", "verified_at", "allowed_levels", "usd_per_1k_requests", "legacy"}
@@ -239,12 +234,12 @@ def test_models_endpoint_shape_defaults_and_recorded_pairs() -> None:
     assert [m["id"] for m in body["models"] if m["legacy"]] == ["gemini-3.8-flash"]
     fable = next(m for m in body["models"] if m["id"] == "claude-fable-5-1")
     assert fable["available"] is False and "data sharing" in fable["unavailable_reason"]
-    argon_opus = next(
+    neon_opus = next(
         p for p in body["recorded_pairs"]
-        if (p["engine"], p["synthesis_model"], p["judge_model"]) == ("level1_naive", "gemini-4-argon", "claude-opus-5-5")
+        if (p["engine"], p["synthesis_model"], p["judge_model"]) == ("level1_naive", "gemini-4-neon", "claude-opus-5-5")
     )
-    assert len(argon_opus["question_ids"]) == 8 and _QID in argon_opus["question_ids"]
-    assert "dev_q01" not in argon_opus["question_ids"]  # dev fixtures only when ALLOW_DEV_FIXTURES=1
+    assert len(neon_opus["question_ids"]) == 8 and _QID in neon_opus["question_ids"]
+    assert "dev_q01" not in neon_opus["question_ids"]  # dev fixtures only when ALLOW_DEV_FIXTURES=1
 
 
 def test_battle_stream_returns_400_before_streaming_for_invalid_model_selection() -> None:
@@ -253,7 +248,7 @@ def test_battle_stream_returns_400_before_streaming_for_invalid_model_selection(
         ({"synthesis_model": "gpt-x"}, "Unknown synthesis_model"),
         ({"judge_model": "claude-fable-5-1"}, "unavailable"),
         ({"synthesis_model": "claude-opus-5-5", "judge_model": "claude-opus-5-5"}, "must differ"),
-        ({"judge_model": "gemini-4-argon"}, "must differ"),  # default synthesis is gemini-4-argon
+        ({"judge_model": "gemini-4-neon"}, "must differ"),  # default synthesis is gemini-4-neon
         ({"synthesis_model": 7}, "non-empty model id"),
     ):
         status, payload, (genai, _raw) = _battle(settings, body)
@@ -344,9 +339,9 @@ def test_query_runs_row_carries_both_models_for_the_default_pair() -> None:
     writer = _CapturingWriter()
     status, events, _ = _battle(live_settings(), {"engines": ["level1_naive"]}, writer)
     assert status == 200 and len(writer.rows) == 1
-    assert (writer.rows[0]["synthesis_model"], writer.rows[0]["judge_model"]) == ("gemini-4-argon", "claude-opus-5-5")
+    assert (writer.rows[0]["synthesis_model"], writer.rows[0]["judge_model"]) == ("gemini-4-neon", "claude-opus-5-5")
     synth = next(e for e in events if e["event"] == "stage_started" and e["stage"] == "synthesize")
-    assert synth["service"] == "Vertex AI · Gemini 4 Argon" and synth["request"]["thinking_level"] == "HIGH"
+    assert synth["service"] == "Vertex AI · Gemini 4 Neon" and synth["request"]["thinking_level"] == "HIGH"
 
 
 def test_query_runs_schema_gains_model_columns_in_place() -> None:
@@ -410,10 +405,10 @@ def test_recordings_are_written_under_the_pair_directory_with_pair_header() -> N
 def test_record_mode_battle_writes_the_selected_pair() -> None:
     root = Path(tempfile.mkdtemp(prefix="rag_arena_recmode_"))
     settings = live_settings(demo_mode="record", recordings_dir=str(root))
-    body = {"synthesis_model": "claude-opus-5-5", "judge_model": "gemini-4-argon", "engines": ["level1_naive"]}
+    body = {"synthesis_model": "claude-opus-5-5", "judge_model": "gemini-4-neon", "engines": ["level1_naive"]}
     status, events, _ = _battle(settings, body, _CapturingWriter())
     saved = next(e for e in events if e["event"] == "recording_saved")
-    assert saved["path"] == str(root / "level1_naive" / "claude-opus-5-5__gemini-4-argon" / f"{_QID}.json")
+    assert saved["path"] == str(root / "level1_naive" / "claude-opus-5-5__gemini-4-neon" / f"{_QID}.json")
 
 
 def test_replay_plays_only_the_requested_pair_and_names_it_when_missing() -> None:
@@ -429,7 +424,7 @@ def test_replay_plays_only_the_requested_pair_and_names_it_when_missing() -> Non
     missing = _events(client.post("/api/v1/battle/stream", json={"query": _QUERY, "question_id": _QID}).text)
     err = next(e for e in missing if e["event"] == "engine_error")
     assert err["error_type"] == "ReplayUnavailableError"
-    assert err["error"] == f"No recording for question {_QID} with synthesis=gemini-4-argon, judge=claude-opus-5-5 in replay mode"
+    assert err["error"] == f"No recording for question {_QID} with synthesis=gemini-4-neon, judge=claude-opus-5-5 in replay mode"
     pairs = client.get("/api/v1/models").json()["recorded_pairs"]
     assert pairs == [{"engine": "level1_naive", "synthesis_model": "gemini-3.8-flash", "judge_model": "claude-opus-5-5",
                       "question_ids": [_QID]}]
@@ -437,11 +432,11 @@ def test_replay_plays_only_the_requested_pair_and_names_it_when_missing() -> Non
 
 def test_leaderboard_groups_by_engine_and_model_pair_without_averaging_across_pairs() -> None:
     root = Path(tempfile.mkdtemp(prefix="rag_arena_lb_"))
-    _record(root, "gemini-4-argon", "claude-opus-5-5")
+    _record(root, "gemini-4-neon", "claude-opus-5-5")
     _record(root, "claude-opus-5-5", "gemini-3.8-flash")
     board = leaderboard_from_recordings(RecordingStore(root))
     keys = sorted((r["engine"], g["synthesis_model"], g["judge_model"], r["runs"]) for g in board["groups"] for r in g["rows"])
-    assert keys == [("level1_naive", "claude-opus-5-5", "gemini-3.8-flash", 1), ("level1_naive", "gemini-4-argon", "claude-opus-5-5", 1)]
+    assert keys == [("level1_naive", "claude-opus-5-5", "gemini-3.8-flash", 1), ("level1_naive", "gemini-4-neon", "claude-opus-5-5", 1)]
 
 
 def test_redaction_removes_project_numbers_from_resource_names() -> None:
@@ -473,7 +468,6 @@ def test_verify_script_records_redacted_failures_without_raising() -> None:
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
-        "gemini-4-argon",
         "claude-sonnet-4-6",
         "claude-opus-5-5",
         "gemini-3.8-flash",

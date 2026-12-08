@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -54,7 +54,7 @@
       "engine": "level1_naive",
       "stage": "embed_query",
       "label": "Query embedding",
-      "service": "Vertex AI \u00b7 gemini-embedding-2",
+      "service": "Vertex AI · gemini-embedding-2",
       "request": {
         "model": "gemini-embedding-2",
         "contents": "task: question answering | query: What is the amended hourly rate and 2,000-hour net Year 1 cost for a Cloud Security Architect in Solicitation 01 (CLIN-0004-AB) compared to the amended rate cap in Solicitation 03 (CLIN-2001)?",
@@ -153,7 +153,7 @@
       "engine": "level1_naive",
       "stage": "synthesize",
       "label": "Answer synthesis",
-      "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
@@ -181,7 +181,7 @@
         "stop_reason": "STOP",
         "response_id": "TQDZar68BaPEptQP7cPzgAw",
         "attempts": 1,
-        "answer": "Based on the provided context, the comparison is as follows:\n\n### **Solicitation 01 (CLIN-0004-AB \u2013 Cloud Security Architect)**\n* **Amended Hourly Rate:** **$245.00/hr** (increased from the base rate of $210.00/hr under Amendment 0001 due to FedRAMP High Rev 5 cryptographic verification scope).\n* **2,000-Hour Net Year 1 Cost:** **$490,000.00** (2,000 base hours \u00d7 $245.00/hr).\n\n---\n\n### **Solicitation 03 (CLIN-2001 \u2013 Cloud Security Architect)**\n* **Amended Hourly Rate Cap:** **$250.00/hr** (established as a binding enterprise rate ceiling under MSA Amendment 0001, down from the base schedule rate of $265.00/hr).\n* **2,000-Hour Net Year 1 Cost:** **$500,000.00** (explicitly stated for 2,000 annual hours).\n\n---\n\n### **Comparison**\n* **Hourly Rate:** CLIN-0004-AB is **$5.00/hr lower** than CLIN-2001 ($245.00/hr vs. $250.00/hr).\n* **2,000-Hour Total:** CLIN-0004-AB is **$10,000.00 lower** than CLIN-2001 ($490,000.00 vs. $500,000.00).",
+        "answer": "Based on the provided context, the comparison is as follows:\n\n### **Solicitation 01 (CLIN-0004-AB – Cloud Security Architect)**\n* **Amended Hourly Rate:** **$245.00/hr** (increased from the base rate of $210.00/hr under Amendment 0001 due to FedRAMP High Rev 5 cryptographic verification scope).\n* **2,000-Hour Net Year 1 Cost:** **$490,000.00** (2,000 base hours × $245.00/hr).\n\n---\n\n### **Solicitation 03 (CLIN-2001 – Cloud Security Architect)**\n* **Amended Hourly Rate Cap:** **$250.00/hr** (established as a binding enterprise rate ceiling under MSA Amendment 0001, down from the base schedule rate of $265.00/hr).\n* **2,000-Hour Net Year 1 Cost:** **$500,000.00** (explicitly stated for 2,000 annual hours).\n\n---\n\n### **Comparison**\n* **Hourly Rate:** CLIN-0004-AB is **$5.00/hr lower** than CLIN-2001 ($245.00/hr vs. $250.00/hr).\n* **2,000-Hour Total:** CLIN-0004-AB is **$10,000.00 lower** than CLIN-2001 ($490,000.00 vs. $500,000.00).",
         "thinking_level": "HIGH"
       },
       "ts": "2026-10-21T18:11:42.896Z",
@@ -193,7 +193,7 @@
       "engine": "level1_naive",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -233,7 +233,7 @@
   "result": {
     "engine_id": "level1_naive",
     "engine_label": "Level 1: Naive Vector RAG",
-    "answer": "Based on the provided context, the comparison is as follows:\n\n### **Solicitation 01 (CLIN-0004-AB \u2013 Cloud Security Architect)**\n* **Amended Hourly Rate:** **$245.00/hr** (increased from the base rate of $210.00/hr under Amendment 0001 due to FedRAMP High Rev 5 cryptographic verification scope).\n* **2,000-Hour Net Year 1 Cost:** **$490,000.00** (2,000 base hours \u00d7 $245.00/hr).\n\n---\n\n### **Solicitation 03 (CLIN-2001 \u2013 Cloud Security Architect)**\n* **Amended Hourly Rate Cap:** **$250.00/hr** (established as a binding enterprise rate ceiling under MSA Amendment 0001, down from the base schedule rate of $265.00/hr).\n* **2,000-Hour Net Year 1 Cost:** **$500,000.00** (explicitly stated for 2,000 annual hours).\n\n---\n\n### **Comparison**\n* **Hourly Rate:** CLIN-0004-AB is **$5.00/hr lower** than CLIN-2001 ($245.00/hr vs. $250.00/hr).\n* **2,000-Hour Total:** CLIN-0004-AB is **$10,000.00 lower** than CLIN-2001 ($490,000.00 vs. $500,000.00).",
+    "answer": "Based on the provided context, the comparison is as follows:\n\n### **Solicitation 01 (CLIN-0004-AB – Cloud Security Architect)**\n* **Amended Hourly Rate:** **$245.00/hr** (increased from the base rate of $210.00/hr under Amendment 0001 due to FedRAMP High Rev 5 cryptographic verification scope).\n* **2,000-Hour Net Year 1 Cost:** **$490,000.00** (2,000 base hours × $245.00/hr).\n\n---\n\n### **Solicitation 03 (CLIN-2001 – Cloud Security Architect)**\n* **Amended Hourly Rate Cap:** **$250.00/hr** (established as a binding enterprise rate ceiling under MSA Amendment 0001, down from the base schedule rate of $265.00/hr).\n* **2,000-Hour Net Year 1 Cost:** **$500,000.00** (explicitly stated for 2,000 annual hours).\n\n---\n\n### **Comparison**\n* **Hourly Rate:** CLIN-0004-AB is **$5.00/hr lower** than CLIN-2001 ($245.00/hr vs. $250.00/hr).\n* **2,000-Hour Total:** CLIN-0004-AB is **$10,000.00 lower** than CLIN-2001 ($490,000.00 vs. $500,000.00).",
     "citations": [
       {
         "chunk_id": "solicitation_03_05_master_services_agreement_msa_p1_w3_naive",
@@ -451,7 +451,7 @@
       {
         "stage": "embed_query",
         "label": "Query embedding",
-        "service": "Vertex AI \u00b7 gemini-embedding-2",
+        "service": "Vertex AI · gemini-embedding-2",
         "status": "completed",
         "started_at": "2026-10-21T18:11:17.079Z",
         "duration_ms": 364,
@@ -513,7 +513,7 @@
       {
         "stage": "synthesize",
         "label": "Answer synthesis",
-        "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-21T18:11:25.018Z",
         "duration_ms": 17877,
@@ -527,7 +527,7 @@
           "stop_reason": "STOP",
           "response_id": "TQDZar68BaPEptQP7cPzgAw",
           "attempts": 1,
-          "answer": "Based on the provided context, the comparison is as follows:\n\n### **Solicitation 01 (CLIN-0004-AB \u2013 Cloud Security Architect)**\n* **Amended Hourly Rate:** **$245.00/hr** (increased from the base rate of $210.00/hr under Amendment 0001 due to FedRAMP High Rev 5 cryptographic verification scope).\n* **2,000-Hour Net Year 1 Cost:** **$490,000.00** (2,000 base hours \u00d7 $245.00/hr).\n\n---\n\n### **Solicitation 03 (CLIN-2001 \u2013 Cloud Security Architect)**\n* **Amended Hourly Rate Cap:** **$250.00/hr** (established as a binding enterprise rate ceiling under MSA Amendment 0001, down from the base schedule rate of $265.00/hr).\n* **2,000-Hour Net Year 1 Cost:** **$500,000.00** (explicitly stated for 2,000 annual hours).\n\n---\n\n### **Comparison**\n* **Hourly Rate:** CLIN-0004-AB is **$5.00/hr lower** than CLIN-2001 ($245.00/hr vs. $250.00/hr).\n* **2,000-Hour Total:** CLIN-0004-AB is **$10,000.00 lower** than CLIN-2001 ($490,000.00 vs. $500,000.00).",
+          "answer": "Based on the provided context, the comparison is as follows:\n\n### **Solicitation 01 (CLIN-0004-AB – Cloud Security Architect)**\n* **Amended Hourly Rate:** **$245.00/hr** (increased from the base rate of $210.00/hr under Amendment 0001 due to FedRAMP High Rev 5 cryptographic verification scope).\n* **2,000-Hour Net Year 1 Cost:** **$490,000.00** (2,000 base hours × $245.00/hr).\n\n---\n\n### **Solicitation 03 (CLIN-2001 – Cloud Security Architect)**\n* **Amended Hourly Rate Cap:** **$250.00/hr** (established as a binding enterprise rate ceiling under MSA Amendment 0001, down from the base schedule rate of $265.00/hr).\n* **2,000-Hour Net Year 1 Cost:** **$500,000.00** (explicitly stated for 2,000 annual hours).\n\n---\n\n### **Comparison**\n* **Hourly Rate:** CLIN-0004-AB is **$5.00/hr lower** than CLIN-2001 ($245.00/hr vs. $250.00/hr).\n* **2,000-Hour Total:** CLIN-0004-AB is **$10,000.00 lower** than CLIN-2001 ($490,000.00 vs. $500,000.00).",
           "thinking_level": "HIGH"
         },
         "error_type": null,

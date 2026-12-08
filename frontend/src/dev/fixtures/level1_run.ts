@@ -110,8 +110,8 @@ export const LEVEL1_DEV_ARCHITECTURE = {
     { id: "user", label: "User question", service: "Browser", kind: "actor" as const, col: 0, row: 1, stage_ids: ["query_prep"] },
     { id: "embed", label: "Query embedding", service: "Vertex AI · gemini-embedding-2", kind: "model" as const, col: 1, row: 1, stage_ids: ["embed_query"] },
     { id: "bq", label: "document_chunks", service: "BigQuery VECTOR_SEARCH", kind: "store" as const, col: 2, row: 1, stage_ids: ["retrieve"] },
-    { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-argon", kind: "model" as const, col: 3, row: 1, stage_ids: ["synthesize"] },
-    { id: "judge", label: "LLM-as-a-judge", service: "Vertex AI · gemini-4-argon", kind: "model" as const, col: 4, row: 1, stage_ids: ["evaluate"] },
+    { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-neon", kind: "model" as const, col: 3, row: 1, stage_ids: ["synthesize"] },
+    { id: "judge", label: "LLM-as-a-judge", service: "Vertex AI · gemini-4-neon", kind: "model" as const, col: 4, row: 1, stage_ids: ["evaluate"] },
   ],
   edges: [
     { from: "user", to: "embed", label: "text" },

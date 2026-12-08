@@ -46,22 +46,22 @@ const level = (id: string, order: number, enabled = true): LevelDescriptor => ({
 // Deliberately out of order: the page must sort by `order`.
 const LEVELS = [level(IDS[4], 5), level(IDS[0], 1), level(IDS[2], 3), level(IDS[1], 2), level(IDS[3], 4)];
 
-const PAIRS = IDS.map((engine) => ({ engine, synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5", question_ids: ["q1"] }));
+const PAIRS = IDS.map((engine) => ({ engine, synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5", question_ids: ["q1"] }));
 const CATALOG: ModelsResponse = {
   models: [
-    model("gemini-4-argon", "vertex_gemini"),
+    model("gemini-4-neon", "vertex_gemini"),
     model("claude-opus-5-5", "anthropic_vertex"),
     model("claude-fable", "anthropic_vertex"),
     model("vertex-ai-search-summary", "vertex_ai_search", { roles: ["synthesis"], allowed_levels: ["managed_vertex"] }),
   ],
-  defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+  defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
   demo_mode: "live",
   recorded_pairs: PAIRS,
 };
-const ARGON_OPUS = { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" };
+const NEON_OPUS = { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" };
 
-test("default Argon + Opus: all five enabled levels runnable, ladder order", () => {
-  const choices = levelChoices(LEVELS, CATALOG, ARGON_OPUS, "q1");
+test("default Neon + Opus: all five enabled levels runnable, ladder order", () => {
+  const choices = levelChoices(LEVELS, CATALOG, NEON_OPUS, "q1");
   assert.deepEqual(choices.map((c) => c.levelId), IDS);
   assert.deepEqual(choices.map((c) => c.short), ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5"]);
   assert.ok(choices.every((c) => c.disabledReason === null));
@@ -75,7 +75,7 @@ test("levelName strips a leading 'Level N:' only", () => {
 });
 
 test("disabled (not enabled) levels are not offered", () => {
-  const choices = levelChoices([...LEVELS.slice(0, 4), level(IDS[3], 4, false)], CATALOG, ARGON_OPUS, "q1");
+  const choices = levelChoices([...LEVELS.slice(0, 4), level(IDS[3], 4, false)], CATALOG, NEON_OPUS, "q1");
   assert.equal(choices.some((c) => c.levelId === IDS[3]), false);
 });
 
@@ -95,7 +95,7 @@ test("managed summary synthesis: only Managed Vertex Search (Level 1) runnable, 
 });
 
 test("judge equal to synthesis disables every level", () => {
-  const choices = levelChoices(LEVELS, CATALOG, { synthesis: "gemini-4-argon", judge: "gemini-4-argon" }, "q1");
+  const choices = levelChoices(LEVELS, CATALOG, { synthesis: "gemini-4-neon", judge: "gemini-4-neon" }, "q1");
   assert.ok(choices.every((c) => /must differ/.test(c.disabledReason ?? "")));
 });
 
@@ -105,32 +105,32 @@ test("replay: only levels with a recording for (question, pair) can run", () => 
     demo_mode: "replay",
     recorded_pairs: PAIRS.map((p) => (p.engine === "level4_agentic" ? { ...p, question_ids: ["q2"] } : p)),
   };
-  const choices = levelChoices(LEVELS, replay, ARGON_OPUS, "q1");
+  const choices = levelChoices(LEVELS, replay, NEON_OPUS, "q1");
   assert.match(choices.find((c) => c.levelId === "level4_agentic")?.disabledReason ?? "", /^no recording for this pair/);
   assert.equal(choices.filter((c) => c.disabledReason === null).length, 4);
-  const adhoc = levelChoices(LEVELS, replay, ARGON_OPUS, "");
+  const adhoc = levelChoices(LEVELS, replay, NEON_OPUS, "");
   assert.ok(adhoc.every((c) => /choose a golden question/.test(c.disabledReason ?? "")));
-  const other = levelChoices(LEVELS, replay, { synthesis: "gemini-4-argon", judge: "claude-fable" }, "q1");
+  const other = levelChoices(LEVELS, replay, { synthesis: "gemini-4-neon", judge: "claude-fable" }, "q1");
   assert.ok(other.every((c) => /no recording for this pair/.test(c.disabledReason ?? "")));
 });
 
 test("cost estimate: sum of recorded avg run cost for the exact pair, unknown when a level lacks recordings", () => {
   const lb = {
     groups: [
-      { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5", rows: [
+      { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5", rows: [
         { engine: IDS[0], runs: 8, avg_cost_usd: 0.01 },
         { engine: IDS[1], runs: 8, avg_cost_usd: 0.02 },
       ] },
       { synthesis_model: "gemini-3.8-flash", judge_model: "claude-opus-5-5", rows: [{ engine: IDS[2], runs: 8, avg_cost_usd: 9 }] },
     ],
   };
-  const known = costEstimate(lb, [IDS[0], IDS[1]], ARGON_OPUS);
+  const known = costEstimate(lb, [IDS[0], IDS[1]], NEON_OPUS);
   assert.ok(Math.abs((known.totalUsd ?? 0) - 0.03) < 1e-12);
   assert.deepEqual(known.unknownEngines, []);
-  const unknown = costEstimate(lb, [IDS[0], IDS[2]], ARGON_OPUS);
+  const unknown = costEstimate(lb, [IDS[0], IDS[2]], NEON_OPUS);
   assert.equal(unknown.totalUsd, null);
   assert.deepEqual(unknown.unknownEngines, [IDS[2]]);
-  assert.equal(costEstimate(null, [IDS[0]], ARGON_OPUS).totalUsd, null);
+  assert.equal(costEstimate(null, [IDS[0]], NEON_OPUS).totalUsd, null);
 });
 
 const ts = "2026-10-23T00:00:00Z";
@@ -168,7 +168,7 @@ test("scoreboard ranks scored levels only; failed levels keep engine_error verba
     answerEv(IDS[4]), evalEv(IDS[4], undefined),
   ];
   const state = reduceStreamEvents(events);
-  const choices = levelChoices(LEVELS, CATALOG, ARGON_OPUS, "q1");
+  const choices = levelChoices(LEVELS, CATALOG, NEON_OPUS, "q1");
   const rows = scoreboardRows(choices, IDS, state);
   assert.deepEqual(rows.map((r) => r.status), ["scored", "scored", "failed", "scored", "unscored"]);
   assert.deepEqual(rows.map((r) => r.rank), [3, 1, null, 1, null]);
@@ -182,7 +182,7 @@ test("scoreboard ranks scored levels only; failed levels keep engine_error verba
 });
 
 test("scoreboard: only included engines; no scores → explicit message", () => {
-  const choices = levelChoices(LEVELS, CATALOG, ARGON_OPUS, "q1");
+  const choices = levelChoices(LEVELS, CATALOG, NEON_OPUS, "q1");
   const rows = scoreboardRows(choices, [IDS[0]], reduceStreamEvents([]));
   assert.deepEqual(rows.map((r) => [r.engine, r.status]), [[IDS[0], "pending"]]);
   assert.equal(summaryText(rows), "No level produced a Battle Score.");

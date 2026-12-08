@@ -173,8 +173,8 @@ test("escapeCsvCell & buildExecutiveCsv: RFC-4180 compliant and blocks =, +, -, 
 
   const groups: readonly LeaderboardGroup[] = [
     {
-      key: "gemini-4-argon|claude-opus-5-5",
-      synthesisModel: "gemini-4-argon",
+      key: "gemini-4-neon|claude-opus-5-5",
+      synthesisModel: "gemini-4-neon",
       judgeModel: "claude-opus-5-5",
       pairKnown: true,
       note: "=UNTRUSTED_NOTE_FROM_QUERY",
@@ -313,7 +313,7 @@ test("buildExecutiveMarkdown: generates executive summary, recommended GCP archi
 
   const model = fromCompareRows(rows, {
     timelines,
-    synthesisModel: "gemini-4-argon",
+    synthesisModel: "gemini-4-neon",
     judgeModel: "claude-opus-5-5",
     questionId: "q_amendment_rate_comparison",
     query: "Compare amended CLIN rates in project acme-rag-demo (projects/76543)",

@@ -75,7 +75,7 @@ def _rows(board: dict[str, Any]) -> list[dict[str, Any]]:
 
 def test_both_sources_return_the_same_shape() -> None:
     recordings = leaderboard_from_recordings(RecordingStore(_RECORDINGS), LeaderboardFilters(), engine_labels())
-    client = _fake_client([_bq_row("level1_naive", "gemini-4-argon", "claude-opus-5-5")])
+    client = _fake_client([_bq_row("level1_naive", "gemini-4-neon", "claude-opus-5-5")])
     live = qr.leaderboard_from_query_runs(_live(), LeaderboardFilters(), engine_labels(), client=client)
     for board in (recordings, live):
         assert set(board) == _TOP_KEYS
@@ -93,14 +93,14 @@ def test_both_sources_return_the_same_shape() -> None:
 
 def test_pairs_are_never_averaged_and_rows_sort_by_battle_score() -> None:
     rows = [
-        _bq_row("level1_naive", "gemini-4-argon", "claude-opus-5-5", 0.5, 0.5, 0.5),
-        _bq_row("level2_hybrid", "gemini-4-argon", "claude-opus-5-5", 1.0, 1.0, 1.0),
-        _bq_row("level1_naive", "gemini-4-argon", "gemini-3.8-flash", 0.1, 0.1, 0.1),  # other judge → other group
+        _bq_row("level1_naive", "gemini-4-neon", "claude-opus-5-5", 0.5, 0.5, 0.5),
+        _bq_row("level2_hybrid", "gemini-4-neon", "claude-opus-5-5", 1.0, 1.0, 1.0),
+        _bq_row("level1_naive", "gemini-4-neon", "gemini-3.8-flash", 0.1, 0.1, 0.1),  # other judge → other group
     ]
     board = qr.leaderboard_from_query_runs(_live(), LeaderboardFilters(), {}, client=_fake_client(rows))
     pairs = [(g["synthesis_model"], g["judge_model"], [r["engine"] for r in g["rows"]]) for g in board["groups"]]
-    assert pairs == [("gemini-4-argon", "claude-opus-5-5", ["level2_hybrid", "level1_naive"]),
-                     ("gemini-4-argon", "gemini-3.8-flash", ["level1_naive"])]
+    assert pairs == [("gemini-4-neon", "claude-opus-5-5", ["level2_hybrid", "level1_naive"]),
+                     ("gemini-4-neon", "gemini-3.8-flash", ["level1_naive"])]
     other = board["groups"][1]["rows"][0]
     assert other["runs"] == 1 and other["avg_groundedness"] == 0.1  # not blended with the 0.5 run of the other judge
 
@@ -241,7 +241,7 @@ def test_leaderboard_scope_separates_golden_and_uploads_without_averaging() -> N
     assert any("golden" in n.lower() for n in rec_uploads["notes"])
 
     # Live query_runs passes @scope='uploads' parameter to BigQuery.
-    fake_bq = _fake_client([_bq_row("level1_naive", "gemini-4-argon", "claude-opus-5-5", qid=None)])
+    fake_bq = _fake_client([_bq_row("level1_naive", "gemini-4-neon", "claude-opus-5-5", qid=None)])
     with patch.object(qr, "get_bigquery_client", return_value=fake_bq):
         upl_board = live.get("/api/v1/leaderboard?source=query_runs&scope=uploads").json()
     params = {p.name: p.value for p in fake_bq.query.call_args.kwargs["job_config"].query_parameters}

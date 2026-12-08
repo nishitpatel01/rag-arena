@@ -237,7 +237,7 @@ def test_level4_engine_runs_on_upload_workspace_and_blocks_injected_cross_scope_
     ]
     llm = StubLlm(script=script)
     settings = live_settings(enabled_levels=("level4_agentic",))
-    spec = load_catalog(settings).get("gemini-4-argon")
+    spec = load_catalog(settings).get("gemini-4-neon")
     emitter = RecordingStageEmitter(run_id="run_l4_upl", engine="level4_agentic")
     genai, bq = FakeGenaiClient(), FakeBigQueryClient(rows=[upl_row])
 
@@ -294,7 +294,7 @@ def test_upload_recording_payload_passes_assert_redacted() -> None:
         latency_ms=42,
         cost_usd=0.005,
         stage_log=(),
-        usage=TokenUsage(model="gemini-4-argon"),
+        usage=TokenUsage(model="gemini-4-neon"),
         flags=EngineFlags(),
     )
     events = (

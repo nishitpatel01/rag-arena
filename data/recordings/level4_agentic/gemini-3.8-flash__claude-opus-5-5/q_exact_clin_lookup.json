@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -202,7 +202,7 @@
       "engine": "level4_agentic",
       "stage": "agent_turn",
       "label": "ADK agent loop (tools)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
       "request": {
         "framework": "google-adk",
         "agent": "LlmAgent",
@@ -212,7 +212,7 @@
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "LOW",
-        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results \u2014 never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs \u2014 report the superseded and the governing value.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
+        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results — never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs — report the superseded and the governing value.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
         "tools": [
           "search_procurement_corpus",
           "check_amendments",
@@ -324,7 +324,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9235) \u00b7 0.0 MB scanned \u00b7 cache hit",
+      "tool_result_summary": "5 chunks of 50/50 RRF candidates · top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9235) · 0.0 MB scanned · cache hit",
       "duration_ms": 1401,
       "status": "ok",
       "tokens": null,
@@ -342,7 +342,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 07_Amendment_0002_Vendor_QA.pdf p.1 (0.9809) \u00b7 0.0 MB scanned \u00b7 cache hit",
+      "tool_result_summary": "5 chunks of 50/50 RRF candidates · top 07_Amendment_0002_Vendor_QA.pdf p.1 (0.9809) · 0.0 MB scanned · cache hit",
       "duration_ms": 1246,
       "status": "ok",
       "tokens": null,
@@ -360,7 +360,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-15) \u00b7 06_Amendment_0001_Scope_Update.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-15) · 06_Amendment_0001_Scope_Update.pdf p.1 · 2 row(s) · 0.0 MB scanned",
       "duration_ms": 568,
       "status": "ok",
       "tokens": null,
@@ -428,7 +428,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "7 claims checked \u00b7 0 unsupported",
+      "tool_result_summary": "7 claims checked · 0 unsupported",
       "duration_ms": 0,
       "status": "ok",
       "tokens": null,
@@ -525,13 +525,13 @@
       "engine": "level4_agentic",
       "stage": "synthesize",
       "label": "Final response (ADK agent)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
         "source": "adk_final_response",
         "final_turn_index": 3,
-        "note": "no extra model call \u2014 the answer is the ADK runner's final response (measured in agent_turn)"
+        "note": "no extra model call — the answer is the ADK runner's final response (measured in agent_turn)"
       },
       "ts": "2026-10-22T16:36:46.629Z",
       "t_rel_ms": 12826
@@ -572,7 +572,7 @@
       "engine": "level4_agentic",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -896,7 +896,7 @@
           "solicitation_id": "solicitation_01",
           "element_types": null
         },
-        "result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9235) \u00b7 0.0 MB scanned \u00b7 cache hit",
+        "result_summary": "5 chunks of 50/50 RRF candidates · top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9235) · 0.0 MB scanned · cache hit",
         "latency_ms": 1401
       },
       {
@@ -907,7 +907,7 @@
           "solicitation_id": "solicitation_01",
           "element_types": null
         },
-        "result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 07_Amendment_0002_Vendor_QA.pdf p.1 (0.9809) \u00b7 0.0 MB scanned \u00b7 cache hit",
+        "result_summary": "5 chunks of 50/50 RRF candidates · top 07_Amendment_0002_Vendor_QA.pdf p.1 (0.9809) · 0.0 MB scanned · cache hit",
         "latency_ms": 1246
       },
       {
@@ -917,7 +917,7 @@
           "solicitation_id": "solicitation_01",
           "section_or_clin_id": "CLIN-0004-AB"
         },
-        "result_summary": "governing: Amendment 0001 (effective 2026-03-15) \u00b7 06_Amendment_0001_Scope_Update.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+        "result_summary": "governing: Amendment 0001 (effective 2026-03-15) · 06_Amendment_0001_Scope_Update.pdf p.1 · 2 row(s) · 0.0 MB scanned",
         "latency_ms": 568
       },
       {
@@ -931,7 +931,7 @@
             "solicitation_01_07_amendment_0002_vendor_qa_p1_e2_multimodal"
           ]
         },
-        "result_summary": "7 claims checked \u00b7 0 unsupported",
+        "result_summary": "7 claims checked · 0 unsupported",
         "latency_ms": 0
       }
     ],
@@ -982,7 +982,7 @@
       {
         "stage": "agent_turn",
         "label": "ADK agent loop (tools)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T16:36:33.804Z",
         "duration_ms": 12824,
@@ -1042,7 +1042,7 @@
       {
         "stage": "synthesize",
         "label": "Final response (ADK agent)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T16:36:46.629Z",
         "duration_ms": 0,

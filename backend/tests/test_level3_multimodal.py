@@ -287,15 +287,15 @@ def test_vision_transcriber_sends_one_png_part_with_strict_prompt_in_json_mode()
 
     png = render_page_png(_EXHIBIT, 1)
     client = _VisionClient(_VISION_JSON)
-    result = GeminiVisionTranscriber(client=client, model="gemini-4-argon").transcribe(png, 1, "03.pdf p.1")
+    result = GeminiVisionTranscriber(client=client, model="gemini-4-neon").transcribe(png, 1, "03.pdf p.1")
     call = client.calls[0]
-    assert call["model"] == "gemini-4-argon" and call["config"]["response_mime_type"] == "application/json"
+    assert call["model"] == "gemini-4-neon" and call["config"]["response_mime_type"] == "application/json"
     assert call["contents"][1] == VISION_PROMPT and getattr(call["contents"][0], "inline_data").mime_type == "image/png"
     assert result.prompt_tokens == 1700 and result.thinking_tokens == 500 and len(result.spec.components) == 2
     with pytest.raises(VisionTranscriptionError, match="empty response"):
-        GeminiVisionTranscriber(client=_VisionClient(""), model="gemini-4-argon").transcribe(png, 1, "03.pdf p.1")
+        GeminiVisionTranscriber(client=_VisionClient(""), model="gemini-4-neon").transcribe(png, 1, "03.pdf p.1")
     with pytest.raises(VisionTranscriptionError, match="usage_metadata"):
-        GeminiVisionTranscriber(client=_VisionClient(_VISION_JSON, usage=False), model="gemini-4-argon").transcribe(png, 1, "03.pdf p.1")
+        GeminiVisionTranscriber(client=_VisionClient(_VISION_JSON, usage=False), model="gemini-4-neon").transcribe(png, 1, "03.pdf p.1")
 
 
 def test_diagram_page_detection_uses_box_and_connector_heuristic_or_documentai_figures() -> None:
@@ -483,7 +483,7 @@ def test_level3_engine_emits_every_stage_with_multimodal_payload_contract() -> N
 
 def test_level3_accepts_any_catalog_synthesis_model_and_fails_loud_on_empty_tier() -> None:
     settings = live_settings(enabled_levels=("level3_multimodal",))
-    models = load_catalog(settings).select("claude-opus-5-5", "gemini-4-argon")
+    models = load_catalog(settings).select("claude-opus-5-5", "gemini-4-neon")
     assert build_engine("level3_multimodal", settings, models).synthesis_model.id == "claude-opus-5-5"
     exc, emitter, _, _ = _run_l3(rows=[])
     assert isinstance(exc, RuntimeError) and "run the Level 7 ingestion job" in str(exc)
@@ -555,7 +555,7 @@ class _FakeLayoutParser:
 
 
 class _FakeVision:
-    model = "gemini-4-argon"
+    model = "gemini-4-neon"
 
     def __init__(self, answer: str = _VISION_JSON) -> None:
         self.answer = answer
@@ -641,9 +641,9 @@ def test_multimodal_job_payloads_cover_parse_chunk_embed_load_and_indexes() -> N
     assert rows["table"]["section_id"] == "ARCH-TOPOLOGY-01" and rows["narrative_text"]["bbox_source"] == "pdf_text_layer"
     assert rows["table"]["bbox_source"] == "page"  # the fake table text is not on the real page → never a guessed box
     assert done["chunk"]["bbox_sources"] == {"pdf_text_layer": 1, "page": 2}
-    assert rows["diagram"]["content"].startswith("EXHIBIT\n[DIAGRAM transcription · gemini-4-argon]")
+    assert rows["diagram"]["content"].startswith("EXHIBIT\n[DIAGRAM transcription · gemini-4-neon]")
     assert sum(1 for i in embedder.items if i.image_png) == 1
-    assert loader.runs[0]["layout_source"] == "documentai_layout(pretrained-layout-parser-v1.5-2025-08-25)+gemini_vision(gemini-4-argon)"
+    assert loader.runs[0]["layout_source"] == "documentai_layout(pretrained-layout-parser-v1.5-2025-08-25)+gemini_vision(gemini-4-neon)"
     assert any(e["event"] == "doc_progress" and e.get("step") == "documentai" and e.get("page_counts") for e in events)
 
 
@@ -664,7 +664,7 @@ def test_level3_architecture_maps_every_stage_and_names_documentai_and_vision() 
 
 
 def test_level3_settings_parse_and_validate_docai_keys() -> None:
-    s = get_settings({"DOCAI_LOCATION": "us", "DOCAI_PROCESSOR_ID": "973abc", "DOCAI_PROCESSOR_VERSION": "pretrained-layout-parser-v1.5-2025-08-25", "VISION_MODEL": "gemini-4-argon"})
+    s = get_settings({"DOCAI_LOCATION": "us", "DOCAI_PROCESSOR_ID": "973abc", "DOCAI_PROCESSOR_VERSION": "pretrained-layout-parser-v1.5-2025-08-25", "VISION_MODEL": "gemini-4-neon"})
     assert (s.docai_location, s.docai_processor_id, s.docai_timeout_seconds) == ("us", "973abc", 120)
     for bad in ({"DOCAI_PROCESSOR_ID": "projects/1/locations/us/processors/x"}, {"DOCAI_LOCATION": "US EAST"}, {"VISION_MODEL": "claude-opus-5-5"}):
         with pytest.raises(ValueError):

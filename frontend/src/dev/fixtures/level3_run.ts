@@ -110,7 +110,7 @@ const ev = (e: BattleEvent): Ev => ({ ...e, synthetic_dev_fixture: F }) as Ev;
 const base = { run_id: RUN_ID, engine: ENGINE } as const;
 
 export const LEVEL3_DEV_FIXTURE: readonly TimedFixtureEvent[] = [
-  { t_rel: 0, event: ev({ event: "run_started", run_id: RUN_ID, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_vpc_failover_diagram", synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5", ts: ts(0) }) },
+  { t_rel: 0, event: ev({ event: "run_started", run_id: RUN_ID, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_vpc_failover_diagram", synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5", ts: ts(0) }) },
   { t_rel: 150, event: ev({ ...base, event: "stage_started", stage: "query_prep", label: "Query preparation (expansion + element intent)", service: "engine (local)", request: { original_query: QUERY }, ts: ts(150) }) },
   {
     t_rel: 300,
@@ -140,13 +140,13 @@ export const LEVEL3_DEV_FIXTURE: readonly TimedFixtureEvent[] = [
   },
   { t_rel: 50, event: ev({ ...base, event: "stage_started", stage: "rerank", label: "Cross-encoder rerank", service: SERVICE_RANK, request: { service: SERVICE_RANK, model: RANK_MODEL, top_n: CANDIDATE_K, records_sent: CANDIDATES.length }, ts: ts(2810) }) },
   { t_rel: 420, event: ev({ ...base, event: "stage_completed", stage: "rerank", duration_ms: 401, payload: { service_used: SERVICE_RANK, model: RANK_MODEL, candidates_in: CANDIDATES.length, candidates_out: TOP_N, results: RERANK_RESULTS, rank_api_ms: 377 }, ts: ts(3230) }) },
-  { t_rel: 40, event: ev({ ...base, event: "stage_started", stage: "synthesize", label: "Answer synthesis (authority-ordered context)", service: "Vertex AI · Gemini 4 Argon (dev fixture)", request: { model: "gemini-4-argon", thinking_level: "high", context_chunks: TOP_N }, ts: ts(3270) }) },
+  { t_rel: 40, event: ev({ ...base, event: "stage_started", stage: "synthesize", label: "Answer synthesis (authority-ordered context)", service: "Vertex AI · Gemini 4 Neon (dev fixture)", request: { model: "gemini-4-neon", thinking_level: "high", context_chunks: TOP_N }, ts: ts(3270) }) },
   {
     t_rel: 2400,
     event: ev({
       ...base, event: "stage_completed", stage: "synthesize", duration_ms: 2380,
       payload: {
-        model: "gemini-4-argon", thinking_level: "high", prompt_tokens: 3120, output_tokens: 164,
+        model: "gemini-4-neon", thinking_level: "high", prompt_tokens: 3120, output_tokens: 164,
         authority_headers: [
           { chunk_id: cand(2).chunk_id as string, header: "[DEV FIXTURE · AMENDMENT 0001 · effective 2026-03-15 · SUPERSEDES SEC-4.2.1] [TEXT] 06_Amendment_0001_Scope_Update.pdf · p.1 · AMD-0001", amendment_number: 1, effective_date: "2026-03-15", supersedes: ["SEC-4.2.1"], superseded_by: [], element_type: "narrative_text", layout_source: "documentai_layout" },
           { chunk_id: cand(1).chunk_id as string, header: "[DEV FIXTURE · BASE · TECHNICAL_EXHIBIT] [DIAGRAM transcription] 03_Technical_Exhibit_Architecture.pdf · p.1 · ARCH-TOPOLOGY-01", amendment_number: 0, effective_date: "2026-01-15", supersedes: [], superseded_by: [], element_type: "diagram", layout_source: "gemini_vision" },
@@ -170,7 +170,7 @@ export const LEVEL3_DEV_FIXTURE: readonly TimedFixtureEvent[] = [
         { chunk_id: cand(3).chunk_id as string, doc_name: "05_SLA_and_QASP_Requirements.pdf", solicitation_id: SOL, page_number: 2, section_id: "SLA-2", element_type: "table", layout_source: "documentai_layout", bbox_source: "page", bbox: { page: 2, x0: 0.07, y0: 0.18, x1: 0.93, y1: 0.52 }, excerpt: "| Metric | Target |\n| RTO | 4 hours |" },
       ],
       latency_ms: 5700, cost_usd: 0.0212,
-      usage: { prompt_tokens: 3120, output_tokens: 164, embedding_tokens: 61, model: "gemini-4-argon" },
+      usage: { prompt_tokens: 3120, output_tokens: 164, embedding_tokens: 61, model: "gemini-4-neon" },
       flags: { reranker_used: true, adk_runner_used: false, layout_source: "documentai_layout+gemini_vision" },
       ts: ts(5690),
     }),
@@ -189,7 +189,7 @@ export const LEVEL3_DEV_ARCHITECTURE: ArchitectureDescriptor = {
     { id: "embed", label: "Query embedding", service: "Vertex AI · gemini-embedding-2", kind: "model", col: 1, row: 0, stage_ids: ["embed_query"] },
     { id: "bq", label: "Pre-filter + hybrid RRF", service: "BigQuery VECTOR_SEARCH + SEARCH()", kind: "store", col: 2, row: 1, stage_ids: ["retrieve"] },
     { id: "rank", label: "Cross-encoder rerank", service: SERVICE_RANK, kind: "api", col: 3, row: 1, stage_ids: ["rerank"] },
-    { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-argon", kind: "model", col: 4, row: 1, stage_ids: ["synthesize"] },
+    { id: "llm", label: "Answer synthesis", service: "Vertex AI · gemini-4-neon", kind: "model", col: 4, row: 1, stage_ids: ["synthesize"] },
     { id: "judge", label: "LLM-as-a-judge", service: "Vertex AI · claude-opus-5-5", kind: "model", col: 5, row: 1, stage_ids: ["evaluate"] },
   ],
   edges: [

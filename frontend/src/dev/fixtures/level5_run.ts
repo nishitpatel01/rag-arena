@@ -84,11 +84,11 @@ const SUMMARY_TEXT =
 /** Level 5 dev fixture; `mode` selects the synthesize path. */
 export function level5DevFixture(mode: "summary" | "model"): readonly TimedFixtureEvent[] {
   const runId = mode === "summary" ? "devfixture-level5-summary" : "devfixture-level5-model";
-  const synth = mode === "summary" ? "vertex-ai-search-summary" : "gemini-4-argon";
+  const synth = mode === "summary" ? "vertex-ai-search-summary" : "gemini-4-neon";
   const base = { run_id: runId, engine: ENGINE } as const;
   const synthesizeStarted = mode === "summary"
     ? { label: "Managed summary (Vertex AI Search)", service: "Vertex AI Search · summary (dev fixture)", request: { mode: "vertex_ai_search_summary", summary_result_count: 5, include_citations: true } }
-    : { label: "Answer synthesis over extractive segments", service: "Vertex AI · Gemini 4 Argon (dev fixture)", request: { mode: "model_over_segments", model: "gemini-4-argon", segments: 6 } };
+    : { label: "Answer synthesis over extractive segments", service: "Vertex AI · Gemini 4 Neon (dev fixture)", request: { mode: "model_over_segments", model: "gemini-4-neon", segments: 6 } };
   const synthesizePayload: JsonObject = mode === "summary"
     ? {
         mode: "vertex_ai_search_summary",
@@ -102,7 +102,7 @@ export function level5DevFixture(mode: "summary" | "model"): readonly TimedFixtu
         model_version: "devfixture-summary-model",
         summary_skipped_reasons: [],
       }
-    : { mode: "model_over_segments", model: "gemini-4-argon", thinking_level: "high", prompt_tokens: 1180, output_tokens: 142, segments_used: 6 };
+    : { mode: "model_over_segments", model: "gemini-4-neon", thinking_level: "high", prompt_tokens: 1180, output_tokens: 142, segments_used: 6 };
   const answer = mode === "summary" ? SUMMARY_TEXT : "[DEV FIXTURE] Gemini over segments: us-central1 primary, us-east4 failover; HA VPN BGP ASN 64512; Private Service Connect; Amendment 0001 RTO 15 min / RPO 0 min.";
   return [
     { t_rel: 0, event: ev({ event: "run_started", run_id: runId, engines: [ENGINE], demo_mode: "dev_fixture", question_id: "q_vpc_failover_diagram", synthesis_model: synth, judge_model: "claude-opus-5-5", ts: ts(0) }) },

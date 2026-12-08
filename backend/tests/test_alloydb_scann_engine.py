@@ -198,7 +198,7 @@ def test_alloydb_scann_engine_executes_scann_rrf_reranks_synthesizes_and_redacts
 
     eng = AlloyDBScaNNEngine(
         settings=settings,
-        synthesis_model=spec_for_settings_model(settings, "gemini-4-argon"),
+        synthesis_model=spec_for_settings_model(settings, "gemini-4-neon"),
         ranking_client=fake_ranker,
         conn_factory=lambda _s: fake_conn,
     )

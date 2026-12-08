@@ -27,7 +27,7 @@
 4. **Create `frontend/src/components/ChunkingAnimator.tsx`**:
    - Interactive Document Chunking & Ingestion X-Ray component where users can select any solicitation document (pricing table, architecture diagram, or contract amendment) or their uploaded PDF and watch an animated side-by-side breakdown of how **Level 1 (Naive 360-char slicer)** shreds tables vs. **Level 2 (Contextual Lineage)** vs. **Level 3/4 (Document AI Atomic Tables + Gemini Vision Diagrams + Amendment Headers)**.
 5. **Create `frontend/src/components/PipelineFlowVisualizer.tsx`**:
-   - Animated 5-Lane End-to-End GCP RAG Pipeline conveyor showing each architecture's Google Cloud building blocks lighting up in real time (`PyMuPDF` / `Document AI` -> `gemini-embedding-2` (Text & Multimodal) -> `BigQuery VECTOR_SEARCH` / `SEARCH() RRF` -> `Vertex AI Ranking API` / `Google ADK 4-Tool Loop` -> `gemini-4-argon (high)`) with live progress bars and stage badges.
+   - Animated 5-Lane End-to-End GCP RAG Pipeline conveyor showing each architecture's Google Cloud building blocks lighting up in real time (`PyMuPDF` / `Document AI` -> `gemini-embedding-2` (Text & Multimodal) -> `BigQuery VECTOR_SEARCH` / `SEARCH() RRF` -> `Vertex AI Ranking API` / `Google ADK 4-Tool Loop` -> `gemini-4-neon (high)`) with live progress bars and stage badges.
 6. **Create `frontend/src/components/BattlefieldArena.tsx`**:
    - Game-Style Architecture Battlefield scoreboard and head-to-head comparison arena displayed as engines complete, featuring:
      - **Champion Podium & Battle Score (`0–100 XP`)**

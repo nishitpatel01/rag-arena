@@ -69,12 +69,12 @@ def test_presets_cover_all_eight_levels_and_round_trip() -> None:
 def test_pipeline_id_is_structural_and_model_independent() -> None:
     settings = ArenaSettings()
     base = preset_spec("rag_engine", settings)
-    with_argon = PipelineSpec(
+    with_neon = PipelineSpec(
         index_profile=base.index_profile,
         slots=base.slots,
-        synthesis_model="gemini-4-argon",
+        synthesis_model="gemini-4-neon",
         judge_model="claude-opus-5-5",
-        label="L6 Argon",
+        label="L6 Neon",
     )
     with_flash = PipelineSpec(
         index_profile=base.index_profile,
@@ -83,11 +83,11 @@ def test_pipeline_id_is_structural_and_model_independent() -> None:
         judge_model="claude-opus-5-5",
         label="L6 Flash",
     )
-    assert with_argon.pipeline_id == base.pipeline_id
+    assert with_neon.pipeline_id == base.pipeline_id
     assert with_flash.pipeline_id == base.pipeline_id
-    assert with_argon.preset_level_id(settings) == "rag_engine"
+    assert with_neon.preset_level_id(settings) == "rag_engine"
     assert with_flash.preset_level_id(settings) == "rag_engine"
-    assert PipelineSpec.from_dict(with_argon.to_dict()) == with_argon
+    assert PipelineSpec.from_dict(with_neon.to_dict()) == with_neon
 
 
 def test_custom_spec_does_not_match_any_preset() -> None:
@@ -403,11 +403,11 @@ def test_pseudo_and_agent_model_compatibility_checks() -> None:
 
     # ADK agent rejected with Anthropic synthesis model
     agent_spec = preset_spec("level4_agentic", settings)
-    claude_pair = catalog.select("claude-opus-5-5", "gemini-4-argon")
+    claude_pair = catalog.select("claude-opus-5-5", "gemini-4-neon")
     _expect_spec_error(lambda: validate_pipeline_models(agent_spec, claude_pair), "vertex_gemini")
 
     # Valid pair passes
-    gemini_pair = catalog.select("gemini-4-argon", "claude-opus-5-5")
+    gemini_pair = catalog.select("gemini-4-neon", "claude-opus-5-5")
     validate_pipeline_models(agent_spec, gemini_pair)
     validate_pipeline_models(rag_reranked, gemini_pair)
 

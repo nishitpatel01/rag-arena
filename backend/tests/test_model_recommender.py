@@ -42,12 +42,12 @@ def test_canonical_profiles_enforce_cross_family_and_distinct_pairs() -> None:
         "claude-opus-5-5",
     )
     assert (by_id[PROFILE_MULTIMODAL_AGENTIC].synthesis_model, by_id[PROFILE_MULTIMODAL_AGENTIC].judge_model) == (
-        "gemini-4-argon",
+        "gemini-4-neon",
         "claude-opus-5-5",
     )
     assert (by_id[PROFILE_ANTHROPIC_WORKER].synthesis_model, by_id[PROFILE_ANTHROPIC_WORKER].judge_model) == (
         "claude-sonnet-4-6",
-        "gemini-4-argon",
+        "gemini-4-neon",
     )
     for profile in RECOMMENDED_PROFILES:
         assert profile.synthesis_model != profile.judge_model
@@ -59,8 +59,8 @@ def test_canonical_profiles_enforce_cross_family_and_distinct_pairs() -> None:
         ModelPairRecommendation(
             profile_id="bad",
             profile_label="Bad",
-            synthesis_model="gemini-4-argon",
-            judge_model="gemini-4-argon",
+            synthesis_model="gemini-4-neon",
+            judge_model="gemini-4-neon",
             alt_judge_model=None,
             rationale="r",
             judge_rationale="jr",
@@ -78,17 +78,17 @@ def test_recommend_model_pair_maps_workload_and_enforces_adk_gemini_only() -> No
 
     mm = recommend_model_pair(doc_complexity="tables_diagrams")
     assert mm.profile_id == PROFILE_MULTIMODAL_AGENTIC
-    assert (mm.synthesis_model, mm.judge_model) == ("gemini-4-argon", "claude-opus-5-5")
+    assert (mm.synthesis_model, mm.judge_model) == ("gemini-4-neon", "claude-opus-5-5")
 
     bakeoff = recommend_model_pair(level_id="level2_hybrid", prefer_anthropic_worker=True)
     assert bakeoff.profile_id == PROFILE_ANTHROPIC_WORKER
-    assert (bakeoff.synthesis_model, bakeoff.judge_model) == ("claude-sonnet-4-6", "gemini-4-argon")
+    assert (bakeoff.synthesis_model, bakeoff.judge_model) == ("claude-sonnet-4-6", "gemini-4-neon")
     assert bakeoff.adk_compatible is False
 
-    # Level 8 ADK must ALWAYS return a Vertex Gemini worker even if anthropic_worker is requested
+    # Level 10 ADK must ALWAYS return a Vertex Gemini worker even if anthropic_worker is requested
     adk_override = recommend_model_pair(level_id="level4_agentic", profile_id=PROFILE_ANTHROPIC_WORKER)
     assert model_family(adk_override.synthesis_model) == "gemini"
-    assert adk_override.synthesis_model == "gemini-4-argon"
+    assert adk_override.synthesis_model == "gemini-4-neon"
     assert adk_override.judge_model == "claude-opus-5-5"
     assert adk_override.adk_compatible is True
     assert "ADK" in adk_override.rationale
@@ -107,9 +107,9 @@ def test_recommend_model_pair_maps_workload_and_enforces_adk_gemini_only() -> No
 
 def test_recommend_model_pair_respects_catalog_availability_and_api_exposure() -> None:
     partial_flags = {
+        "gemini-4-neon": True,
         "gemini-4-hydrogen": False,
         "gemini-4-carbon": True,
-        "gemini-4-argon": True,
         "claude-sonnet-4-6": False,
         "claude-opus-5-5": True,
         "gemini-3.8-flash": True,
@@ -119,7 +119,7 @@ def test_recommend_model_pair_respects_catalog_availability_and_api_exposure() -
     catalog = load_catalog(live_settings(model_verification_file=str(write_verification_file(partial_flags))))
     rec = recommend_model_pair(profile_id=PROFILE_COST_LATENCY, catalog=catalog)
     # Hydrogen & Sonnet 4.6 unavailable -> resolves to available cross-family pair
-    assert rec.synthesis_model in ("gemini-4-argon", "gemini-4-carbon")
+    assert rec.synthesis_model in ("gemini-4-neon", "gemini-4-carbon")
     assert rec.judge_model == "claude-opus-5-5"
     assert rec.cross_family is True
 

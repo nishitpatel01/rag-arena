@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -129,7 +129,7 @@
       "engine": "vertex_vector_v2",
       "stage": "embed_query",
       "label": "Query embedding",
-      "service": "Vertex AI \u00b7 gemini-embedding-2",
+      "service": "Vertex AI · gemini-embedding-2",
       "request": {
         "model": "gemini-embedding-2",
         "contents": "task: question answering | query: In Solicitation 01 (SOL-2026-CLOUD-01), what is the exact base hourly rate and Year 1 base ceiling for CLIN-0004-AB prior to any contract amendments, and what is the mandatory Cloud KMS key rotation period specified in Amendment 0002 Q12? (CLIN = Contract Line Item Number; KMS = Key Management Service)",
@@ -160,7 +160,7 @@
       "engine": "vertex_vector_v2",
       "stage": "retrieve",
       "label": "Hybrid ScaNN ANN + sparse RRF (dataObjects:batchSearch)",
-      "service": "Vertex AI Vector Search 2.0 (REST v1beta \u00b7 ScaNN + Sparse RRF)",
+      "service": "Vertex AI Vector Search 2.0 (REST v1beta · ScaNN + Sparse RRF)",
       "request": {
         "searches": [
           {
@@ -528,7 +528,7 @@
       "engine": "vertex_vector_v2",
       "stage": "rerank",
       "label": "Cross-encoder reranking",
-      "service": "Discovery Engine Ranking API \u00b7 semantic-ranker-default@latest",
+      "service": "Discovery Engine Ranking API · semantic-ranker-default@latest",
       "request": {
         "endpoint": "https://discoveryengine.googleapis.com/v1/projects/${GCP_PROJECT_ID}/locations/global/rankingConfigs/default_ranking_config:rank",
         "model": "semantic-ranker-default@latest",
@@ -791,7 +791,7 @@
       "engine": "vertex_vector_v2",
       "stage": "synthesize",
       "label": "Answer synthesis",
-      "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
@@ -833,7 +833,7 @@
       "engine": "vertex_vector_v2",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -1120,7 +1120,7 @@
       {
         "stage": "embed_query",
         "label": "Query embedding",
-        "service": "Vertex AI \u00b7 gemini-embedding-2",
+        "service": "Vertex AI · gemini-embedding-2",
         "status": "completed",
         "started_at": "2026-11-04T21:52:09.604Z",
         "duration_ms": 269,
@@ -1137,7 +1137,7 @@
       {
         "stage": "retrieve",
         "label": "Hybrid ScaNN ANN + sparse RRF (dataObjects:batchSearch)",
-        "service": "Vertex AI Vector Search 2.0 (REST v1beta \u00b7 ScaNN + Sparse RRF)",
+        "service": "Vertex AI Vector Search 2.0 (REST v1beta · ScaNN + Sparse RRF)",
         "status": "completed",
         "started_at": "2026-11-04T21:52:09.874Z",
         "duration_ms": 3240,
@@ -1410,7 +1410,7 @@
       {
         "stage": "rerank",
         "label": "Cross-encoder reranking",
-        "service": "Discovery Engine Ranking API \u00b7 semantic-ranker-default@latest",
+        "service": "Discovery Engine Ranking API · semantic-ranker-default@latest",
         "status": "completed",
         "started_at": "2026-11-04T21:52:13.116Z",
         "duration_ms": 228,
@@ -1658,7 +1658,7 @@
       {
         "stage": "synthesize",
         "label": "Answer synthesis",
-        "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-11-04T21:52:13.345Z",
         "duration_ms": 5872,

@@ -63,7 +63,7 @@ def _fallback_priority(snapshot: RecordedCohortSnapshot) -> tuple[int, int]:
     model_rank = (
         3
         if snapshot.synthesis_model == "gemini-4-neon"
-        else (2 if snapshot.synthesis_model == "gemini-4-argon" else (1 if snapshot.synthesis_model == "gemini-3.8-flash" else 0))
+        else (2 if snapshot.synthesis_model == "gemini-4-hydrogen" else (1 if snapshot.synthesis_model == "gemini-3.8-flash" else 0))
     )
     return (model_rank, snapshot.runs)
 

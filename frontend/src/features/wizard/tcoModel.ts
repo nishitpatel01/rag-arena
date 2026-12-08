@@ -45,7 +45,6 @@ export const TCO_SYNTHESIS_MODELS = [
   "gemini-4-neon",
   "gemini-4-hydrogen",
   "gemini-4-carbon",
-  "gemini-4-argon",
   "claude-sonnet-4-6",
   "claude-opus-5-5",
   "gemini-3.8-flash",
@@ -100,10 +99,9 @@ export const COMPLIANCE_POSTURE_CHOICES: readonly WizardOptionMeta<CompliancePos
 ];
 
 export const SYNTHESIS_MODEL_CHOICES: readonly WizardOptionMeta<TcoSynthesisModel>[] = [
-  { value: "gemini-4-neon", label: "Gemini 4 Neon", hint: "$3.00 / $15.00 per 1M (frontier)" },
+  { value: "gemini-4-neon", label: "Gemini 4 Neon", hint: "$3.00 / $15.00 per 1M (flagship)" },
   { value: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", hint: "$1.50 / $7.50 per 1M (fast tier)" },
   { value: "gemini-4-carbon", label: "Gemini 4 Carbon", hint: "$2.00 / $10.00 per 1M (balanced)" },
-  { value: "gemini-4-argon", label: "Gemini 4 Argon", hint: "$2.00 / $10.00 per 1M (flagship)" },
   { value: "claude-sonnet-4-6", label: "Claude Sonnet 4.6", hint: "$3.00 / $15.00 per 1M (L1–L9)" },
   { value: "claude-opus-5-5", label: "Claude Opus 5.5", hint: "$4.00 / $20.00 per 1M (L1–L9)" },
   { value: "gemini-3.8-flash", label: "Gemini 3.8 Flash (Legacy)", hint: "$0.75 / $3.75 per 1M (recorded)" },
@@ -162,7 +160,7 @@ export const ENTERPRISE_SCENARIO_PRESETS: readonly ScenarioPreset[] = [
       latency_sla: "deep_agentic_reasoning",
       compliance_posture: "cmek_vpc",
       doc_complexity: "multi_hop_math",
-      synthesis_model: "gemini-4-argon",
+      synthesis_model: "gemini-4-neon",
     },
   },
   {
@@ -289,7 +287,6 @@ const MODEL_RATES: Readonly<Record<string, { readonly inPer1M: number; readonly 
   "gemini-4-neon": { inPer1M: 3.0, outPer1M: 15.0, per1kReq: 0 },
   "gemini-4-hydrogen": { inPer1M: 1.5, outPer1M: 7.5, per1kReq: 0 },
   "gemini-4-carbon": { inPer1M: 2.0, outPer1M: 10.0, per1kReq: 0 },
-  "gemini-4-argon": { inPer1M: 2.0, outPer1M: 10.0, per1kReq: 0 },
   "claude-sonnet-4-6": { inPer1M: 3.0, outPer1M: 15.0, per1kReq: 0 },
   "claude-opus-5-5": { inPer1M: 4.0, outPer1M: 20.0, per1kReq: 0 },
   "gemini-3.8-flash": { inPer1M: 0.75, outPer1M: 3.75, per1kReq: 0 },
@@ -934,7 +931,7 @@ function scoreWorkloadFit(
 
   if (lid === "level4_agentic" && workload.synthesis_model.startsWith("claude-")) {
     tradeoffs.unshift(
-      "Agentic ADK requires a Gemini 4 worker (Neon, Hydrogen, Carbon, or Argon); Claude models are judge-only on ADK."
+      "Agentic ADK requires a Gemini 4 worker (Neon, Hydrogen, or Carbon); Claude models are judge-only on ADK."
     );
   }
 
@@ -979,7 +976,7 @@ function fallbackPriority(snap: RecordedCohortSnapshot): number {
   const rank =
     snap.synthesis_model === "gemini-4-neon"
       ? 3
-      : snap.synthesis_model === "gemini-4-argon"
+      : snap.synthesis_model === "gemini-4-hydrogen"
         ? 2
         : snap.synthesis_model === "gemini-3.8-flash"
           ? 1
@@ -1058,7 +1055,7 @@ export function estimateEnterpriseTco(workload: TcoWorkload, context: EstimateCo
   const synthRate = MODEL_RATES[validated.synthesis_model];
   const rankRate = MODEL_RATES["discovery-engine-rank"];
   const vaisRate = MODEL_RATES["vertex-ai-search-enterprise"];
-  const visionRate = MODEL_RATES["gemini-4-argon"];
+  const visionRate = MODEL_RATES["gemini-4-neon"];
 
   const crossover = computeCrossover(validated);
   const pdfGib = (validated.corpus_pages * PDF_BYTES_PER_PAGE) / BYTES_PER_GIB;

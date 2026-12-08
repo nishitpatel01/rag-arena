@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -145,7 +145,7 @@
       "engine": "level2_hybrid",
       "stage": "embed_query",
       "label": "Query embedding",
-      "service": "Vertex AI \u00b7 gemini-embedding-2",
+      "service": "Vertex AI · gemini-embedding-2",
       "request": {
         "model": "gemini-embedding-2",
         "contents": "task: question answering | query: According to the Multi-Region VPC topology diagram in Solicitation 01 (03_Technical_Exhibit_Architecture.pdf) and Amendment 0001, what are the Primary and Failover GCP regions, the Cloud HA VPN BGP ASN, the private connectivity mechanism to BigQuery/Vertex AI, and the amended RTO/RPO targets? (RTO = Recovery Time Objective; RPO = Recovery Point Objective; VPC = Virtual Private Cloud; VPN = Virtual Private Network; BGP = Border Gateway Protocol; ASN = Autonomous System Number)",
@@ -175,7 +175,7 @@
       "run_id": "run_a1578c35b141",
       "engine": "level2_hybrid",
       "stage": "retrieve",
-      "label": "BigQuery VECTOR_SEARCH + SEARCH() \u2192 RRF",
+      "label": "BigQuery VECTOR_SEARCH + SEARCH() → RRF",
       "service": "BigQuery",
       "request": {
         "sql": "WITH vector_results AS (\n  SELECT\n    base.chunk_id,\n    distance AS vector_distance,\n    ROW_NUMBER() OVER (ORDER BY distance ASC, base.chunk_id) AS vector_rank\n  FROM VECTOR_SEARCH(\n    (SELECT chunk_id, embedding FROM `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3` WHERE tier_profile = 'hybrid'),\n    'embedding',\n    (SELECT @query_embedding AS embedding),\n    top_k => 50,\n    distance_type => 'COSINE'\n  )\n),\nlexical_scored AS (\n  SELECT\n    chunk_id,\n    SEARCH(content, REGEXP_REPLACE(@lexical_query, r'[^a-zA-Z0-9 ]', ' ')) AS all_terms_match,\n    (\n      SELECT SUM(IF(STRPOS(LOWER(content), term) > 0, IF(REGEXP_CONTAINS(term, r'[0-9]'), 3, 1), 0))\n      FROM UNNEST(@lexical_terms) AS term\n    ) AS lexical_score\n  FROM `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3`\n  WHERE tier_profile = 'hybrid'\n),\nlexical_results AS (\n  SELECT chunk_id, lexical_score, lexical_rank\n  FROM (\n    SELECT\n      chunk_id,\n      lexical_score,\n      ROW_NUMBER() OVER (ORDER BY all_terms_match DESC, lexical_score DESC, chunk_id) AS lexical_rank\n    FROM lexical_scored\n    WHERE all_terms_match OR lexical_score > 0\n  )\n  WHERE lexical_rank <= 50\n),\nfused AS (\n  SELECT\n    COALESCE(v.chunk_id, l.chunk_id) AS chunk_id,\n    v.vector_rank,\n    v.vector_distance,\n    l.lexical_rank,\n    l.lexical_score,\n    COALESCE(1.0 / (60 + v.vector_rank), 0.0) + COALESCE(1.0 / (60 + l.lexical_rank), 0.0) AS rrf_score\n  FROM vector_results v\n  FULL OUTER JOIN lexical_results l\n    ON v.chunk_id = l.chunk_id\n)\nSELECT\n  f.chunk_id,\n  c.solicitation_id,\n  c.doc_name,\n  c.doc_type,\n  c.element_type,\n  c.section_id,\n  c.amendment_number,\n  c.effective_date,\n  c.amends_section,\n  c.page_number,\n  c.bbox,\n  c.content,\n  f.vector_rank,\n  f.vector_distance,\n  f.lexical_rank,\n  f.lexical_score,\n  f.rrf_score\nFROM fused f\nJOIN `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3` c\n  ON c.chunk_id = f.chunk_id\nWHERE c.tier_profile = 'hybrid'\nORDER BY f.rrf_score DESC, f.chunk_id\nLIMIT 50;\n",
@@ -1270,7 +1270,7 @@
       "engine": "level2_hybrid",
       "stage": "synthesize",
       "label": "Answer synthesis",
-      "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
@@ -1310,7 +1310,7 @@
       "engine": "level2_hybrid",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -1593,7 +1593,7 @@
       {
         "stage": "embed_query",
         "label": "Query embedding",
-        "service": "Vertex AI \u00b7 gemini-embedding-2",
+        "service": "Vertex AI · gemini-embedding-2",
         "status": "completed",
         "started_at": "2026-10-21T19:33:50.674Z",
         "duration_ms": 203,
@@ -1609,7 +1609,7 @@
       },
       {
         "stage": "retrieve",
-        "label": "BigQuery VECTOR_SEARCH + SEARCH() \u2192 RRF",
+        "label": "BigQuery VECTOR_SEARCH + SEARCH() → RRF",
         "service": "BigQuery",
         "status": "completed",
         "started_at": "2026-10-21T19:33:50.878Z",
@@ -2629,7 +2629,7 @@
       {
         "stage": "synthesize",
         "label": "Answer synthesis",
-        "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-21T19:33:51.951Z",
         "duration_ms": 6519,

@@ -28,7 +28,6 @@ export const VERTEX_GENAI_EVAL_MODEL_ID = "vertex-genai-eval";
 
 const GEMINI_SYNTH_FALLBACKS: readonly string[] = [
   "gemini-4-neon",
-  "gemini-4-argon",
   "gemini-4-carbon",
   "gemini-4-hydrogen",
   "gemini-3.8-flash",
@@ -37,7 +36,6 @@ const ANTHROPIC_SYNTH_FALLBACKS: readonly string[] = ["claude-sonnet-4-6", "clau
 const ANTHROPIC_JUDGE_FALLBACKS: readonly string[] = ["claude-opus-5-5", "claude-sonnet-4-6"];
 const GEMINI_JUDGE_FALLBACKS: readonly string[] = [
   "gemini-4-neon",
-  "gemini-4-argon",
   "gemini-4-carbon",
   "gemini-4-hydrogen",
   "gemini-3.8-flash",
@@ -73,11 +71,11 @@ export const RECOMMENDED_PROFILES: readonly RecommendedModelPair[] = [
   {
     profile_id: PROFILE_MULTIMODAL_AGENTIC,
     profile_label: "Tables, Diagrams & ADK Math",
-    synthesis_model: "gemini-4-argon",
+    synthesis_model: "gemini-4-neon",
     judge_model: "claude-opus-5-5",
     alt_judge_model: "claude-sonnet-4-6",
     rationale:
-      "Gemini 4 Argon ($2.00 / $10.00 per 1M) is the flagship multimodal and Google ADK agentic worker for tables, diagrams, and multi-hop arithmetic.",
+      "Gemini 4 Neon ($3.00 / $15.00 per 1M) is the flagship multimodal and Google ADK agentic worker for tables, diagrams, and multi-hop arithmetic.",
     judge_rationale:
       "Claude Opus 5.5 delivers flagship cross-family evaluation and matches the committed golden benchmark cohort.",
     cross_family: true,
@@ -85,14 +83,14 @@ export const RECOMMENDED_PROFILES: readonly RecommendedModelPair[] = [
   },
   {
     profile_id: PROFILE_ANTHROPIC_WORKER,
-    profile_label: "Claude Bake-Off (Levels 1–7)",
+    profile_label: "Claude Bake-Off (Levels 1–9)",
     synthesis_model: "claude-sonnet-4-6",
-    judge_model: "gemini-4-argon",
+    judge_model: "gemini-4-neon",
     alt_judge_model: "gemini-4-carbon",
     rationale:
-      "Claude Sonnet 4.6 ($3.00 / $15.00 per 1M) benchmarks Anthropic synthesis on single-pass Levels 1–7 (or upgrade to Claude Opus 5.5).",
+      "Claude Sonnet 4.6 ($3.00 / $15.00 per 1M) benchmarks Anthropic synthesis on single-pass Levels 1–9 (or upgrade to Claude Opus 5.5).",
     judge_rationale:
-      "Gemini 4 Argon provides independent cross-family Google evaluation so Claude never grades its own family.",
+      "Gemini 4 Neon provides independent cross-family Google evaluation so Claude never grades its own family.",
     cross_family: true,
     adk_compatible: false,
   },
@@ -120,9 +118,9 @@ export function isCrossFamilyPair(synthesisModel: string, judgeModel: string): b
 }
 
 const SHORT_MODEL_NAMES: Readonly<Record<string, string>> = {
+  "gemini-4-neon": "Gemini 4 Neon",
   "gemini-4-hydrogen": "Gemini 4 Hydrogen",
   "gemini-4-carbon": "Gemini 4 Carbon",
-  "gemini-4-argon": "Gemini 4 Argon",
   "claude-sonnet-4-6": "Claude Sonnet 4.6",
   "claude-opus-5-5": "Claude Opus 5.5",
   "gemini-3.8-flash": "Gemini 3.8 Flash",
@@ -177,7 +175,7 @@ function pickSynthesis(
       }
     }
   }
-  return requireGemini ? "gemini-4-argon" : preferred;
+  return requireGemini ? "gemini-4-neon" : preferred;
 }
 
 function pickJudge(
@@ -300,7 +298,7 @@ export function recommendModelPair(opts: RecommendPairOptions = {}): Recommended
   let rationale = base.rationale;
   if (adkRequired && opts.profileId === PROFILE_ANTHROPIC_WORKER) {
     rationale =
-      "Level 8 Google ADK requires a Vertex Gemini worker (Claude is judge-only on ADK); switched to Gemini 4 Argon.";
+      "Level 10 Google ADK requires a Vertex Gemini worker (Claude is judge-only on ADK); switched to Gemini 4 Neon.";
   }
   let judgeRationale = base.judge_rationale;
   if (judge === VERTEX_GENAI_EVAL_MODEL_ID && base.judge_model !== VERTEX_GENAI_EVAL_MODEL_ID) {

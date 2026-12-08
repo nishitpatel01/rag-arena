@@ -47,8 +47,8 @@ cd frontend && npm run dev
 ```
 
 - Open **Level 1**, choose one of the 8 golden questions, and a recorded model pair: synthesis
-  `gemini-4-argon` or `gemini-3.8-flash`, judge `claude-opus-5-5` (or `vertex-ai-search-summary` on Level 5,
-  `vertex-rag-engine-grounded` on Level 6).
+  `gemini-4-neon`, `gemini-4-hydrogen`, or `gemini-3.8-flash`, judge `claude-opus-5-5` (or `vertex-ai-search-summary` on Level 1,
+  `vertex-rag-engine-grounded` on Level 2).
   `GET /api/v1/models` lists the playable pairs under `recorded_pairs`.
 - Stage events replay with their recorded relative timing; speed it up with `REPLAY_SPEED=4.0` (range `(0, 100]`).
 - An ad-hoc question returns `engine_error: No recording for this question in replay mode` — replay never
@@ -88,7 +88,7 @@ cp .env.example .env    # .env is git-ignored; never commit real identifiers
 | `ALLOWED_UPLOAD_ORIGINS` / `MAX_UPLOAD_FILE_BYTES` / `MAX_UPLOAD_PDF_PAGES` / `MAX_UPLOAD_VISION_PAGES` | empty / `536870912` (`512 MiB`) / `500` / `100` | canonical upload `Origin` allowlist and configurable Cloud Run `/tmp` / PDF / Vision safety bounds |
 | `BQ_DATASET` | `rag_arena` | |
 | `BQ_TABLE` | `document_chunks_v3` | live ingestion refuses `document_chunks` (the frozen v2 table) |
-| `GEMINI_FAST_MODEL` / `GEMINI_THINKING_LEVEL` | `gemini-4-argon` / `high` | default synthesis model and Gemini thinking level |
+| `GEMINI_FAST_MODEL` / `GEMINI_THINKING_LEVEL` | `gemini-4-neon` / `high` | default synthesis model and Gemini thinking level |
 | `JUDGE_PROVIDER` / `JUDGE_MODEL` / `JUDGE_LOCATION` | `anthropic_vertex` / `claude-opus-5-5` / `global` | default judge; must differ from the synthesis model |
 | `TEXT_EMBEDDING_MODEL` | `gemini-embedding-2` | query and document embeddings |
 | `QUERY_TIMEOUT_SECONDS` / `INGEST_JOB_TIMEOUT_SECONDS` | `120` / `1800` | explicit bounds (`120` recommended for Level 4 multi-turn ADK traces) |
@@ -96,7 +96,7 @@ cp .env.example .env    # .env is git-ignored; never commit real identifiers
 | `CLOUDSDK_CONFIG` / `GOOGLE_APPLICATION_CREDENTIALS` | empty | optional isolated gcloud profile / ADC file |
 | `MODEL_LOCATION_<ID>` | `MODEL_LOCATION_CLAUDE_OPUS_5_5=global` | optional per-model endpoint override |
 | `DOCAI_LOCATION` / `DOCAI_PROCESSOR_ID` / `DOCAI_PROCESSOR_VERSION` | `us` / short id / `pretrained-layout-parser-v1.5-2025-08-25` | Level 3 Layout Parser processor printed by `scripts/provision_documentai.py` |
-| `DOCAI_TIMEOUT_SECONDS` / `VISION_MODEL` | `120` / `gemini-4-argon` | Layout Parser request bound; Gemini model that transcribes diagram pages |
+| `DOCAI_TIMEOUT_SECONDS` / `VISION_MODEL` | `120` / `gemini-4-neon` | Layout Parser request bound; Gemini model that transcribes diagram pages |
 | `VAIS_LOCATION` / `VAIS_DATA_STORE_ID` / `VAIS_ENGINE_ID` | `global` / `rag-arena-procurement` / `rag-arena-procurement-search` | Level 5 corpus Vertex AI Search short ids printed by `scripts/provision_vertex_search.py` |
 | `VAIS_UPLOADS_DATA_STORE_ID` / `VAIS_UPLOADS_ENGINE_ID` | `rag-arena-uploads` / `rag-arena-uploads-search` | Level 5 private uploads data store + search app short ids (must differ from corpus ids) |
 | `RAG_ENGINE_LOCATION` / `RAG_ENGINE_CORPUS_ID` | `us-central1` / short corpus id | Level 6 regional Vertex AI RAG Engine location (never `global`) + corpus id printed by `scripts/provision_rag_engine.py` |
@@ -178,7 +178,7 @@ cd frontend && npm run dev
 3. With `DOCAI_*` set, run **Level 3** (`multimodal` tier: Layout Parser online in ≤ 15-page splits at $10 / 1,000
    pages + Gemini vision on diagram pages, no PyMuPDF fallback).
 4. **Level 4 (`level4_agentic`)** reuses the Level 3 `multimodal` tier (no separate ingestion job) and requires a
-   verified Gemini synthesis model (`gemini-4-argon`, `gemini-4-carbon`, or `gemini-3.8-flash`).
+   verified Gemini synthesis model (`gemini-4-neon`, `gemini-4-hydrogen`, `gemini-4-carbon`, or `gemini-3.8-flash`).
 5. **Level 5 (`managed_vertex`)**: run `PYTHONPATH=backend .venv/bin/python scripts/provision_vertex_search.py` once
    (idempotently creates both the corpus store/app `rag-arena-procurement*` and the filterable uploads store/app
    `rag-arena-uploads*`), set the `VAIS_*` keys in `.env`, and run Level 5 ingestion from `/ingest`.

@@ -61,7 +61,7 @@ from app.recording.recorder import build_recording, record_run
 from app.recording.redaction import assert_redacted, redact_text, redaction_tokens
 
 VALID_SCANN_ENGINES: tuple[str, ...] = ("cloudsql_pgvector", "alloydb_scann", "vertex_vector_v2", "bigquery_graphrag")
-DEFAULT_SYNTHESIS_MODELS: tuple[str, ...] = ("gemini-4-argon", "gemini-3.8-flash")
+DEFAULT_SYNTHESIS_MODELS: tuple[str, ...] = ("gemini-4-neon", "gemini-3.8-flash")
 DEFAULT_JUDGE_MODEL_ID: str = "claude-opus-5-5"
 DEFAULT_BENCHMARK_PATH: Path = _PROJECT_ROOT / "data" / "golden_benchmarks" / "procurement_benchmark.json"
 DEFAULT_VECTOR_DIM: int = 3072

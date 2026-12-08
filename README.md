@@ -2,9 +2,9 @@
 
 **Ten RAG architectures, one procurement corpus (or your own PDFs), every stage measured live — pick the right architecture with evidence, not demos.**
 
-![Release v1.6.4](https://img.shields.io/badge/release-v1.6.4-informational.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg) ![Node 20+](https://img.shields.io/badge/node-20%2B-339933.svg) ![Backend tests: 525 passed](https://img.shields.io/badge/backend%20tests-525%20passed-brightgreen.svg) ![Frontend tests: 241 passed](https://img.shields.io/badge/frontend%20tests-241%20passed-brightgreen.svg) ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-Vertex%20AI%20%C2%B7%20BigQuery%20Graph%20%C2%B7%20Cloud%20SQL%20%C2%B7%20AlloyDB%20%C2%B7%20Model%20Armor%20%C2%B7%20ADK-4285F4.svg)
+![Release v1.6.5](https://img.shields.io/badge/release-v1.6.5-informational.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg) ![Node 20+](https://img.shields.io/badge/node-20%2B-339933.svg) ![Backend tests: 525 passed](https://img.shields.io/badge/backend%20tests-525%20passed-brightgreen.svg) ![Frontend tests: 241 passed](https://img.shields.io/badge/frontend%20tests-241%20passed-brightgreen.svg) ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-Vertex%20AI%20%C2%B7%20BigQuery%20Graph%20%C2%B7%20Cloud%20SQL%20%C2%B7%20AlloyDB%20%C2%B7%20Model%20Armor%20%C2%B7%20ADK-4285F4.svg)
 
-**Release:** v1.6.4 (2026-11-23, see [CHANGELOG.md](CHANGELOG.md)) · **Status:** all ten architectures in customer complexity order (Levels 1–4 & 8–10 standing live at `$0/mo` idle + Levels 5–7 ephemeral Cloud SQL `pgvector` / AlloyDB `ScaNN` / Vector Search 2.0 torn down to `$0/mo` idle), standing BigQuery Property Graph GraphRAG via ISO GQL (`procurement_graph`), Gemini 4 Neon + Hydrogen + Argon + Claude Global Model Selector (`199` baseline + `10` isolated ACL refusal demo runs), Identity-Aware Document ACLs & RLS (`5` personas), Composable Workbench (`/workbench` with ADK across all 9 stores, dense-only ablation & Model Armor), Controlled Ablation Lab & Executive Export (`/compare`), Vertex AI GenAI Eval & Split Cost (`/leaderboard`), Releases & Docs (`/releases`), private PDF uploads, and restricted-org VPC-SC Cloud Run deploy.
+**Release:** v1.6.5 (2026-12-08, see [CHANGELOG.md](CHANGELOG.md)) · **Status:** all ten architectures in customer complexity order (Levels 1–4 & 8–10 standing live at `$0/mo` idle + Levels 5–7 ephemeral Cloud SQL `pgvector` / AlloyDB `ScaNN` / Vector Search 2.0 torn down to `$0/mo` idle), standing BigQuery Property Graph GraphRAG via ISO GQL (`procurement_graph`), Gemini 4 Neon + Hydrogen + Carbon + Claude Global Model Selector (`183` baseline + `10` isolated ACL refusal demo runs), Identity-Aware Document ACLs & RLS (`5` personas), Composable Workbench (`/workbench` with ADK across all 9 stores, dense-only ablation & Model Armor), Controlled Ablation Lab & Executive Export (`/compare`), Vertex AI GenAI Eval & Split Cost (`/leaderboard`), Releases & Docs (`/releases`), private PDF uploads, and restricted-org VPC-SC Cloud Run deploy.
 
 ## The problem
 
@@ -22,7 +22,7 @@ Teams choosing a RAG architecture on Google Cloud rarely see measured quality, l
 - **Ten architectures ordered from simplest turnkey managed to GraphRAG & agentic ADK** (Vertex AI Search → Vertex AI RAG Engine → BigQuery Naive Vector → BigQuery Hybrid + Rerank → Cloud SQL `pgvector 0.8.5` → AlloyDB `ScaNN` → Vector Search 2.0 `ScaNN` + Sparse RRF → Layout-Aware Multimodal → BigQuery Property Graph GraphRAG → Agentic ADK) tested on a **45-PDF benchmark corpus** (8 golden questions) **or your own uploaded PDFs** (v1.1+).
 - **Every stage measured and streamed live** over SSE: the real SQL, ISO GQL, or API request, what came back, backend-measured duration, tokens and split Engine/Judge cost, drawn on a live architecture diagram.
 - **An LLM judge that differs from the synthesis model** (enforced server-side) scores groundedness, QA relevance and context precision — with reference-free judging on uploaded or custom questions; **Compare** and **Leaderboard** highlight the winner by your chosen metric.
-- **Zero-credential replay** of `199` baseline + `10` isolated ACL recorded real runs, and **one-command Cloud Run deployment** to your own project (`$0/mo` standing idle, including restricted-org VPC-SC & pre-provisioned SA toggles).
+- **Zero-credential replay** of `183` baseline + `10` isolated ACL recorded real runs, and **one-command Cloud Run deployment** to your own project (`$0/mo` standing idle, including restricted-org VPC-SC & pre-provisioned SA toggles).
 
 ![Overview: Enterprise Use-Case Architecture Advisor, 6 scenario presets, live-joined Gemini 4 Neon TCO recommendations including Level 9 BigQuery GraphRAG, and 1→10 progression](docs/screenshots/01-overview-wizard-tco.png)
 
@@ -139,39 +139,38 @@ In `live` / `record` mode, open **`/ingest`** to create a private upload workspa
 
 ## Model catalog & recommender
 
-Catalog (`models_catalog.py`), prices (`pricing.py`), cross-family pair recommender (`model_recommender.py`), and live probes (`data/model_verification.json`) sync app-wide via header `GlobalModelPopover`, Overview Advisor, and `<ModelPicker>`. Defaults: `gemini-4-argon` + `claude-opus-5-5` (TCO default: `gemini-4-hydrogen`; `vertex-genai-eval` `$0.75/$3.75`), server-enforced **judge ≠ synthesis** ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#4-model-selection-and-evaluation)).
+Catalog (`models_catalog.py`), prices (`pricing.py`), cross-family pair recommender (`model_recommender.py`), and live probes (`data/model_verification.json`) sync app-wide via header `GlobalModelPopover`, Overview Advisor, and `<ModelPicker>`. Defaults: `gemini-4-neon` + `claude-opus-5-5` (TCO default: `gemini-4-hydrogen`; `vertex-genai-eval` `$0.75/$3.75`), server-enforced **judge ≠ synthesis** ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#4-model-selection-and-evaluation)).
 
-| Model | Id | Provider path | $/1M in / out | Verification (`2026-11-23`) |
+| Model | Id | Provider path | $/1M in / out | Verification (`2026-12-08`) |
 | :-- | :-- | :-- | --: | :-- |
-| Gemini 4 Neon | `gemini-4-neon` | Vertex AI, google-genai (`global`) | 3.00 / 15.00 | ✅ HTTP 200 (flagship · `16` baseline + `4` ACL recorded) |
-| Gemini 4 Hydrogen | `gemini-4-hydrogen` | Vertex AI, google-genai | 1.50 / 7.50 | ✅ HTTP 200 (default fast TCO tier · `48/48` + `6` ACL recorded) |
+| Gemini 4 Neon | `gemini-4-neon` | Vertex AI, google-genai (`global`) | 3.00 / 15.00 | ✅ HTTP 200 (flagship default · `64` baseline + `4` ACL recorded) |
+| Gemini 4 Hydrogen | `gemini-4-hydrogen` | Vertex AI, google-genai | 1.50 / 7.50 | ✅ HTTP 200 (default fast TCO tier · `48` baseline + `6` ACL recorded) |
 | Gemini 4 Carbon | `gemini-4-carbon` | Vertex AI, google-genai | 2.00 / 10.00 | ✅ HTTP 200 (balanced enterprise) |
-| Gemini 4 Argon | `gemini-4-argon` | Vertex AI, google-genai | 2.00 / 10.00 | ✅ HTTP 200 (multimodal/ADK · `64/64` recorded) |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` | Anthropic on Vertex AI, `:rawPredict` | 3.00 / 15.00 | ✅ HTTP 200 (L1–L9 worker / judge) |
 | Claude Opus 5.5 | `claude-opus-5-5` | Anthropic on Vertex AI, `:rawPredict` | 4.00 / 20.00 | ✅ HTTP 200 (flagship judge / L1–L9) |
-| Gemini 3.8 Flash *(Legacy)* | `gemini-3.8-flash` | Vertex AI, google-genai | 0.75 / 3.75 | ✅ HTTP 200 (`legacy: true` · `55` recorded) |
+| Gemini 3.8 Flash *(Legacy)* | `gemini-3.8-flash` | Vertex AI, google-genai | 0.75 / 3.75 | ✅ HTTP 200 (`legacy: true` · `55` recorded incl. ephemeral ScaNN) |
 | Claude Fable 5.2 / 5.1 | `claude-fable-5-{2,1}` | Anthropic on Vertex AI, `:rawPredict` | 10.00 / 50.00 | gated (403 data-sharing / 429 quota) |
 
-## Results (Levels 1–10 · 199 baseline + 10 ACL demo recordings)
+## Results (Levels 1–10 · 183 baseline + 10 ACL demo recordings)
 
-Measured live (`DEMO_MODE=record`) over the 8 golden questions with `claude-opus-5-5` as cross-family judge across **Gemini 4 Hydrogen** (`48` standing runs), **Gemini 4 Argon** (`64` runs across L1–L4, L6–L8, L10), and **Gemini 4 Neon** (`16` golden runs + `4` `engineering_analyst` ACL demos across new Levels 5 & 9). **G / QA / CP** = groundedness / QA relevance / context precision (0–1); **B** = Battle Score (0–100); **lat** = engine latency without judge; **eng (tot)** = mean operational engine cost (total incl. judge) per question.
+Measured live (`DEMO_MODE=record`) over the 8 golden questions with `claude-opus-5-5` as cross-family judge across **Gemini 4 Neon** (`64` runs across L1–L5, L8–L10 + `8` Neon-backed `VertexRagStore` runs + `4` ACL demos), **Gemini 4 Hydrogen** (`48` standing runs + `6` ACL demos), and **Gemini 3.8 Flash** (`55` runs incl. ephemeral Levels 6–7 ScaNN). **G / QA / CP** = groundedness / QA relevance / context precision (0–1); **B** = Battle Score (0–100); **lat** = engine latency without judge; **eng (tot)** = mean operational engine cost (total incl. judge) per question.
 
-| Architecture (Order A) | Primary Cohort (Hydrogen / Neon\*) G / QA / CP · B | Primary lat · eng (tot) | Argon G / QA / CP · B | Argon lat · eng (tot) |
+| Architecture (Order A) | Gemini 4 Neon G / QA / CP · B | Neon lat · eng (tot) | Hydrogen (or Flash\*) G / QA / CP · B | Hydrogen/Flash lat · eng (tot) |
 | :-- | :-: | --: | :-: | --: |
-| 1 · Vertex AI Search (segments) | 0.982 / 0.890 / 0.739 · **89.4** | 13.9 s · $0.0220 ($0.0482) | 0.974 / 0.905 / 0.706 · **87.9** | 26.9 s · $0.0288 ($0.0542) |
-| 1 · Vertex AI Search (managed summary) | — | — | 0.531 / 0.312 / 0.706 · 51.2 | 3.5 s · $0.0080 ($0.0326) |
-| 2 · Vertex AI RAG Engine (`:retrieveContexts`) | 0.990 / 0.931 / 0.506 · **87.8** | 13.9 s · $0.0209 ($0.0593) | 1.000 / 0.975 / 0.456 · **87.6** | 29.8 s · $0.0291 ($0.0664) |
-| 2 · Vertex AI RAG Engine (`VertexRagStore`) | — | — | 0.979 / 0.966 / 0.500 · 85.4 | 52.3 s · $0.0273 ($0.0656) |
-| 3 · BigQuery Naive Vector | 0.931 / 0.693 / 0.738 · 79.8 | 14.3 s · $0.0146 ($0.0326) | 0.956 / 0.693 / 0.715 · 79.4 | 24.6 s · $0.0187 ($0.0354) |
-| 4 · BigQuery Hybrid + Rerank | 0.978 / 0.835 / 0.631 · 85.7 | 11.5 s · $0.0150 ($0.0399) | 0.971 / 0.838 / 0.644 · 84.2 | 28.6 s · $0.0231 ($0.0471) |
-| 5 · Cloud SQL `pgvector` *(ephemeral, Neon\*)* | 0.959 / **0.850** / 0.644 · **84.8** | 18.0 s · $0.0353 ($0.0606) | *(548 ms DB HNSW+GIN)* | — |
-| 6 · AlloyDB + ScaNN *(ephemeral)* | — *(Flash: 85.6 · 11.1 s)* | — | 0.978 / 0.845 / 0.619 · 84.9 | 22.4 s · $0.0216 ($0.0458) |
-| 7 · Vector Search 2.0 ScaNN *(ephemeral)* | — *(Flash: 85.8 · 19.6 s)* | — | 0.994 / 0.848 / 0.665 · 85.9 | 26.8 s · $0.0221 ($0.0447) |
-| 8 · Layout-Aware Multimodal | 0.940 / 0.812 / 0.631 · 83.3 | 13.8 s · $0.0174 ($0.0397) | 0.932 / 0.819 / 0.675 · 82.7 | 27.5 s · $0.0222 ($0.0431) |
-| 9 · BigQuery GraphRAG (GQL) *(Neon\*)* | 0.881 / **0.836** / 0.637 · 80.7 | 25.2 s · $0.0406 ($0.0653) | *(1.50 s GQL · +3 chunks)* | — |
-| 10 · Agentic RAG (Google ADK) | 0.975 / 0.961 / 0.627 · **88.8** | 21.6 s · $0.0560 ($0.0820) | 0.929 / 0.981 / 0.656 · 85.9 | 45.9 s · $0.0734 ($0.0997) |
+| 1 · Vertex AI Search (segments) | 0.988 / 0.915 / 0.719 · **89.2** | 20.7 s · $0.0405 ($0.0670) | 0.982 / 0.890 / 0.739 · **89.4** | 13.9 s · $0.0220 ($0.0482) |
+| 1 · Vertex AI Search (managed summary) | 0.531 / 0.312 / 0.706 · 51.2 | 3.5 s · $0.0080 ($0.0326) | — | — |
+| 2 · Vertex AI RAG Engine (`:retrieveContexts`) | **0.992** / **0.980** / 0.485 · **88.4** | 20.4 s · $0.0435 ($0.0820) | 0.990 / 0.931 / 0.506 · **87.8** | 13.9 s · $0.0209 ($0.0593) |
+| 2 · Vertex AI RAG Engine (`VertexRagStore`) | 0.974 / **0.991** / 0.506 · 84.8 | 60.8 s · $0.0718 ($0.1121) | — | — |
+| 3 · BigQuery Naive Vector | 0.915 / 0.716 / 0.719 · 78.9 | 21.2 s · $0.0329 ($0.0509) | 0.931 / 0.693 / 0.738 · 79.8 | 14.3 s · $0.0146 ($0.0326) |
+| 4 · BigQuery Hybrid + Rerank | 0.963 / 0.843 / 0.647 · 84.6 | 19.6 s · $0.0364 ($0.0618) | 0.978 / 0.835 / 0.631 · 85.7 | 11.5 s · $0.0150 ($0.0399) |
+| 5 · Cloud SQL `pgvector` *(ephemeral)* | 0.959 / 0.850 / 0.644 · **84.8** | 18.0 s · $0.0353 ($0.0606) | *(548 ms DB HNSW+GIN)* | — |
+| 6 · AlloyDB + ScaNN *(ephemeral)* | — | — | 0.984 / 0.821 / 0.634 · **85.6**\* | 11.1 s · $0.0089 ($0.0324)\* |
+| 7 · Vector Search 2.0 ScaNN *(ephemeral)* | — | — | 0.988 / 0.843 / 0.625 · **85.8**\* | 19.6 s · $0.0091 ($0.0327)\* |
+| 8 · Layout-Aware Multimodal | 0.868 / 0.825 / 0.606 · 79.7 | 21.4 s · $0.0388 ($0.0634) | 0.940 / 0.812 / 0.631 · 83.3 | 13.8 s · $0.0174 ($0.0397) |
+| 9 · BigQuery GraphRAG (GQL) | 0.881 / 0.836 / 0.637 · 80.7 | 25.2 s · $0.0406 ($0.0653) | *(1.50 s GQL · +3 chunks)* | — |
+| 10 · Agentic RAG (Google ADK) | 0.973 / **0.971** / 0.612 · **85.8** | 44.4 s · $0.1141 ($0.1409) | 0.975 / 0.961 / 0.627 · **88.8** | 21.6 s · $0.0560 ($0.0820) |
 
-**Key findings**: **Level 5 Cloud SQL `pgvector 0.8.5`** (`halfvec(3072)` HNSW + GIN FTS + Postgres RLS) hits **QA `0.850`** / **Battle `84.8`** in `548 ms` mean DB retrieval (`18.0 s` end-to-end on Neon) — matching AlloyDB ScaNN (`84.9`) on small-to-medium operational corpora before tearing down to `$0/mo` idle. **Level 9 BigQuery GraphRAG** (`$0/mo` standing ISO GQL) lifts QA over Level 8 Multimodal (`0.812–0.819 → 0.836`) and solves `q_sla_credit_calculation` at **`0.95` QA** (vs. `0.40` on single-pass Cloud SQL) by injecting `+3` superseding amendment chunks per query while enforcing BigQuery RLS across graph hops. **Level 10 ADK** still leads multi-hop arithmetic (`0.96–0.98` QA), **Level 1 Vertex Search** leads Hydrogen Battle Score (`89.4`), and **Level 2 RAG Engine** leads Argon grounding (`1.000`). Recordings live in [`data/recordings/`](data/recordings/).
+**Key findings**: **Gemini 4 Neon** achieves **`0.991` QA** on Level 2 `VertexRagStore` grounding, **`0.980` QA / `0.992` G** on Level 2 `:retrieveContexts` (`Battle 88.4`), **`0.971` QA / `0.973` G** on Level 10 ADK (scoring `1.00` QA on amendment rate comparison, SLA credit math, SOC P1 matrix, and cross-solicitation totals), and **`89.2` Battle Score** on Level 1 Vertex AI Search segments. **Level 5 Cloud SQL `pgvector 0.8.5`** (`halfvec(3072)` HNSW + GIN FTS + Postgres RLS) hits **QA `0.850`** / **Battle `84.8`** in `548 ms` DB retrieval, and **Level 9 BigQuery GraphRAG** (`$0/mo` standing ISO GQL) lifts QA over Level 8 Multimodal (`0.825 → 0.836`, `0.95` QA on `q_sla_credit_calculation`). Recordings live in [`data/recordings/`](data/recordings/).
 
 ## Quickstart
 
@@ -209,15 +208,15 @@ Set `DOCAI_PROCESSOR_ID` (plus `VAIS_*` via `scripts/provision_vertex_search.py`
 
 - **`/workbench`** builds custom RAG recipes (`PipelineSpec` = `IndexProfile` + 8 slots incl. **Model Armor Guardrails**, **ADK agent unlocked across all 9 index stores**, and **dense-only `vector_cosine` ablation** across Cloud SQL, AlloyDB ScaNN & VVS2) from 1-click Level 1–10 presets, updating the responsive SVG diagram in `0 ms`.
 - **`/compare`** switches between the **Preset Ladder** (Levels 1–10) and the **Controlled Ablation Lab** (2–4 recipes) with Industry Packs, Replay Speed (`1×`/`4×`/`Instant`), **Retrieval Diff Inspector**, and Executive Brief export (`.md`/`.csv`/Print).
-- **`/leaderboard`** aggregates live runs (`query_runs`) or `199` committed baseline recordings per `(synthesis, judge)` pair (incl. **Gemini 4 Neon** and **Vertex AI GenAI Eval** `:evaluateInstances`), splitting operational **Engine $** (scored) from **Judge $** (unscored).
+- **`/leaderboard`** aggregates live runs (`query_runs`) or `183` committed baseline recordings per `(synthesis, judge)` pair (incl. **Gemini 4 Neon** 8-architecture cohort and **Vertex AI GenAI Eval** `:evaluateInstances`), splitting operational **Engine $** (scored) from **Judge $** (unscored).
 - **`/releases`** compiles [CHANGELOG.md](CHANGELOG.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) directly inside the app with release search, quick-launch pills, and leak checks.
 - **Battle Score** (0–100) = 40% QA relevance + 35% groundedness + 15% context precision + 10% efficiency (latency vs 60 s, operational Engine Cost vs $0.20).
 
 ![Composable RAG Workbench: 10 Level presets, Cloud SQL pgvector paired with Google ADK agent loop and dense-only vector ablation, ACL badge, and live SVG diagram](docs/screenshots/09-workbench-model-armor.png)
 
-![Leaderboard: committed 199 baseline recordings showing Gemini 4 Hydrogen and Gemini 4 Neon + Claude Opus 5.5 cohorts with split Engine and Judge costs](docs/screenshots/11-leaderboard-hydrogen.png)
+![Leaderboard: committed 183 baseline recordings showing the 8-architecture Gemini 4 Neon and 6-architecture Gemini 4 Hydrogen + Claude Opus 5.5 cohorts with split Engine and Judge costs](docs/screenshots/11-leaderboard-hydrogen.png)
 
-![Releases & Documentation: in-app v1.6.4 release timeline with 10 architectures, 199 golden recordings, quick-launch pills, and compiled system docs](docs/screenshots/12-releases-docs.png)
+![Releases & Documentation: in-app v1.6.5 release timeline with 10 architectures, 183 golden recordings, quick-launch pills, and compiled system docs](docs/screenshots/12-releases-docs.png)
 
 ## Deploy to Cloud Run (your own project)
 
@@ -247,7 +246,7 @@ Run streams are `data: {json}\n\n` frames bounded by `MAX_SSE_FRAMES` (600). Eve
 
 ## Quality & tests
 
-All tests run offline (fakes for Vertex AI, BigQuery + Property Graph, Cloud Storage, Document AI, Vertex AI Search, Vertex AI RAG Engine, Cloud SQL `pgvector`, AlloyDB, Vertex AI Vector Search 2.0, Model Armor, Vertex GenAI Eval and ADK). Measured 2026-11-23:
+All tests run offline (fakes for Vertex AI, BigQuery + Property Graph, Cloud Storage, Document AI, Vertex AI Search, Vertex AI RAG Engine, Cloud SQL `pgvector`, AlloyDB, Vertex AI Vector Search 2.0, Model Armor, Vertex GenAI Eval and ADK). Measured 2026-12-08:
 
 | Suite | Checks | What it guards |
 | :-- | --: | :-- |
@@ -256,7 +255,7 @@ All tests run offline (fakes for Vertex AI, BigQuery + Property Graph, Cloud Sto
 | `test_routes_no_timers.py` · `test_no_silent_fallbacks.py` | 2 · 3 | zero-timer SSE forwarder and zero-fallback engine AST invariants |
 | `test_recording_redaction.py` · `test_recording_roundtrip.py` | 3 · 6 | `${…}` redaction incl. `${CLOUDSQL_DSN}`, `${ALLOYDB_DSN}`, `${UPLOAD_BUCKET}`, `${MODEL_ARMOR_TEMPLATE_ID}` and project numbers; replay fidelity |
 | `test_tco_calculator.py` · `test_model_recommender.py` · `test_model_armor.py` | 6 · 3 · 8 | 10-level bounded TCO & Neon cohort join, cross-family model recommender, Model Armor REST v1 screening/fail-loud |
-| `test_vertex_genai_eval.py` · `test_uploads*.py` · `test_auth_and_headers.py` | 9 · 24 · 7 | `199`-run split cost & Vertex `:evaluateInstances`, bucket privacy, IDOR/replay `404`, ES256 IAP JWT, CSP/headers |
+| `test_vertex_genai_eval.py` · `test_uploads*.py` · `test_auth_and_headers.py` | 9 · 24 · 7 | `183`-run split cost & Vertex `:evaluateInstances`, bucket privacy, IDOR/replay `404`, ES256 IAP JWT, CSP/headers |
 | `test_pipeline_spec.py` · `test_composable_engine.py` · `test_releases_docs.py` | 10 · 8 · 6 | 10-level `PipelineSpec` + ADK-across-stores + dense-only ablation, `/api/v1/releases` manifest, 6-way version sync |
 | `test_publish_manifest.py` · `test_cloudrun_deploy.py` · `test_terraform*.py` | 5 · 23 · 4 | tracked-repo + `frontend/dist` leak scan; restricted-org VPC-SC & pre-provisioned SA Terraform/deploy parity |
 | **Frontend total** (`npm test`, 30 suites) | **241 passed** | 10-level Order A & Neon TCO, GraphRAG `GraphExpandDetail`, Workbench ADK/dense-only, Document ACLs, WCAG AA tokens, nav menu, responsive SVG, brief export |
@@ -277,7 +276,7 @@ rag-arena/
 ├── frontend/
 │   ├── src/                 app/ · features/ (acl/ wizard/ models/ levels/ workbench/ compare/ export/ packs/ releases/ ingest/ uploads/) · components/ · lib/ · pages/ · theme/ styles/ types/
 │   └── tests/               30 offline test suites (241 checks)
-├── data/                    sample_docs/ (45 PDFs) · golden_benchmarks/ (8 questions) · recordings/ (199 baseline + 10 ACL demo runs)
+├── data/                    sample_docs/ (45 PDFs) · golden_benchmarks/ (8 questions) · recordings/ (183 baseline + 10 ACL demo runs)
 ├── deploy/ · infra/         Cloud Run env template (real file git-ignored) · Terraform (main.tf with VPC-SC/SA/CMEK toggles)
 ├── scripts/                 bootstrap, provisioning (incl. provision_bq_graph.py), ephemeral DB/ANN scripts, live recorders, deploy/teardown
 ├── .github/workflows/       release-docs.yml (CI test/leak gate + manual release-please dispatch)
@@ -298,7 +297,8 @@ rag-arena/
 | `v1.0` – `v1.5.0` | Standing L1–L4/L8/L10, Private PDF Uploads, Managed Vertex AI RAG Engine, Composable Workbench & Ablation Lab, Ephemeral AlloyDB/VVS2 ScaNN Benchmarks, In-App `/releases` & CI | ✅ live |
 | `v1.6.0` – `v1.6.2` | ES256 IAP JWT & CSP Hardening, Use-Case Architecture Advisor & TCO Calculator, Model Armor Guardrails, Vertex GenAI Eval + Split Cost, Gemini 4 Hydrogen Refresh (`183` runs), Single-Row Nav, WCAG AA | ✅ live |
 | `v1.6.3` | Identity-Aware Document ACLs & Row-Level Security (`5` personas, native BigQuery/AlloyDB/VVS2/VAIS RLS pre-filtering, ADK closure-pinning, `403` viewer guard, honest `RagCorpus` fail-closed, `6` ACL demos) | ✅ live |
-| `v1.6.4` | Cloud SQL `pgvector 0.8.5` (L5), Standing BigQuery Property Graph GraphRAG via ISO GQL (L9), Gemini 4 Neon (`199` baseline + `10` ACL runs), Workbench ADK-Across-Stores & Dense-Only Ablation, Restricted-Org VPC-SC/SA Toggles | ✅ ready |
+| `v1.6.4` | Cloud SQL `pgvector 0.8.5` (L5), Standing BigQuery Property Graph GraphRAG via ISO GQL (L9), Gemini 4 Neon (`16` initial runs), Workbench ADK-Across-Stores & Dense-Only Ablation, Restricted-Org VPC-SC/SA Toggles | ✅ live |
+| `v1.6.5` | Full Gemini 4 Neon (`gemini-4-neon`) standardization across UI, defaults, vision transcription, and all `64` standing + Cloud SQL + GraphRAG + `8` `VertexRagStore` live recordings (`183` baseline + `10` ACL runs) | ✅ ready |
 
 ## License
 

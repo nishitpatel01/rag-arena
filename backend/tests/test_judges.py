@@ -154,8 +154,8 @@ def test_anthropic_judge_rejects_unparseable_model_output_without_retrying() -> 
 
 def test_build_judge_selects_provider_from_settings() -> None:
     assert isinstance(build_judge(live_settings()), AnthropicVertexJudge)
-    gemini = build_judge(live_settings(judge_provider="gemini", judge_model="gemini-4-argon-judge"))
-    assert isinstance(gemini, GeminiJudge) and gemini.model == "gemini-4-argon-judge"
+    gemini = build_judge(live_settings(judge_provider="gemini", judge_model="gemini-4-neon-judge"))
+    assert isinstance(gemini, GeminiJudge) and gemini.model == "gemini-4-neon-judge"
     assert judge_service_label(live_settings()) == "Vertex AI · Claude Opus 5.5 (judge)"
 
 

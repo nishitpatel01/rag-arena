@@ -261,7 +261,7 @@ Upload scope pinning (`ToolDeps.upload_scope`): when a run targets a private upl
 `upload_scope` is closure-pinned inside `search_procurement_corpus` and `check_amendments`. Omitted filter arguments
 are forced to `upload_scope`, and any conflicting `solicitation_filter` / `solicitation_id` (e.g. a prompt-injected PDF
 instructing the model to read `solicitation_01` or another user's `upl_*`) raises `ToolArgumentError` immediately.
-Level 4 requires a `vertex_gemini` synthesis model (`gemini-4-hydrogen`, `gemini-4-carbon`, `gemini-4-argon`, or
+Level 4 requires a `vertex_gemini` synthesis model (`gemini-4-neon`, `gemini-4-hydrogen`, `gemini-4-carbon`, or
 legacy `gemini-3.8-flash`); Claude models remain selectable as the LLM judge.
 
 ---
@@ -386,7 +386,7 @@ Enterprise corpora mix public solicitations with restricted commercial rate sche
   - **Vector Search 2.0 (Level 7)**: indexed `filterFields: ["allowed_groups"]` with `{"allowed_groups": {"$in": [...]}}` on both dense ScaNN and sparse RRF legs.
   - **Vertex AI Search (Level 1)**: allow-listed Discovery Engine filter expression `allowed_groups: ANY(...)`.
   - **Vertex AI RAG Engine (Level 2 — honest capability boundary)**: `RagCorpus` enforces IAM at the corpus boundary rather than per-document chunk ACLs inside a shared corpus; restricted personas fail closed (`AclEnforcementUnsupportedError`) and display a corpus-boundary warning in the UI and Overview TCO advisor (`strict_document_acls`).
-- **Document viewer & replay isolation**: `/api/v1/documents/{page,highlights}` checks `is_doc_authorized(..., caller_access)` server-side (`HTTP 403 acl_forbidden` on unauthorized PDFs). Restricted ACL demo recordings save as `<question_id>__acl_<persona>.json` and are excluded from `RecordingStore.list_recordings(include_acl=False)` so the `199`-run baseline leaderboard stays strictly clean.
+- **Document viewer & replay isolation**: `/api/v1/documents/{page,highlights}` checks `is_doc_authorized(..., caller_access)` server-side (`HTTP 403 acl_forbidden` on unauthorized PDFs). Restricted ACL demo recordings save as `<question_id>__acl_<persona>.json` and are excluded from `RecordingStore.list_recordings(include_acl=False)` so the `183`-run baseline leaderboard stays strictly clean.
 
 ### 3k. Level 5 Cloud SQL `pgvector 0.8.5` & Level 9 BigQuery GraphRAG (`v1.6.4`)
 
@@ -398,10 +398,10 @@ Enterprise corpora mix public solicitations with restricted commercial rate sche
 
 ## 4. Model selection and evaluation
 
-- **Catalog** (`core/models_catalog.py`): `gemini-4-argon`, `gemini-4-carbon`, `gemini-3.8-flash` (provider
-  `vertex_gemini`), `claude-opus-5-5`, `claude-fable-5-1` (provider `anthropic_vertex`), Level-5-only
-  `vertex-ai-search-summary` (provider `vertex_ai_search`), and Level-6-only `vertex-rag-engine-grounded` (provider
-  `vertex_rag_engine`). Location defaults to `global` (`MODEL_LOCATION_<ID>` overrides). An LLM model is `available`
+- **Catalog** (`core/models_catalog.py`): `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-4-carbon`, `gemini-3.8-flash` (provider
+  `vertex_gemini`), `claude-sonnet-4-6`, `claude-opus-5-5`, `claude-fable-5-2`, `claude-fable-5-1` (provider `anthropic_vertex`), Level-1-only
+  `vertex-ai-search-summary` (provider `vertex_ai_search`), Level-2-only `vertex-rag-engine-grounded` (provider
+  `vertex_rag_engine`), and `vertex-genai-eval` (provider `vertex_eval`). Location defaults to `global` (`MODEL_LOCATION_<ID>` overrides). An LLM model is `available`
   only if it has a published price in `pricing.PRICE_TABLE` **and** an `ok` entry in `data/model_verification.json`
   (`scripts/verify_models.py`); otherwise the recorded error is surfaced in the picker's `"Pricing & availability"`
   disclosure (`unavailable_reason`).
@@ -414,9 +414,10 @@ Enterprise corpora mix public solicitations with restricted commercial rate sche
 - **Ranking API** (`core/ranking.py`, Levels 2–4): REST `rankingConfigs/default_ranking_config:rank` (`RERANKER_MODEL`,
   default `semantic-ranker-default@latest`, `RANKING_TIMEOUT_SECONDS` 30, ≤ 3 attempts, no fallback ranker).
 - **Billable services & prices** (`pricing.py`):
-  - `gemini-4-argon` ($2.00 / $10.00 per 1M tokens, 2026-10-20), `gemini-4-carbon` ($2.00 / $10.00 intro, 2026-10-28),
+  - `gemini-4-neon` ($3.00 / $15.00 per 1M tokens, 2026-11-23), `gemini-4-hydrogen` ($1.50 / $7.50, 2026-11-18),
+    `gemini-4-carbon` ($2.00 / $10.00 intro, 2026-10-28),
     `gemini-3.8-flash` ($0.75 / $3.75 intro through 2026-12-31, 2026-10-21; output includes thinking tokens),
-    `claude-opus-5-5` ($4.00 / $20.00, 2026-10-21), `claude-fable-5-1` ($10.00 / $50.00, 2026-10-21).
+    `claude-sonnet-4-6` ($3.00 / $15.00), `claude-opus-5-5` ($4.00 / $20.00, 2026-10-21), `claude-fable-5-2` / `claude-fable-5-1` ($10.00 / $50.00, 2026-10-21).
   - `gemini-embedding-2`: $0.20 / 1M input tokens (2026-10-20).
   - Vertex AI ranking API: $1.00 / 1,000 counts, 1 count = 1 query of ≤ 100 docs (2026-10-21).
   - Vertex AI Search (Enterprise + LLM add-on): $4 / 1,000 queries + $4 / 1,000 generative answers (2026-10-23).

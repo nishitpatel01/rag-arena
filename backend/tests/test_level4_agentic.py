@@ -143,7 +143,7 @@ def _stub_builder(llm: StubLlm):
     return build
 
 
-def _run_engine(llm: StubLlm, *, bq: _RoutedBQ | None = None, synthesis: str = "gemini-4-argon", **overrides: Any):
+def _run_engine(llm: StubLlm, *, bq: _RoutedBQ | None = None, synthesis: str = "gemini-4-neon", **overrides: Any):
     settings = live_settings(enabled_levels=("level4_agentic",), **overrides)
     spec = load_catalog(settings).get(synthesis)
     emitter = RecordingStageEmitter(run_id="run_l4", engine="level4_agentic")
@@ -209,7 +209,7 @@ def test_agent_turn_and_synthesize_payload_contract_and_result() -> None:
     assert result.flags.adk_runner_used and result.flags.reranker_used and result.flags.layout_source == "documentai_layout"
     assert [s.tool_name for s in result.agent_steps][:2] == ["search_procurement_corpus", "check_amendments"]
     assert result.usage.embedding_tokens == 14 and result.usage.prompt_tokens == 500
-    assert result.cost_usd == pytest.approx(cost_from_usage(result.usage, "gemini-4-argon") + rank_cost_usd(1))
+    assert result.cost_usd == pytest.approx(cost_from_usage(result.usage, "gemini-4-neon") + rank_cost_usd(1))
 
 
 # ---------------------------------------------------------------- bounds + fail loud (no fallback)
@@ -394,14 +394,14 @@ def test_citations_are_restricted_to_tool_returned_chunk_ids() -> None:
 
 def test_claude_agent_model_is_rejected_with_http_400() -> None:
     settings = live_settings(enabled_levels=("level4_agentic",))
-    models = load_catalog(settings).select("claude-opus-5-5", "gemini-4-argon")
+    models = load_catalog(settings).select("claude-opus-5-5", "gemini-4-neon")
     try:
         build_engine("level4_agentic", settings, models)
     except AgentModelNotSupportedError as exc:
         assert "Level 8 agent model must be a Gemini model in this release" in str(exc)
     else:
         raise AssertionError("Claude must not drive the ADK agent in this release")
-    body = {"query": "q", "engines": ["level4_agentic"], "synthesis_model": "claude-opus-5-5", "judge_model": "gemini-4-argon"}
+    body = {"query": "q", "engines": ["level4_agentic"], "synthesis_model": "claude-opus-5-5", "judge_model": "gemini-4-neon"}
     resp = TestClient(create_app(settings=settings)).post("/api/v1/battle/stream", json=body)
     assert resp.status_code == 400 and "must be a Gemini model" in resp.json()["error"]
     assert build_engine("level4_agentic", settings, load_catalog(settings).select("gemini-3.8-flash", "claude-opus-5-5")).synthesis_model.id == "gemini-3.8-flash"

@@ -170,8 +170,8 @@ def test_uploads_parse_beyond_30_pages_without_silent_truncation() -> None:
 
 
 def test_estimate_cost_caps_vision_pages_to_max_upload_vision_pages() -> None:
-    uncapped = estimate_cost("level3_multimodal", pages=50, vision_model="gemini-4-argon", max_vision_pages=100)
-    capped = estimate_cost("level3_multimodal", pages=250, vision_model="gemini-4-argon", max_vision_pages=100)
+    uncapped = estimate_cost("level3_multimodal", pages=50, vision_model="gemini-4-neon", max_vision_pages=100)
+    capped = estimate_cost("level3_multimodal", pages=250, vision_model="gemini-4-neon", max_vision_pages=100)
     assert capped["pages"] == 250
     assert capped["documentai_usd"] == 2.5
     # Vision pages are bounded at 100 (exactly 2x the 50-page vision_max_usd, NOT 5x!)

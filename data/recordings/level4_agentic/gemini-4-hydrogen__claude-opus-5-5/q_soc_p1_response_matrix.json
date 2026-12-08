@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-4-hydrogen",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -189,7 +189,7 @@
       "engine": "level4_agentic",
       "stage": "agent_turn",
       "label": "ADK agent loop (tools)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+      "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
       "request": {
         "framework": "google-adk",
         "agent": "LlmAgent",
@@ -199,7 +199,7 @@
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "LOW",
-        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results \u2014 never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs \u2014 report the superseded and the governing value. check_amendments is authoritative for amendment lookups: when it returns zero amendments (no amendments found), the base clause governs \u2014 do NOT call search_procurement_corpus again just to hunt for amendments.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
+        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results — never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs — report the superseded and the governing value. check_amendments is authoritative for amendment lookups: when it returns zero amendments (no amendments found), the base clause governs — do NOT call search_procurement_corpus again just to hunt for amendments.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
         "tools": [
           "search_procurement_corpus",
           "check_amendments",
@@ -299,7 +299,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 7/46 RRF candidates \u00b7 top 03_Incident_Response_SLAs.pdf p.1 (0.9866) \u00b7 44.3 MB scanned",
+      "tool_result_summary": "5 chunks of 7/46 RRF candidates · top 03_Incident_Response_SLAs.pdf p.1 (0.9866) · 44.3 MB scanned",
       "duration_ms": 1717,
       "status": "ok",
       "tokens": null,
@@ -317,7 +317,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "2 chunks of 2/46 RRF candidates \u00b7 top 04_Compliance_and_SOC2_Matrix.pdf p.1 (0.8416) \u00b7 44.3 MB scanned",
+      "tool_result_summary": "2 chunks of 2/46 RRF candidates · top 04_Compliance_and_SOC2_Matrix.pdf p.1 (0.8416) · 44.3 MB scanned",
       "duration_ms": 1544,
       "status": "ok",
       "tokens": null,
@@ -402,7 +402,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names SLA-SEC-3.1 in solicitation_03 \u00b7 0.0 MB scanned",
+      "tool_result_summary": "no amendment row names SLA-SEC-3.1 in solicitation_03 · 0.0 MB scanned",
       "duration_ms": 543,
       "status": "ok",
       "tokens": null,
@@ -420,7 +420,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names CTRL-SOC2-MATRIX in solicitation_02 \u00b7 0.0 MB scanned",
+      "tool_result_summary": "no amendment row names CTRL-SOC2-MATRIX in solicitation_02 · 0.0 MB scanned",
       "duration_ms": 482,
       "status": "ok",
       "tokens": null,
@@ -464,7 +464,7 @@
       "kind": "tool_call",
       "tool_name": "verify_citations",
       "tool_args": {
-        "draft_answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA \u2264 15 minutes, Containment SLA \u2264 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA \u2264 30 minutes, Containment SLA \u2264 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction.",
+        "draft_answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA ≤ 15 minutes, Containment SLA ≤ 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA ≤ 30 minutes, Containment SLA ≤ 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction.",
         "cited_chunk_ids": [
           "solicitation_03_03_incident_response_slas_p1_e3_multimodal",
           "solicitation_02_04_compliance_and_soc2_matrix_p1_e2_multimodal"
@@ -487,7 +487,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "11 claims checked \u00b7 0 unsupported",
+      "tool_result_summary": "11 claims checked · 0 unsupported",
       "duration_ms": 0,
       "status": "ok",
       "tokens": null,
@@ -514,7 +514,7 @@
         "total": 7117
       },
       "function_calls": [],
-      "text_preview": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA \u2264 15 minutes, Containment SLA \u2264 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA \u2264 30 minutes, Containment SLA \u2264 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 ",
+      "text_preview": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA ≤ 15 minutes, Containment SLA ≤ 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA ≤ 30 minutes, Containment SLA ≤ 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 ",
       "call_id": null,
       "repair": false,
       "ts": "2026-11-18T23:48:19.045Z",
@@ -583,13 +583,13 @@
       "engine": "level4_agentic",
       "stage": "synthesize",
       "label": "Final response (ADK agent)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+      "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
       "request": {
         "model": "gemini-4-hydrogen",
         "provider": "vertex_gemini",
         "source": "adk_final_response",
         "final_turn_index": 4,
-        "note": "no extra model call \u2014 the answer is the ADK runner's final response (measured in agent_turn)"
+        "note": "no extra model call — the answer is the ADK runner's final response (measured in agent_turn)"
       },
       "ts": "2026-11-18T23:48:19.046Z",
       "t_rel_ms": 14893
@@ -619,7 +619,7 @@
           }
         },
         "final_answer_source": "adk_final_response",
-        "answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA \u2264 15 minutes, Containment SLA \u2264 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA \u2264 30 minutes, Containment SLA \u2264 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction."
+        "answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA ≤ 15 minutes, Containment SLA ≤ 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA ≤ 30 minutes, Containment SLA ≤ 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction."
       },
       "ts": "2026-11-18T23:48:19.046Z",
       "t_rel_ms": 14893
@@ -630,7 +630,7 @@
       "engine": "level4_agentic",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -670,7 +670,7 @@
   "result": {
     "engine_id": "level4_agentic",
     "engine_label": "Level 8: Agentic RAG (Google ADK)",
-    "answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA \u2264 15 minutes, Containment SLA \u2264 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA \u2264 30 minutes, Containment SLA \u2264 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction.",
+    "answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA ≤ 15 minutes, Containment SLA ≤ 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA ≤ 30 minutes, Containment SLA ≤ 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction.",
     "citations": [
       {
         "chunk_id": "solicitation_03_03_incident_response_slas_p1_e3_multimodal",
@@ -729,7 +729,7 @@
           "x1": 1.0,
           "y1": 1.0
         },
-        "content": "EXHIBITB: SOC2 TYPE II, HIPAA & VPC SERVICE CONTROLS COMPLIANCE MATRIX\n| Control ID | Framework | Requirement | GCP Implementation | Mandatory |\n| --- | --- | --- | --- | --- |\n| CTRL-SOC2-CC6.1 | SOC2 Type II | Logical Access Boundary | VPC Service Controls (VPC-SC) | \u2611 YES |\n| CTRL-SOC2-CC6.7 | SOC2 Type II | Encryption in Transit/Rest | Cloud KMS CMEK + TLS 1.3 | \u2611 YES |\n| CTRL-HIPAA-164.312 | HIPAA | PHI De-Identification | Cloud DLP Streaming Redaction | \u2611 YES |\n| CTRL-ISO-A.12.4 | ISO 27001 | Immutable Audit Telemetry | Cloud Audit Logs -> Locked GCS | \u2611 YES |",
+        "content": "EXHIBITB: SOC2 TYPE II, HIPAA & VPC SERVICE CONTROLS COMPLIANCE MATRIX\n| Control ID | Framework | Requirement | GCP Implementation | Mandatory |\n| --- | --- | --- | --- | --- |\n| CTRL-SOC2-CC6.1 | SOC2 Type II | Logical Access Boundary | VPC Service Controls (VPC-SC) | ☑ YES |\n| CTRL-SOC2-CC6.7 | SOC2 Type II | Encryption in Transit/Rest | Cloud KMS CMEK + TLS 1.3 | ☑ YES |\n| CTRL-HIPAA-164.312 | HIPAA | PHI De-Identification | Cloud DLP Streaming Redaction | ☑ YES |\n| CTRL-ISO-A.12.4 | ISO 27001 | Immutable Audit Telemetry | Cloud Audit Logs -> Locked GCS | ☑ YES |",
         "score": 0.8416,
         "layout_source": "documentai_layout",
         "bbox_source": "page"
@@ -777,7 +777,7 @@
           "x1": 1.0,
           "y1": 1.0
         },
-        "content": "Clause SLA-SEC-3.1: Mandatory 24/7 SOC Triage, Containment & Penalty Matrix:\n| Severity | Definition | Initial Triage SLA | Containment SLA | Penalty Credit |\n| --- | --- | --- | --- | --- |\n| P1 Critical | Active Ransomware / Root Breach | \u2264 15 minutes | \u2264 60 minutes | 20% Monthly Fee |\n| P2 High | Privileged Account Compromise | \u2264 30 minutes | \u2264 4 hours | 10% Monthly Fee |\n| P3 Medium | Isolated Malware / Policy Alert | \u2264 2 hours | \u2264 24 hours | 5% Monthly Fee |\n| P4 Low | Informational / Posture Drift | \u2264 24 hours | \u2264 72 hours | 2% Monthly Fee |",
+        "content": "Clause SLA-SEC-3.1: Mandatory 24/7 SOC Triage, Containment & Penalty Matrix:\n| Severity | Definition | Initial Triage SLA | Containment SLA | Penalty Credit |\n| --- | --- | --- | --- | --- |\n| P1 Critical | Active Ransomware / Root Breach | ≤ 15 minutes | ≤ 60 minutes | 20% Monthly Fee |\n| P2 High | Privileged Account Compromise | ≤ 30 minutes | ≤ 4 hours | 10% Monthly Fee |\n| P3 Medium | Isolated Malware / Policy Alert | ≤ 2 hours | ≤ 24 hours | 5% Monthly Fee |\n| P4 Low | Informational / Posture Drift | ≤ 24 hours | ≤ 72 hours | 2% Monthly Fee |",
         "score": 0.9866,
         "layout_source": "documentai_layout",
         "bbox_source": "page"
@@ -801,7 +801,7 @@
           "x1": 0.8993,
           "y1": 0.5719
         },
-        "content": "ANNEX 2: SERVICES AND LIABILITIES\n| Service | Period | Timetable | Response | Liability | Evaluation Period | Type of Evaluation |\n| --- | --- | --- | --- | --- | --- | --- |\n| Network Availability | Workdays in South African work schedule | 8H-20H |  | 98% availability | Monthly | Measuring periods when the network is not available |\n| Fault reports of network and server infrastructure problems | Workdays in South African work schedule | 8H-20H | Alert in the 15 minutes following the fault report as well as an account when the problem has been solved. Define what alert, how and who communicates it. | 98% of faults reported in the time period | Monthly | Measuring the period between the beginning and the end of the problem, and fault reporting |\n| Ges-Indus Availability | Workdays in South African work schedule | 8H-20H |  | 98% availability | Monthly | Measuring periods when the application is not available |\n| Ges-Indus Support Level 2 | Workdays in South African work schedule | 8H-20H | \u27a2 Response: less than two South African working hours | 98% of requests solved in the time period | Monthly | Measuring response times for each request |\n|  |  |  | \u27a2 Blocking Bug: |  |  |  |\n|  |  |  | \u2022 Consideration and response: less than two South African working hours |  |  |  |\n|  |  |  | \u2022 Solution or work-around: less than one South African workday |  |  |  |\n| Ges-Indus Maintenance | Workdays in South African work schedule | 8H-20H | \u27a2 Non-blocking Bug: | 98% of requests solved in the time period | Monthly | Measuring the response times for encountered problems |\n|  |  |  | \u2022 Consideration and response: less than three South African workdays |  |  |  |\n|  |  |  | \u2022 Solution or work-around: set out by the requestor |  |  |  |\n| Electronic Mail Service Availability | 7d/7d | 24h/24h |  | 99% availability |  | Measuring periods when the electronic mail service is not available |\n| OFINET Availability | 7d/7d | 24h/24h |  | 95% availability |  | Measuring periods when OFINET is not available |",
+        "content": "ANNEX 2: SERVICES AND LIABILITIES\n| Service | Period | Timetable | Response | Liability | Evaluation Period | Type of Evaluation |\n| --- | --- | --- | --- | --- | --- | --- |\n| Network Availability | Workdays in South African work schedule | 8H-20H |  | 98% availability | Monthly | Measuring periods when the network is not available |\n| Fault reports of network and server infrastructure problems | Workdays in South African work schedule | 8H-20H | Alert in the 15 minutes following the fault report as well as an account when the problem has been solved. Define what alert, how and who communicates it. | 98% of faults reported in the time period | Monthly | Measuring the period between the beginning and the end of the problem, and fault reporting |\n| Ges-Indus Availability | Workdays in South African work schedule | 8H-20H |  | 98% availability | Monthly | Measuring periods when the application is not available |\n| Ges-Indus Support Level 2 | Workdays in South African work schedule | 8H-20H | ➢ Response: less than two South African working hours | 98% of requests solved in the time period | Monthly | Measuring response times for each request |\n|  |  |  | ➢ Blocking Bug: |  |  |  |\n|  |  |  | • Consideration and response: less than two South African working hours |  |  |  |\n|  |  |  | • Solution or work-around: less than one South African workday |  |  |  |\n| Ges-Indus Maintenance | Workdays in South African work schedule | 8H-20H | ➢ Non-blocking Bug: | 98% of requests solved in the time period | Monthly | Measuring the response times for encountered problems |\n|  |  |  | • Consideration and response: less than three South African workdays |  |  |  |\n|  |  |  | • Solution or work-around: set out by the requestor |  |  |  |\n| Electronic Mail Service Availability | 7d/7d | 24h/24h |  | 99% availability |  | Measuring periods when the electronic mail service is not available |\n| OFINET Availability | 7d/7d | 24h/24h |  | 95% availability |  | Measuring periods when OFINET is not available |",
         "score": 0.4764,
         "layout_source": "documentai_layout",
         "bbox_source": "pdf_text_layer"
@@ -890,7 +890,7 @@
             "table"
           ]
         },
-        "result_summary": "5 chunks of 7/46 RRF candidates \u00b7 top 03_Incident_Response_SLAs.pdf p.1 (0.9866) \u00b7 44.3 MB scanned",
+        "result_summary": "5 chunks of 7/46 RRF candidates · top 03_Incident_Response_SLAs.pdf p.1 (0.9866) · 44.3 MB scanned",
         "latency_ms": 1717
       },
       {
@@ -903,7 +903,7 @@
             "table"
           ]
         },
-        "result_summary": "2 chunks of 2/46 RRF candidates \u00b7 top 04_Compliance_and_SOC2_Matrix.pdf p.1 (0.8416) \u00b7 44.3 MB scanned",
+        "result_summary": "2 chunks of 2/46 RRF candidates · top 04_Compliance_and_SOC2_Matrix.pdf p.1 (0.8416) · 44.3 MB scanned",
         "latency_ms": 1544
       },
       {
@@ -913,7 +913,7 @@
           "solicitation_id": "solicitation_03",
           "section_or_clin_id": "SLA-SEC-3.1"
         },
-        "result_summary": "no amendment row names SLA-SEC-3.1 in solicitation_03 \u00b7 0.0 MB scanned",
+        "result_summary": "no amendment row names SLA-SEC-3.1 in solicitation_03 · 0.0 MB scanned",
         "latency_ms": 543
       },
       {
@@ -923,20 +923,20 @@
           "solicitation_id": "solicitation_02",
           "section_or_clin_id": "CTRL-SOC2-MATRIX"
         },
-        "result_summary": "no amendment row names CTRL-SOC2-MATRIX in solicitation_02 \u00b7 0.0 MB scanned",
+        "result_summary": "no amendment row names CTRL-SOC2-MATRIX in solicitation_02 · 0.0 MB scanned",
         "latency_ms": 482
       },
       {
         "step_number": 5,
         "tool_name": "verify_citations",
         "tool_args": {
-          "draft_answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA \u2264 15 minutes, Containment SLA \u2264 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA \u2264 30 minutes, Containment SLA \u2264 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction.",
+          "draft_answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA ≤ 15 minutes, Containment SLA ≤ 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA ≤ 30 minutes, Containment SLA ≤ 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction.",
           "cited_chunk_ids": [
             "solicitation_03_03_incident_response_slas_p1_e3_multimodal",
             "solicitation_02_04_compliance_and_soc2_matrix_p1_e2_multimodal"
           ]
         },
-        "result_summary": "11 claims checked \u00b7 0 unsupported",
+        "result_summary": "11 claims checked · 0 unsupported",
         "latency_ms": 0
       }
     ],
@@ -974,7 +974,7 @@
       {
         "stage": "agent_turn",
         "label": "ADK agent loop (tools)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+        "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
         "status": "completed",
         "started_at": "2026-11-18T23:48:04.154Z",
         "duration_ms": 14892,
@@ -1033,7 +1033,7 @@
       {
         "stage": "synthesize",
         "label": "Final response (ADK agent)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 4 Hydrogen",
+        "service": "Google ADK · Vertex AI · Gemini 4 Hydrogen",
         "status": "completed",
         "started_at": "2026-11-18T23:48:19.046Z",
         "duration_ms": 0,
@@ -1057,7 +1057,7 @@
             }
           },
           "final_answer_source": "adk_final_response",
-          "answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA \u2264 15 minutes, Containment SLA \u2264 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA \u2264 30 minutes, Containment SLA \u2264 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction."
+          "answer": "In Solicitation 03 (`03_Incident_Response_SLAs.pdf`, Clause `SLA-SEC-3.1`, no superseding amendments), the P1 Critical and P2 High incident response SLAs compare as follows:\n- **P1 Critical (Active Ransomware / Root Breach):** Initial Triage SLA ≤ 15 minutes, Containment SLA ≤ 60 minutes, and Penalty Credit of 20% Monthly Fee.\n- **P2 High (Privileged Account Compromise):** Initial Triage SLA ≤ 30 minutes, Containment SLA ≤ 4 hours, and Penalty Credit of 10% Monthly Fee.\n\nIn Solicitation 02 (`04_Compliance_and_SOC2_Matrix.pdf`, `CTRL-SOC2-MATRIX`, no superseding amendments), the mandatory SOC2 Type II and HIPAA controls are:\n- **CTRL-SOC2-CC6.1 (SOC2 Type II):** Logical Access Boundary via VPC Service Controls (VPC-SC).\n- **CTRL-SOC2-CC6.7 (SOC2 Type II):** Encryption in Transit/Rest via Cloud KMS CMEK + TLS 1.3.\n- **CTRL-HIPAA-164.312 (HIPAA):** PHI De-Identification via Cloud DLP Streaming Redaction."
         },
         "error_type": null,
         "error": null

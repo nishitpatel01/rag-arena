@@ -96,13 +96,13 @@ def test_recordings_written_in_record_mode_contain_no_identity_values() -> None:
     result = EngineResult(
         engine_id="level1_naive", engine_label="Level 1", answer=f"see gs://acme-secret-proj-rag-arena-corpus in {_HOME}",
         citations=[], retrieved_chunks=[], agent_steps=[], latency_ms=10, cost_usd=0.001, stage_log=(),
-        usage=TokenUsage(model="gemini-4-argon", embedding_model="gemini-embedding-2"), flags=EngineFlags(),
+        usage=TokenUsage(model="gemini-4-neon", embedding_model="gemini-embedding-2"), flags=EngineFlags(),
     )
     events = (
         {"event": "stage_completed", "stage": "retrieve", "t_rel_ms": 5,
          "payload": {"sql": "FROM `acme-secret-proj.rag_arena.document_chunks_v3`", "job_id": "bqjob_1"}},
     )
-    outcome = EvalOutcome(metrics=EvalMetrics(groundedness=0.9, qa_relevance=0.8, context_precision=0.7), judge_model="gemini-4-argon", reference_answer_used=True, duration_ms=12)
+    outcome = EvalOutcome(metrics=EvalMetrics(groundedness=0.9, qa_relevance=0.8, context_precision=0.7), judge_model="gemini-4-neon", reference_answer_used=True, duration_ms=12)
     recording = build_recording(
         settings=settings, engine_id="level1_naive", question_id="q_redact", query="acme-secret-proj question?",
         run_id="run_x", events=events, result=result, evaluation=outcome,

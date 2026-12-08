@@ -762,7 +762,7 @@ export const ArchitectureWizard: React.FC<ArchitectureWizardProps> = ({
                     const nextJudge =
                       synthesis_model === activeJudge
                         ? synthesis_model.startsWith("claude-")
-                          ? "gemini-4-argon"
+                          ? "gemini-4-neon"
                           : "claude-opus-5-5"
                         : activeJudge;
                     modelCatalog.setSelection({ synthesis: synthesis_model, judge: nextJudge });

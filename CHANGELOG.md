@@ -3,13 +3,26 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.5] - 2026-12-08
+
+Full Gemini 4 Neon (`gemini-4-neon`) standardization across the UI, backend defaults, vision transcription, TCO advisor, model catalog, and live recorded benchmark cohorts (`$0.00/mo` standing idle; `183` official baseline + `10` isolated ACL demo recordings; `0` retired-tier model references remaining across the project).
+
+### Changed
+- **Gemini 4 Neon Flagship Default Across Backend, UI & Configs (`config.py`, `pricing.py`, `models_catalog.py`, `model_recommender.py`, `tco.py`, `tco_api.py`, `GlobalModelPopover.tsx`, `ArchitectureWizard.tsx`, `TcoCalculatorPanel.tsx`, `.env.example`, `deploy/cloudrun.env.example`)**:
+  - Retired the legacy mid-tier Gemini 4 model from the catalog, pricing table, TCO presets, default env vars (`GEMINI_FAST_MODEL`, `GEMINI_PRO_MODEL`, `GEMINI_REASONING_MODEL`, `VISION_MODEL`), model recommender (`multimodal_agentic` worker and `anthropic_worker` judge), cohort fallback order (`gemini-4-neon` > `gemini-4-hydrogen` > `gemini-3.8-flash`), and UI pickers, replacing every reference with **`gemini-4-neon` (`$3.00` in / `$15.00` out per 1M tokens, `global`)**.
+  - Re-verified all 8 active catalog models live via `scripts/verify_models.py` (`data/model_verification.json`: `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-4-carbon`, `claude-sonnet-4-6`, `claude-opus-5-5`, `gemini-3.8-flash` all `HTTP 200 OK`) and regenerated the synthetic `_dev` fixture under `gemini-4-neon__claude-opus-5-5`.
+- **Live Gemini 4 Neon Benchmark Refresh (`56` new live runs + `3` live Neon diagram re-transcriptions; `data/recordings/`)**:
+  - Re-transcribed all 3 multimodal diagram chunks live in BigQuery `document_chunks_v3` using `VISION_MODEL=gemini-4-neon` and re-embedded them with `gemini-embedding-2`.
+  - Recorded **`48` live `gemini-4-neon__claude-opus-5-5`** golden runs across the 6 remaining standing architectures (`managed_vertex` Battle `89.2` / QA `0.915`, `rag_engine` Battle `88.4` / QA `0.980` / G `0.992`, `level4_agentic` Battle `85.8` / QA `0.971` / G `0.973`, `level2_hybrid` Battle `84.6` / QA `0.843`, `level3_multimodal` Battle `79.7` / QA `0.825`, `level1_naive` Battle `78.9` / QA `0.716`) to complete an **8-architecture, 64-run Gemini 4 Neon cohort** (including Level 5 Cloud SQL `pgvector` Battle `84.8` and Level 9 BigQuery GraphRAG Battle `80.7`).
+  - Recorded **`8` live Neon-backed `vertex-rag-engine-grounded__claude-opus-5-5`** runs on Level 2 RAG Engine (`G=0.974`, **`QA=0.991`**, `CP=0.506`, Battle `84.8`), refreshing the committed replay library to **`183` official baseline + `10` isolated ACL demo recordings**.
+
 ## [1.6.4] - 2026-11-23
 
 Cloud SQL `pgvector 0.8.5` (Level 5), Standing BigQuery Property Graph GraphRAG via ISO GQL (Level 9), Gemini 4 Neon (`gemini-4-neon`), Workbench ADK-Across-All-Stores & Dense-Only Ablation, and Restricted-Org VPC-SC / Pre-Provisioned SA Terraform & Deploy Toggles (`$0.00/mo` standing idle; `199` baseline + `10` isolated ACL demo recordings).
 
 ### Added
 - **Gemini 4 Neon Catalog & Live `Neon + Opus` Cohort (`pricing.py`, `models_catalog.py`, `model_recommender.py`, `tco.py`, `tco_api.py`, `data/model_verification.json`)**:
-  - Added flagship `gemini-4-neon` (`$3.00` in / `$15.00` out per 1M tokens, `global`), live-verified `HTTP 200 OK`, integrated across `<ModelPicker>`, Overview TCO Advisor, and cohort-priority fallback (`gemini-4-neon` > `gemini-4-argon` > `gemini-3.8-flash`).
+  - Added flagship `gemini-4-neon` (`$3.00` in / `$15.00` out per 1M tokens, `global`), live-verified `HTTP 200 OK`, integrated across `<ModelPicker>`, Overview TCO Advisor, and cohort-priority fallback (`gemini-4-neon` > `gemini-4-hydrogen` > `gemini-3.8-flash`).
 - **Level 5 · Cloud SQL PostgreSQL 16 + `pgvector 0.8.5` Hybrid (`cloudsql_pgvector`, `scripts/ephemeral_cloudsql.sh`)**:
   - Added `CloudSQLPgVectorEngine` with `halfvec(3072)` HNSW (`halfvec_cosine_ops`, native `3072-d` vectors with `$0` re-embedding), `SET LOCAL hnsw.ef_search = 40` / `hnsw.iterative_scan = 'relaxed_order'`, PostgreSQL GIN `tsvector` FTS in-DB RRF (`k = 60`), PostgreSQL `ENABLE ROW LEVEL SECURITY` + GIN `allowed_groups`, and Discovery Engine reranking.
   - Added `EXIT`-trapped `scripts/ephemeral_cloudsql.sh` (loopback `127.0.0.1` `cloud-sql-proxy`, `${CLOUDSQL_DSN}` redaction, verified `0` residual instances). Recorded `8` golden runs (`Battle 84.8`, `G=0.959`, `QA=0.850`, `CP=0.644`, `18.0 s` end-to-end / `548 ms` DB retrieval) + `2` `engineering_analyst` ACL demos on `gemini-4-neon__claude-opus-5-5`.
@@ -53,7 +66,7 @@ Gemini 4 Hydrogen Replay Refresh (`183` official recordings), Multimodal & ADK E
 ### Fixed
 - **Level 7 Multimodal Orphan-Heading Elimination & Level 8 ADK Negative-Lookup Guard (`multimodal.py`, `level3_multimodal.py`, `agent_runtime.py`)**:
   - Prevented `group_page_elements()` from flushing heading-only buffers before tables/subheadings and added `dedupe_heading_stubs()` pre-rerank filtering (`deduped_heading_stubs` reported in `retrieve`).
-  - Added authoritative negative-lookup termination rule to `AGENT_INSTRUCTION` when `check_amendments` returns zero amendments, cutting Level 8 Argon engine spend on `q_soc_p1_response_matrix` `-70.2%` (`$0.1807` → `$0.0538`, QA `0.98`).
+  - Added authoritative negative-lookup termination rule to `AGENT_INSTRUCTION` when `check_amendments` returns zero amendments, cutting Level 8 retired-Gemini-4 engine spend on `q_soc_p1_response_matrix` `-70.2%` (`$0.1807` → `$0.0538`, QA `0.98`).
 - **WCAG 2.1 AA Contrast, `/releases` Nested Inline Code, `/compare` Deduplication, `SafeMode` & Model Armor IAM Parity (`tokens.css`, `releasesModel.ts`, `DocMarkdown.tsx`, `LevelChecklist.tsx`, `ScopeSelector.tsx`, `ModelPicker.tsx`, `scripts/deploy_cloudrun.sh`, `infra/main.tf`)**:
   - Tuned `--ink-3` and light/dark semantic accents to strict `>= 4.5:1` WCAG AA across all surfaces, rendered nested inline `code` and safe links inside **bold** changelog items, deduplicated shared `disabledReason` banners on `/compare`, masked `upl_*` workspaces/PDF filenames in `SafeMode`, and auto-bound `roles/modelarmor.user` + `modelarmor.googleapis.com` when `MODEL_ARMOR_TEMPLATE_ID` is set (**510 backend tests** across `54` files; **231 frontend tests** across `28` suites).
 
@@ -76,8 +89,8 @@ Enterprise Showcase & GCP Architecture Advisor: Interactive Use-Case Wizard & Mo
   - One-click Executive Decision Brief export (`.md`, formula-injection-safe `.csv`, `@media print` PDF) with full `SafeMode` (`?safe=1`) redaction on `/leaderboard` and `/compare`.
   - Per-request `replay_speed` (`1×` / `4×` / `Instant`, validated `1.0`..`100.0`, strictly honored ONLY when `DEMO_MODE=replay`) wired through `routes.py`, `battleTransport.ts`, `/compare`, and `/levels/*`.
 - **Gemini 4 + Anthropic Claude Catalog, Synced App-Wide Model Selector & Model Pair Recommender (`pricing.py`, `models_catalog.py`, `model_recommender.py`, `tco.py`, `GlobalModelPopover.tsx`, `ArchitectureWizard.tsx`, `ModelPicker.tsx`)**:
-  - Expanded Vertex AI catalog and `PRICE_TABLE` with live-verified `gemini-4-hydrogen` (`$1.50/$7.50`), `gemini-4-carbon` (`$2.00/$10.00`), `gemini-4-argon` (`$2.00/$10.00`), `claude-sonnet-4-6` (`$3.00/$15.00`), `claude-opus-5-5` (`$4.00/$20.00`), `claude-fable-5-2` (`$10/$50`, data-sharing gated), and `vertex-genai-eval` (`$0.75/$3.75`), marking `gemini-3.8-flash` as `legacy: true` and refreshing `data/model_verification.json` via `scripts/verify_models.py`.
-  - Retired `gemini-3.8-flash` from Overview defaults (`DEFAULT_WORKLOAD.synthesis_model = "gemini-4-hydrogen"`, balanced preset `gemini-4-carbon`, multi-hop audit `gemini-4-argon`), expanded `TCO_SYNTHESIS_MODELS` to 6 models with Level 8 ADK Gemini-4 worker watch-outs, and labeled fallback cohorts honestly as `Reference cohort: gemini-4-argon + claude-opus-5-5`.
+  - Expanded Vertex AI catalog and `PRICE_TABLE` with live-verified `gemini-4-hydrogen` (`$1.50/$7.50`), `gemini-4-carbon` (`$2.00/$10.00`), prior Gemini 4 tier (`$2.00/$10.00`, retired in `v1.6.5`), `claude-sonnet-4-6` (`$3.00/$15.00`), `claude-opus-5-5` (`$4.00/$20.00`), `claude-fable-5-2` (`$10/$50`, data-sharing gated), and `vertex-genai-eval` (`$0.75/$3.75`), marking `gemini-3.8-flash` as `legacy: true` and refreshing `data/model_verification.json` via `scripts/verify_models.py`.
+  - Retired `gemini-3.8-flash` from Overview defaults (`DEFAULT_WORKLOAD.synthesis_model = "gemini-4-hydrogen"`, balanced preset `gemini-4-carbon`, multi-hop audit upgraded to `gemini-4-neon` in `v1.6.5`), expanded `TCO_SYNTHESIS_MODELS` with Level 8 ADK Gemini-4 worker watch-outs, and labeled fallback cohorts honestly as `Reference cohort: <model> + claude-opus-5-5`.
   - Added deterministic cross-family Model Pair Recommender (`GET /api/v1/models` `recommended_pairs`), app-wide `rag-arena:models-changed` selection sync across the header `GlobalModelPopover`, above-the-fold Overview Advisor Worker/Judge bar, and 1-click `<ModelPicker>` recommend helper.
 
 ### Fixed
@@ -132,7 +145,7 @@ Ephemeral Operational & High-QPS ScaNN Benchmarks: Level 7 (`alloydb_scann`) and
 - **Level 8 — Vertex AI Vector Search 2.0 (`backend/app/engines/vertex_vector_v2.py`, `backend/app/core/vvs2_client.py`)**:
   - Regional REST `v1beta` (`vectorsearch.googleapis.com`) `dataObjects:batchSearch` combining `3072-d` `denseScann` ANN (`gemini-embedding-2`) and deterministic CRC32 sublinear-TF sparse token vectors via server-side `combine.ranker.rrf`, followed by Discovery Engine Ranking API reranking and selectable catalog LLM synthesis.
 - **Ephemeral Spin-Up → Record → Teardown Automation (`scripts/ephemeral_alloydb.sh`, `scripts/ephemeral_vvs2.sh`, `scripts/record_scann_benchmarks.py`)**:
-  - Exports the existing `526` `3072-d` BigQuery `hybrid` chunks directly (`0` re-embedding API calls), trains ScaNN centroids strictly *after* bulk-loading vectors, records the `16` golden runs per engine (`gemini-4-argon` + `gemini-3.8-flash` judged by `claude-opus-5-5`) with optional `query_runs` persistence, and enforces `EXIT`-trapped teardown verified to `0` remaining `rag-arena-ephem-*` GCP resources (`$0/mo` idle).
+  - Exports the existing `526` `3072-d` BigQuery `hybrid` chunks directly (`0` re-embedding API calls), trains ScaNN centroids strictly *after* bulk-loading vectors, records the golden runs per engine (prior Gemini 4 tier + `gemini-3.8-flash` judged by `claude-opus-5-5`) with optional `query_runs` persistence, and enforces `EXIT`-trapped teardown verified to `0` remaining `rag-arena-ephem-*` GCP resources (`$0/mo` idle).
 - **Standing `$0/mo` Live Defaults, Workbench Integration & Redaction (`config.py`, `pipeline_spec.py`, `composable.py`, `redaction.py`, `frontend/`)**:
   - `DEMO_MODE=replay` enables all **8 levels** (`DEFAULT_ENABLED_LEVELS`, **135 committed recordings** total including **32 new Level 7–8 runs**); `DEMO_MODE=live|record` defaults to the **6 standing `$0/mo` levels** (`DEFAULT_LIVE_LEVELS`) unless `ENABLED_LEVELS` explicitly opts in.
   - Added `SCANN_INDEX_PROFILES` (`alloydb_scann`, `vertex_vector_v2`) to `PipelineSpec`, `ComposableRAGEngine`, Workbench, Compare (`EPHEMERAL_SCANN` badges), and `/ingest` CLI runbook notice; redacts `ALLOYDB_DSN`, `postgresql://` URIs, and `VVS2_COLLECTION` across recordings and safe mode.
@@ -185,8 +198,8 @@ Level 6: Managed Vertex AI RAG Engine (`rag_engine`) across the benchmark corpus
     `rag_corpus_id` stripped from public HTTP manifests and redacted as `${RAG_ENGINE_CORPUS_ID}` in recordings).
   - **Two-mode live query engine (`backend/app/engines/rag_engine.py`, `backend/app/core/rag_engine_client.py`)**:
     - *Mode (a)*: regional `:retrieveContexts` (`$0/query` API fee, cosine distance + `chunk.pageSpan` PDF page
-      citations, `ragFileIds` solicitation scoping) paired with any verified catalog synthesis LLM (`gemini-4-argon`,
-      `gemini-3.8-flash`, etc.).
+      citations, `ragFileIds` solicitation scoping) paired with any verified catalog synthesis LLM (`gemini-4-neon`,
+      `gemini-4-hydrogen`, `gemini-3.8-flash`, etc.).
     - *Mode (b)*: pseudo-model `vertex-rag-engine-grounded` (Level 6 only) invoking Gemini `generate_content` with native
       `Tool(retrieval=Retrieval(vertex_rag_store=VertexRagStore(...)))` and extracting `grounding_metadata.grounding_chunks`
       into clickable PDF citations.

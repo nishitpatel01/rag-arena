@@ -277,17 +277,17 @@ export const TcoCalculatorPanel: React.FC<TcoCalculatorPanelProps> = ({
           <div className="mt-2 grid gap-2 border-t border-line pt-2 md:grid-cols-2">
             <ul className="flex list-disc flex-col gap-1 pl-4">
               <li>
-                <span className="font-semibold text-ink-1">Vertex AI Models &amp; APIs</span>: Gemini 4 Hydrogen ($1.50
-                / $7.50 per 1M in/out), Gemini 4 Carbon &amp; Argon ($2.00 / $10.00 per 1M), Claude Sonnet 4.6 ($3.00 /
-                $15.00, L1–L7), Claude Opus 5.5 ($4.00 / $20.00, L1–L7), legacy Gemini 3.8 Flash ($0.75 / $3.75),
-                gemini-embedding-2 ($0.20 / 1M), text-embedding-005 ($0.10 / 1M), Discovery Engine Ranking API ($1.00 /
-                1k calls), Vertex AI Search Enterprise ($4.00 / 1k queries; first 10 GiB indexed free, $2.50/GiB-mo
-                above 10 GiB). Level 8 ADK requires a Gemini 4 worker.
+                <span className="font-semibold text-ink-1">Vertex AI Models &amp; APIs</span>: Gemini 4 Neon ($3.00 /
+                $15.00 per 1M in/out), Gemini 4 Hydrogen ($1.50 / $7.50 per 1M), Gemini 4 Carbon ($2.00 / $10.00 per
+                1M), Claude Sonnet 4.6 ($3.00 / $15.00, L1–L9), Claude Opus 5.5 ($4.00 / $20.00, L1–L9), legacy Gemini
+                3.8 Flash ($0.75 / $3.75), gemini-embedding-2 ($0.20 / 1M), text-embedding-005 ($0.10 / 1M), Discovery
+                Engine Ranking API ($1.00 / 1k calls), Vertex AI Search Enterprise ($4.00 / 1k queries; first 10 GiB
+                indexed free, $2.50/GiB-mo above 10 GiB). Level 10 ADK requires a Gemini 4 worker.
               </li>
               <li>
-                <span className="font-semibold text-ink-1">Document AI &amp; Multimodal Ingest (L7/L8)</span>: Layout
-                Parser ($10.00 / 1k pages) + Gemini Vision diagram transcription (~5%–25% of pages by complexity). L8
-                shares the L7 multimodal BigQuery table with zero duplicate ingestion.
+                <span className="font-semibold text-ink-1">Document AI &amp; Multimodal Ingest (L8–L10)</span>: Layout
+                Parser ($10.00 / 1k pages) + Gemini Vision diagram transcription (~5%–25% of pages by complexity). L9
+                GraphRAG and L10 ADK share the L8 multimodal BigQuery table with zero duplicate ingestion.
               </li>
             </ul>
             <ul className="flex list-disc flex-col gap-1 pl-4">

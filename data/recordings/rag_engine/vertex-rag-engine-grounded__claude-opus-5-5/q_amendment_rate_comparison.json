@@ -1,29 +1,29 @@
 {
   "header": {
     "format_version": 1,
-    "recorded_at": "2026-11-03T17:02:31.607Z",
+    "recorded_at": "2026-12-08T16:35:54.279Z",
     "project_id": "${GCP_PROJECT_ID}",
     "demo_mode": "record",
     "synthesis_model": "vertex-rag-engine-grounded",
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "vertex-rag-engine-grounded",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "text-embedding-005",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
     },
-    "git_sha": "8e4a18873722f0a8c739d191d28f9be35d883287",
-    "app_version": "1.2.0",
+    "git_sha": "c017c6352ebdc919c25629afb6c8ee6ece2cd24c",
+    "app_version": "1.6.5",
     "engine": "rag_engine",
     "question_id": "q_amendment_rate_comparison",
     "query": "What is the amended hourly rate and 2,000-hour net Year 1 cost for a Cloud Security Architect in Solicitation 01 (CLIN-0004-AB) compared to the amended rate cap in Solicitation 03 (CLIN-2001)?",
-    "run_id": "run_7a05fdf1d548"
+    "run_id": "run_2b99e7039695"
   },
   "events": [
     {
       "event": "stage_started",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "query_prep",
       "label": "Query preparation (acronym expansion)",
@@ -97,12 +97,12 @@
           }
         ]
       },
-      "ts": "2026-11-03T17:01:50.455Z",
+      "ts": "2026-12-08T16:34:55.105Z",
       "t_rel_ms": 0
     },
     {
       "event": "stage_completed",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "query_prep",
       "duration_ms": 0,
@@ -117,12 +117,12 @@
         ],
         "sent_to": "Vertex AI RAG Engine query.text"
       },
-      "ts": "2026-11-03T17:01:50.455Z",
+      "ts": "2026-12-08T16:34:55.105Z",
       "t_rel_ms": 0
     },
     {
       "event": "stage_started",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "retrieve",
       "label": "Vertex AI RAG Engine (:retrieveContexts)",
@@ -147,15 +147,15 @@
           }
         }
       },
-      "ts": "2026-11-03T17:01:50.456Z",
-      "t_rel_ms": 1
+      "ts": "2026-12-08T16:34:55.105Z",
+      "t_rel_ms": 0
     },
     {
       "event": "stage_completed",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "retrieve",
-      "duration_ms": 953,
+      "duration_ms": 888,
       "payload": {
         "api_request": {
           "vertexRagStore": {
@@ -176,7 +176,7 @@
         "location": "us-central1",
         "embedding_model": "text-embedding-005",
         "rows_returned": 10,
-        "api_ms": 952,
+        "api_ms": 887,
         "attempts": 1,
         "retrieval_api_fee_usd": 0.0,
         "query_embedding_tokens": "managed internally by Vertex AI RAG Engine",
@@ -304,18 +304,18 @@
           }
         ]
       },
-      "ts": "2026-11-03T17:01:51.409Z",
-      "t_rel_ms": 954
+      "ts": "2026-12-08T16:34:55.994Z",
+      "t_rel_ms": 889
     },
     {
       "event": "stage_started",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "synthesize",
       "label": "VertexRagStore grounded synthesis",
-      "service": "Vertex AI \u00b7 Gemini 4 Argon + VertexRagStore",
+      "service": "Vertex AI \u00b7 Gemini 4 Neon + VertexRagStore",
       "request": {
-        "model": "gemini-4-argon",
+        "model": "gemini-4-neon",
         "pseudo_model": "vertex-rag-engine-grounded",
         "location": "global",
         "corpus": "ragCorpora/${RAG_ENGINE_CORPUS_ID}",
@@ -323,35 +323,35 @@
         "thinking_level": "HIGH",
         "method": "models.generate_content (VertexRagStore tool)"
       },
-      "ts": "2026-11-03T17:01:51.410Z",
-      "t_rel_ms": 955
+      "ts": "2026-12-08T16:34:55.997Z",
+      "t_rel_ms": 891
     },
     {
       "event": "stage_completed",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "synthesize",
-      "duration_ms": 35488,
+      "duration_ms": 53806,
       "payload": {
         "model": "vertex-rag-engine-grounded",
-        "underlying_gemini_model": "gemini-4-argon",
+        "underlying_gemini_model": "gemini-4-neon",
         "provider": "vertex_rag_engine",
         "corpus": "ragCorpora/${RAG_ENGINE_CORPUS_ID}",
         "thinking_level": "HIGH",
-        "prompt_tokens": 363,
-        "output_tokens": 1108,
-        "thinking_tokens": 1262,
-        "grounding_chunks_count": 6,
+        "prompt_tokens": 366,
+        "output_tokens": 1392,
+        "thinking_tokens": 3907,
+        "grounding_chunks_count": 5,
         "stop_reason": "STOP",
-        "response_id": "fxPqaoiDHKulw8cPvvaegAg",
-        "answer": "Based on the retrieved procurement records, here is the comparison between the Cloud Security Architect rates and 2,000-hour Year 1 costs in Solicitation 01 (`SOL-2026-CLOUD-01`) and Solicitation 03 (`SOL-2026-SEC-03`):\n\n### 1. Solicitation 01 (`SOL-2026-CLOUD-01` \u2014 CLIN-0004-AB)\n* **Base Rate:** In `04_Pricing_Schedule_CLINs.pdf` (Page 1) and `01_RFP_Base_Solicitation.pdf` (Page 1), the initial base hourly rate for CLIN-0004-AB (Cloud Security Architect) was $210.00/hr for 2,000 base hours ($420,000.00 base Year 1 total).\n* **Amended Hourly Rate:** Per `06_Amendment_0001_Scope_Update.pdf` (Page 1), Amendment 0001 increased the CLIN-0004-AB hourly rate from $210.00/hr to **$245.00/hr** due to added FedRAMP High Rev 5 zero-data-loss cryptographic verification scope.\n* **2,000-Hour Net Year 1 Cost:** According to `06_Amendment_0001_Scope_Update.pdf` (Page 1) and `07_Amendment_0002_Vendor_QA.pdf` (Page 1), a 5% volume discount applies to the entire CLIN-0004-AB order when contracted hours exceed 1,500 hours in a contract year, bringing the 2,000-hour net Year 1 cost to **$465,500.00** ($2,000 \\times \\$245.00 \\times (1 - 0.05)$).\n\n### 2. Solicitation 03 (`SOL-2026-SEC-03` \u2014 CLIN-2001)\n* **Base Rate:** In `04_Pricing_Labor_Categories.pdf` (Page 1), the base schedule rate for CLIN-2001 (Cloud Security Architect) was $265.00/hr for 2,000 annual hours ($530,000.00 extended total) prior to the MSA rate cap.\n* **Amended Rate Cap:** Per `05_Master_Services_Agreement_MSA.pdf` (Page 1), MSA Amendment 0001 overrides the $265.00/hr base rate and establishes a binding enterprise rate ceiling (cap) of **$250.00/hr** for CLIN-2001.\n* **2,000-Hour Amended Total:** According to `05_Master_Services_Agreement_MSA.pdf` (Page 1), for 2,000 annual hours at the $250.00/hr rate ceiling, the amended CLIN-2001 total is **$500,000.00** (saving $15.00/hr or $30,000.00 annually from the base schedule).\n\n### 3. Summary Comparison\n* **Amended Hourly Rate:** Solicitation 01's amended rate of **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$5.00/hr lower** than Solicitation 03's amended rate cap of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) before applying Solicitation 01's volume discount.\n* **2,000-Hour Year 1 Cost:** After applying the 5% volume discount in Solicitation 01 (`06_Amendment_0001_Scope_Update.pdf`, Page 1), the 2,000-hour net Year 1 cost of **$465,500.00** is **$34,500.00 lower** than the **$500,000.00** amended 2,000-hour total in Solicitation 03 (`05_Master_Services_Agreement_MSA.pdf`, Page 1)."
+        "response_id": "sDEYa8KIBNrM5OMPjMriEQ",
+        "answer": "### Solicitation 01 (`SOL-2026-CLOUD-01`) \u2014 CLIN-0004-AB (Cloud Security Architect)\n* **Amended Hourly Rate:** Under Amendment 0001 (effective 2026-03-15), the CLIN-0004-AB Cloud Security Architect hourly rate is increased from its base rate of $210.00/hr (`04_Pricing_Schedule_CLINs.pdf`, Page 1) to **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1).\n* **2,000-Hour Net Year 1 Cost:** Amendment 0001 applies a **5% volume discount** to the entire CLIN-0004-AB order whenever contracted hours exceed 1,500 hours in a contract year, resulting in a 2,000-hour net Year 1 cost of **$465,500.00** (`2,000 \u00d7 $245.00 \u00d7 (1 \u2212 0.05)`), which equates to an effective discounted rate of **$232.75/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1). Amendment 0002 (Q19/A19) confirms that the base quantity remains 2,000 hours at $245/hr with the 5% volume discount, yielding **$465,500.00** for Year 1 (`07_Amendment_0002_Vendor_QA.pdf`, Page 1).\n\n---\n\n### Solicitation 03 (`SOL-2026-SEC-03`) \u2014 CLIN-2001 (Cloud Security Architect)\n* **Amended Rate Cap:** Under MSA Amendment 0001 (effective 2026-03-25), the base hourly rate of $265.00/hr (`04_Pricing_Labor_Categories.pdf`, Page 1) is superseded by a binding enterprise rate ceiling (cap) of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1).\n* **2,000-Hour Amended Annual Cost:** At the $250.00/hr cap, the amended annual total for 2,000 hours on CLIN-2001 is **$500,000.00**, representing a savings of $15.00/hr ($30,000.00 annually) compared to the base schedule (`05_Master_Services_Agreement_MSA.pdf`, Page 1).\n\n---\n\n### Comparison Summary\n\n| Metric | Solicitation 01 (`CLIN-0004-AB`) | Solicitation 03 (`CLIN-2001`) | Difference (Sol 01 vs. Sol 03) |\n| :--- | :--- | :--- | :--- |\n| **Base Hourly Rate** | $210.00/hr (`04_Pricing_Schedule_CLINs.pdf`, Page 1) | $265.00/hr (`04_Pricing_Labor_Categories.pdf`, Page 1) | -$55.00/hr |\n| **Amended Hourly Rate / Cap** | **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) | **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) | **-$5.00/hr** |\n| **Effective Discounted Hourly Rate (2,000 hrs)** | **$232.75/hr** (after 5% discount) | **$250.00/hr** (no volume discount specified) | **-$17.25/hr** |\n| **2,000-Hour Net Year 1 / Annual Cost** | **$465,500.00** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) | **$500,000.00** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) | **-$34,500.00** |\n\n* **Hourly Rate Comparison:** Solicitation 01's amended rate of **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$5.00/hr lower** than Solicitation 03's amended rate cap of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1), and **$17.25/hr lower** on an effective discounted basis (**$232.75/hr**) once the 5% volume discount is applied for 2,000 hours.\n* **Annual Cost Comparison:** Over 2,000 hours, Solicitation 01's net Year 1 cost of **$465,500.00** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$34,500.00 lower** than Solicitation 03's amended 2,000-hour total of **$500,000.00** (`05_Master_Services_Agreement_MSA.pdf`, Page 1)."
       },
-      "ts": "2026-11-03T17:02:26.899Z",
-      "t_rel_ms": 36444
+      "ts": "2026-12-08T16:35:49.803Z",
+      "t_rel_ms": 54698
     },
     {
       "event": "stage_started",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
@@ -362,40 +362,40 @@
         "judge_provider": "anthropic_vertex",
         "judge_model": "claude-opus-5-5",
         "judge_location": "global",
-        "max_tokens": 1024,
-        "reference_answer_used": true
+        "reference_answer_used": true,
+        "max_tokens": 1024
       },
-      "ts": "2026-11-03T17:02:26.899Z",
-      "t_rel_ms": 36444
+      "ts": "2026-12-08T16:35:49.803Z",
+      "t_rel_ms": 54698
     },
     {
       "event": "stage_completed",
-      "run_id": "run_7a05fdf1d548",
+      "run_id": "run_2b99e7039695",
       "engine": "rag_engine",
       "stage": "evaluate",
-      "duration_ms": 4707,
+      "duration_ms": 4475,
       "payload": {
         "judge_provider": "anthropic_vertex",
         "judge_model": "claude-opus-5-5",
         "judge_location": "global",
-        "groundedness": 1.0,
-        "qa_relevance": 0.97,
-        "context_precision": 0.65,
+        "groundedness": 0.97,
+        "qa_relevance": 1.0,
+        "context_precision": 0.7,
         "reference_answer_used": true,
-        "input_tokens": 7676,
-        "output_tokens": 347,
-        "judge_cost_usd": 0.037644,
-        "rationale": "Every figure in the answer is directly supported by the amendment, MSA and pricing chunks: $245/hr with a 5% discount yielding $465,500, the $250/hr cap yielding $500,000, and the $34,500 difference. The answer fully matches the reference, missing only an explicit mention of the $232.75 effective net rate. Context precision is moderate: the key amendment and pricing chunks are present, but the SLA/QASP, SOW, evaluation-factor and duplicated fragments are irrelevant noise.",
-        "judge_response_id": "msg_vrtx_011CggMYYjf5baJiv7UDTNut"
+        "input_tokens": 8137,
+        "output_tokens": 390,
+        "judge_cost_usd": 0.040348,
+        "rationale": "Every figure in the answer ($245/hr, 5% discount, $465,500, $250/hr cap, $500,000, $30,000 savings) is stated in the retrieved amendments, and the derived values ($232.75/hr effective rate, $34,500 difference) are arithmetically correct. The answer covers the query fully and matches the reference, including the $34,500 cost advantage for Solicitation 01. The four key pricing and amendment chunks rank first, but several retrieved chunks (SLA credits, SOW waves, evaluation factors, base RTO/RPO clause) do not bear on the rate comparison and dilute precision.",
+        "judge_response_id": "msg_vrtx_011Chpapq38nsV8Tk277esUZ"
       },
-      "ts": "2026-11-03T17:02:31.607Z",
-      "t_rel_ms": 41152
+      "ts": "2026-12-08T16:35:54.279Z",
+      "t_rel_ms": 59174
     }
   ],
   "result": {
     "engine_id": "rag_engine",
-    "engine_label": "Level 6: Managed Vertex AI RAG Engine",
-    "answer": "Based on the retrieved procurement records, here is the comparison between the Cloud Security Architect rates and 2,000-hour Year 1 costs in Solicitation 01 (`SOL-2026-CLOUD-01`) and Solicitation 03 (`SOL-2026-SEC-03`):\n\n### 1. Solicitation 01 (`SOL-2026-CLOUD-01` \u2014 CLIN-0004-AB)\n* **Base Rate:** In `04_Pricing_Schedule_CLINs.pdf` (Page 1) and `01_RFP_Base_Solicitation.pdf` (Page 1), the initial base hourly rate for CLIN-0004-AB (Cloud Security Architect) was $210.00/hr for 2,000 base hours ($420,000.00 base Year 1 total).\n* **Amended Hourly Rate:** Per `06_Amendment_0001_Scope_Update.pdf` (Page 1), Amendment 0001 increased the CLIN-0004-AB hourly rate from $210.00/hr to **$245.00/hr** due to added FedRAMP High Rev 5 zero-data-loss cryptographic verification scope.\n* **2,000-Hour Net Year 1 Cost:** According to `06_Amendment_0001_Scope_Update.pdf` (Page 1) and `07_Amendment_0002_Vendor_QA.pdf` (Page 1), a 5% volume discount applies to the entire CLIN-0004-AB order when contracted hours exceed 1,500 hours in a contract year, bringing the 2,000-hour net Year 1 cost to **$465,500.00** ($2,000 \\times \\$245.00 \\times (1 - 0.05)$).\n\n### 2. Solicitation 03 (`SOL-2026-SEC-03` \u2014 CLIN-2001)\n* **Base Rate:** In `04_Pricing_Labor_Categories.pdf` (Page 1), the base schedule rate for CLIN-2001 (Cloud Security Architect) was $265.00/hr for 2,000 annual hours ($530,000.00 extended total) prior to the MSA rate cap.\n* **Amended Rate Cap:** Per `05_Master_Services_Agreement_MSA.pdf` (Page 1), MSA Amendment 0001 overrides the $265.00/hr base rate and establishes a binding enterprise rate ceiling (cap) of **$250.00/hr** for CLIN-2001.\n* **2,000-Hour Amended Total:** According to `05_Master_Services_Agreement_MSA.pdf` (Page 1), for 2,000 annual hours at the $250.00/hr rate ceiling, the amended CLIN-2001 total is **$500,000.00** (saving $15.00/hr or $30,000.00 annually from the base schedule).\n\n### 3. Summary Comparison\n* **Amended Hourly Rate:** Solicitation 01's amended rate of **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$5.00/hr lower** than Solicitation 03's amended rate cap of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) before applying Solicitation 01's volume discount.\n* **2,000-Hour Year 1 Cost:** After applying the 5% volume discount in Solicitation 01 (`06_Amendment_0001_Scope_Update.pdf`, Page 1), the 2,000-hour net Year 1 cost of **$465,500.00** is **$34,500.00 lower** than the **$500,000.00** amended 2,000-hour total in Solicitation 03 (`05_Master_Services_Agreement_MSA.pdf`, Page 1).",
+    "engine_label": "Level 2: Managed Vertex AI RAG Engine",
+    "answer": "### Solicitation 01 (`SOL-2026-CLOUD-01`) \u2014 CLIN-0004-AB (Cloud Security Architect)\n* **Amended Hourly Rate:** Under Amendment 0001 (effective 2026-03-15), the CLIN-0004-AB Cloud Security Architect hourly rate is increased from its base rate of $210.00/hr (`04_Pricing_Schedule_CLINs.pdf`, Page 1) to **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1).\n* **2,000-Hour Net Year 1 Cost:** Amendment 0001 applies a **5% volume discount** to the entire CLIN-0004-AB order whenever contracted hours exceed 1,500 hours in a contract year, resulting in a 2,000-hour net Year 1 cost of **$465,500.00** (`2,000 \u00d7 $245.00 \u00d7 (1 \u2212 0.05)`), which equates to an effective discounted rate of **$232.75/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1). Amendment 0002 (Q19/A19) confirms that the base quantity remains 2,000 hours at $245/hr with the 5% volume discount, yielding **$465,500.00** for Year 1 (`07_Amendment_0002_Vendor_QA.pdf`, Page 1).\n\n---\n\n### Solicitation 03 (`SOL-2026-SEC-03`) \u2014 CLIN-2001 (Cloud Security Architect)\n* **Amended Rate Cap:** Under MSA Amendment 0001 (effective 2026-03-25), the base hourly rate of $265.00/hr (`04_Pricing_Labor_Categories.pdf`, Page 1) is superseded by a binding enterprise rate ceiling (cap) of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1).\n* **2,000-Hour Amended Annual Cost:** At the $250.00/hr cap, the amended annual total for 2,000 hours on CLIN-2001 is **$500,000.00**, representing a savings of $15.00/hr ($30,000.00 annually) compared to the base schedule (`05_Master_Services_Agreement_MSA.pdf`, Page 1).\n\n---\n\n### Comparison Summary\n\n| Metric | Solicitation 01 (`CLIN-0004-AB`) | Solicitation 03 (`CLIN-2001`) | Difference (Sol 01 vs. Sol 03) |\n| :--- | :--- | :--- | :--- |\n| **Base Hourly Rate** | $210.00/hr (`04_Pricing_Schedule_CLINs.pdf`, Page 1) | $265.00/hr (`04_Pricing_Labor_Categories.pdf`, Page 1) | -$55.00/hr |\n| **Amended Hourly Rate / Cap** | **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) | **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) | **-$5.00/hr** |\n| **Effective Discounted Hourly Rate (2,000 hrs)** | **$232.75/hr** (after 5% discount) | **$250.00/hr** (no volume discount specified) | **-$17.25/hr** |\n| **2,000-Hour Net Year 1 / Annual Cost** | **$465,500.00** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) | **$500,000.00** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) | **-$34,500.00** |\n\n* **Hourly Rate Comparison:** Solicitation 01's amended rate of **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$5.00/hr lower** than Solicitation 03's amended rate cap of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1), and **$17.25/hr lower** on an effective discounted basis (**$232.75/hr**) once the 5% volume discount is applied for 2,000 hours.\n* **Annual Cost Comparison:** Over 2,000 hours, Solicitation 01's net Year 1 cost of **$465,500.00** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$34,500.00 lower** than Solicitation 03's amended 2,000-hour total of **$500,000.00** (`05_Master_Services_Agreement_MSA.pdf`, Page 1).",
     "citations": [
       {
         "chunk_id": "rag_5823471314868806_p1_5823471314876151",
@@ -821,15 +821,15 @@
       }
     ],
     "agent_steps": [],
-    "latency_ms": 36444,
-    "cost_usd": 0.024426,
+    "latency_ms": 54698,
+    "cost_usd": 0.080583,
     "stage_log": [
       {
         "stage": "query_prep",
         "label": "Query preparation (acronym expansion)",
         "service": "Engine (local)",
         "status": "completed",
-        "started_at": "2026-11-03T17:01:50.455Z",
+        "started_at": "2026-12-08T16:34:55.105Z",
         "duration_ms": 0,
         "request": {},
         "payload": {
@@ -851,8 +851,8 @@
         "label": "Vertex AI RAG Engine (:retrieveContexts)",
         "service": "Vertex AI RAG Engine \u00b7 retrieveContexts",
         "status": "completed",
-        "started_at": "2026-11-03T17:01:50.456Z",
-        "duration_ms": 953,
+        "started_at": "2026-12-08T16:34:55.105Z",
+        "duration_ms": 888,
         "request": {},
         "payload": {
           "api_request": {
@@ -874,7 +874,7 @@
           "location": "us-central1",
           "embedding_model": "text-embedding-005",
           "rows_returned": 10,
-          "api_ms": 952,
+          "api_ms": 887,
           "attempts": 1,
           "retrieval_api_fee_usd": 0.0,
           "query_embedding_tokens": "managed internally by Vertex AI RAG Engine",
@@ -1008,34 +1008,34 @@
       {
         "stage": "synthesize",
         "label": "VertexRagStore grounded synthesis",
-        "service": "Vertex AI \u00b7 Gemini 4 Argon + VertexRagStore",
+        "service": "Vertex AI \u00b7 Gemini 4 Neon + VertexRagStore",
         "status": "completed",
-        "started_at": "2026-11-03T17:01:51.410Z",
-        "duration_ms": 35488,
+        "started_at": "2026-12-08T16:34:55.997Z",
+        "duration_ms": 53806,
         "request": {},
         "payload": {
           "model": "vertex-rag-engine-grounded",
-          "underlying_gemini_model": "gemini-4-argon",
+          "underlying_gemini_model": "gemini-4-neon",
           "provider": "vertex_rag_engine",
           "corpus": "ragCorpora/${RAG_ENGINE_CORPUS_ID}",
           "thinking_level": "HIGH",
-          "prompt_tokens": 363,
-          "output_tokens": 1108,
-          "thinking_tokens": 1262,
-          "grounding_chunks_count": 6,
+          "prompt_tokens": 366,
+          "output_tokens": 1392,
+          "thinking_tokens": 3907,
+          "grounding_chunks_count": 5,
           "stop_reason": "STOP",
-          "response_id": "fxPqaoiDHKulw8cPvvaegAg",
-          "answer": "Based on the retrieved procurement records, here is the comparison between the Cloud Security Architect rates and 2,000-hour Year 1 costs in Solicitation 01 (`SOL-2026-CLOUD-01`) and Solicitation 03 (`SOL-2026-SEC-03`):\n\n### 1. Solicitation 01 (`SOL-2026-CLOUD-01` \u2014 CLIN-0004-AB)\n* **Base Rate:** In `04_Pricing_Schedule_CLINs.pdf` (Page 1) and `01_RFP_Base_Solicitation.pdf` (Page 1), the initial base hourly rate for CLIN-0004-AB (Cloud Security Architect) was $210.00/hr for 2,000 base hours ($420,000.00 base Year 1 total).\n* **Amended Hourly Rate:** Per `06_Amendment_0001_Scope_Update.pdf` (Page 1), Amendment 0001 increased the CLIN-0004-AB hourly rate from $210.00/hr to **$245.00/hr** due to added FedRAMP High Rev 5 zero-data-loss cryptographic verification scope.\n* **2,000-Hour Net Year 1 Cost:** According to `06_Amendment_0001_Scope_Update.pdf` (Page 1) and `07_Amendment_0002_Vendor_QA.pdf` (Page 1), a 5% volume discount applies to the entire CLIN-0004-AB order when contracted hours exceed 1,500 hours in a contract year, bringing the 2,000-hour net Year 1 cost to **$465,500.00** ($2,000 \\times \\$245.00 \\times (1 - 0.05)$).\n\n### 2. Solicitation 03 (`SOL-2026-SEC-03` \u2014 CLIN-2001)\n* **Base Rate:** In `04_Pricing_Labor_Categories.pdf` (Page 1), the base schedule rate for CLIN-2001 (Cloud Security Architect) was $265.00/hr for 2,000 annual hours ($530,000.00 extended total) prior to the MSA rate cap.\n* **Amended Rate Cap:** Per `05_Master_Services_Agreement_MSA.pdf` (Page 1), MSA Amendment 0001 overrides the $265.00/hr base rate and establishes a binding enterprise rate ceiling (cap) of **$250.00/hr** for CLIN-2001.\n* **2,000-Hour Amended Total:** According to `05_Master_Services_Agreement_MSA.pdf` (Page 1), for 2,000 annual hours at the $250.00/hr rate ceiling, the amended CLIN-2001 total is **$500,000.00** (saving $15.00/hr or $30,000.00 annually from the base schedule).\n\n### 3. Summary Comparison\n* **Amended Hourly Rate:** Solicitation 01's amended rate of **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$5.00/hr lower** than Solicitation 03's amended rate cap of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) before applying Solicitation 01's volume discount.\n* **2,000-Hour Year 1 Cost:** After applying the 5% volume discount in Solicitation 01 (`06_Amendment_0001_Scope_Update.pdf`, Page 1), the 2,000-hour net Year 1 cost of **$465,500.00** is **$34,500.00 lower** than the **$500,000.00** amended 2,000-hour total in Solicitation 03 (`05_Master_Services_Agreement_MSA.pdf`, Page 1)."
+          "response_id": "sDEYa8KIBNrM5OMPjMriEQ",
+          "answer": "### Solicitation 01 (`SOL-2026-CLOUD-01`) \u2014 CLIN-0004-AB (Cloud Security Architect)\n* **Amended Hourly Rate:** Under Amendment 0001 (effective 2026-03-15), the CLIN-0004-AB Cloud Security Architect hourly rate is increased from its base rate of $210.00/hr (`04_Pricing_Schedule_CLINs.pdf`, Page 1) to **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1).\n* **2,000-Hour Net Year 1 Cost:** Amendment 0001 applies a **5% volume discount** to the entire CLIN-0004-AB order whenever contracted hours exceed 1,500 hours in a contract year, resulting in a 2,000-hour net Year 1 cost of **$465,500.00** (`2,000 \u00d7 $245.00 \u00d7 (1 \u2212 0.05)`), which equates to an effective discounted rate of **$232.75/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1). Amendment 0002 (Q19/A19) confirms that the base quantity remains 2,000 hours at $245/hr with the 5% volume discount, yielding **$465,500.00** for Year 1 (`07_Amendment_0002_Vendor_QA.pdf`, Page 1).\n\n---\n\n### Solicitation 03 (`SOL-2026-SEC-03`) \u2014 CLIN-2001 (Cloud Security Architect)\n* **Amended Rate Cap:** Under MSA Amendment 0001 (effective 2026-03-25), the base hourly rate of $265.00/hr (`04_Pricing_Labor_Categories.pdf`, Page 1) is superseded by a binding enterprise rate ceiling (cap) of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1).\n* **2,000-Hour Amended Annual Cost:** At the $250.00/hr cap, the amended annual total for 2,000 hours on CLIN-2001 is **$500,000.00**, representing a savings of $15.00/hr ($30,000.00 annually) compared to the base schedule (`05_Master_Services_Agreement_MSA.pdf`, Page 1).\n\n---\n\n### Comparison Summary\n\n| Metric | Solicitation 01 (`CLIN-0004-AB`) | Solicitation 03 (`CLIN-2001`) | Difference (Sol 01 vs. Sol 03) |\n| :--- | :--- | :--- | :--- |\n| **Base Hourly Rate** | $210.00/hr (`04_Pricing_Schedule_CLINs.pdf`, Page 1) | $265.00/hr (`04_Pricing_Labor_Categories.pdf`, Page 1) | -$55.00/hr |\n| **Amended Hourly Rate / Cap** | **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) | **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) | **-$5.00/hr** |\n| **Effective Discounted Hourly Rate (2,000 hrs)** | **$232.75/hr** (after 5% discount) | **$250.00/hr** (no volume discount specified) | **-$17.25/hr** |\n| **2,000-Hour Net Year 1 / Annual Cost** | **$465,500.00** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) | **$500,000.00** (`05_Master_Services_Agreement_MSA.pdf`, Page 1) | **-$34,500.00** |\n\n* **Hourly Rate Comparison:** Solicitation 01's amended rate of **$245.00/hr** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$5.00/hr lower** than Solicitation 03's amended rate cap of **$250.00/hr** (`05_Master_Services_Agreement_MSA.pdf`, Page 1), and **$17.25/hr lower** on an effective discounted basis (**$232.75/hr**) once the 5% volume discount is applied for 2,000 hours.\n* **Annual Cost Comparison:** Over 2,000 hours, Solicitation 01's net Year 1 cost of **$465,500.00** (`06_Amendment_0001_Scope_Update.pdf`, Page 1) is **$34,500.00 lower** than Solicitation 03's amended 2,000-hour total of **$500,000.00** (`05_Master_Services_Agreement_MSA.pdf`, Page 1)."
         },
         "error_type": null,
         "error": null
       }
     ],
     "usage": {
-      "prompt_tokens": 363,
-      "output_tokens": 1108,
+      "prompt_tokens": 366,
+      "output_tokens": 1392,
       "embedding_tokens": 0,
-      "thinking_tokens": 1262,
+      "thinking_tokens": 3907,
       "model": "vertex-rag-engine-grounded",
       "embedding_model": "text-embedding-005"
     },
@@ -1047,19 +1047,19 @@
   },
   "evaluation": {
     "metrics": {
-      "groundedness": 1.0,
-      "qa_relevance": 0.97,
-      "context_precision": 0.65
+      "groundedness": 0.97,
+      "qa_relevance": 1.0,
+      "context_precision": 0.7
     },
     "judge_model": "claude-opus-5-5",
     "reference_answer_used": true,
-    "duration_ms": 4706,
+    "duration_ms": 4474,
     "judge_provider": "anthropic_vertex",
     "judge_location": "global",
-    "input_tokens": 7676,
-    "output_tokens": 347,
-    "judge_cost_usd": 0.037644,
-    "rationale": "Every figure in the answer is directly supported by the amendment, MSA and pricing chunks: $245/hr with a 5% discount yielding $465,500, the $250/hr cap yielding $500,000, and the $34,500 difference. The answer fully matches the reference, missing only an explicit mention of the $232.75 effective net rate. Context precision is moderate: the key amendment and pricing chunks are present, but the SLA/QASP, SOW, evaluation-factor and duplicated fragments are irrelevant noise.",
-    "judge_response_id": "msg_vrtx_011CggMYYjf5baJiv7UDTNut"
+    "input_tokens": 8137,
+    "output_tokens": 390,
+    "judge_cost_usd": 0.040348,
+    "rationale": "Every figure in the answer ($245/hr, 5% discount, $465,500, $250/hr cap, $500,000, $30,000 savings) is stated in the retrieved amendments, and the derived values ($232.75/hr effective rate, $34,500 difference) are arithmetically correct. The answer covers the query fully and matches the reference, including the $34,500 cost advantage for Solicitation 01. The four key pricing and amendment chunks rank first, but several retrieved chunks (SLA credits, SOW waves, evaluation factors, base RTO/RPO clause) do not bear on the rate comparison and dilute precision.",
+    "judge_response_id": "msg_vrtx_011Chpapq38nsV8Tk277esUZ"
   }
 }

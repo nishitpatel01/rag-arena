@@ -44,7 +44,6 @@ TCO_SYNTHESIS_MODELS: tuple[str, ...] = (
     "gemini-4-neon",
     "gemini-4-hydrogen",
     "gemini-4-carbon",
-    "gemini-4-argon",
     "claude-sonnet-4-6",
     "claude-opus-5-5",
     "gemini-3.8-flash",
@@ -80,7 +79,7 @@ PDF_BYTES_PER_PAGE: int = 120 * 1024
 DOCAI_LAYOUT_USD_PER_1K_PAGES: float = 10.00
 VISION_PROMPT_TOKENS_PER_DIAGRAM_PAGE: int = 1_800
 VISION_OUTPUT_TOKENS_PER_DIAGRAM_PAGE: int = 900
-VISION_MODEL_ID: str = "gemini-4-argon"
+VISION_MODEL_ID: str = "gemini-4-neon"
 
 VAIS_FREE_STORAGE_GIB: float = 10.0
 VAIS_STORAGE_USD_PER_GIB_MONTH: float = 2.50
@@ -228,7 +227,7 @@ ENTERPRISE_SCENARIO_PRESETS: tuple[ScenarioPreset, ...] = (
             latency_sla="deep_agentic_reasoning",
             compliance_posture="cmek_vpc",
             doc_complexity="multi_hop_math",
-            synthesis_model="gemini-4-argon",
+            synthesis_model="gemini-4-neon",
         ),
     ),
     ScenarioPreset(
@@ -800,7 +799,7 @@ def _score_workload_fit(
     if lid == "level4_agentic" and workload.synthesis_model.startswith("claude-"):
         tradeoffs.insert(
             0,
-            "Agentic ADK requires a Gemini 4 worker (Neon, Hydrogen, Carbon, or Argon); Claude models are judge-only on ADK.",
+            "Agentic ADK requires a Gemini 4 worker (Neon, Hydrogen, or Carbon); Claude models are judge-only on ADK.",
         )
 
     if lid == "rag_engine" and not tradeoffs:
@@ -1140,7 +1139,6 @@ def pricing_basis_metadata() -> dict[str, Any]:
                 "gemini-4-neon",
                 "gemini-4-hydrogen",
                 "gemini-4-carbon",
-                "gemini-4-argon",
                 "claude-sonnet-4-6",
                 "claude-opus-5-5",
                 "gemini-3.8-flash",

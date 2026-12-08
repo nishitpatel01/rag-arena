@@ -46,12 +46,12 @@ const mkModel = (id: string, provider: string, roles: string[]): ModelCatalogEnt
 
 const CATALOG: ModelsResponse = {
   models: [
-    mkModel("gemini-4-argon", "vertex_gemini", ["synthesis", "judge"]),
+    mkModel("gemini-4-neon", "vertex_gemini", ["synthesis", "judge"]),
     mkModel("gemini-3.8-flash", "vertex_gemini", ["synthesis", "judge"]),
     mkModel("claude-opus-5-5", "anthropic_vertex", ["synthesis", "judge"]),
     mkModel(RAG_ENGINE_GROUNDED_MODEL, "vertex_rag_engine", ["synthesis"]),
   ],
-  defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+  defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
   demo_mode: "live",
   recorded_pairs: [],
 };
@@ -226,10 +226,10 @@ test("ablationModel enforces 2..4 slot bounds, coercion, per-slot synthesis over
   assert.ok(axes.includes("synthesis_model"));
 
   // Wire serialization preserves shared judge across all 4 slots while honoring slot_3 synthesis override
-  const shared = { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" };
+  const shared = { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" };
   const wire = buildAblationWire(customized, shared);
   assert.equal(wire.length, 4);
-  assert.equal(wire[0].synthesis_model, "gemini-4-argon");
+  assert.equal(wire[0].synthesis_model, "gemini-4-neon");
   assert.equal(wire[2].synthesis_model, "gemini-3.8-flash");
   assert.ok(wire.every((w) => w.judge_model === "claude-opus-5-5"));
 

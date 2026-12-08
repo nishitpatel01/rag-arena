@@ -509,7 +509,7 @@ def test_composable_model_armor_clean_pass_vs_prompt_block_chunk_block_and_outpu
     assert in_rec.service == MODEL_ARMOR_SERVICE_LABEL
     assert in_rec.payload["match_state"] == "NO_MATCH_FOUND"
     assert in_rec.payload["chunks_screened"] == 2
-    assert res_ok.cost_usd > cost_from_usage(res_ok.usage, "gemini-4-argon")
+    assert res_ok.cost_usd > cost_from_usage(res_ok.usage, "gemini-4-neon")
 
     # 2. Direct prompt injection: user prompt triggers MATCH_FOUND -> halts BEFORE synthesis!
     prompt_armor, prompt_calls = _make_armor([_pi_match_doc()])

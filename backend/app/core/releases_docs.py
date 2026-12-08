@@ -341,7 +341,7 @@ def verify_repo_release_alignment(project_root: Path | None = None) -> dict[str,
     lock_version = str(lock_json.get("version", ""))
     lock_root_pkg = str((lock_json.get("packages") or {}).get("", {}).get("version", ""))
 
-    dev_rel = "data/recordings/_dev/level1_naive/gemini-4-argon__claude-opus-5-5/dev_q01.json"
+    dev_rel = "data/recordings/_dev/level1_naive/gemini-4-neon__claude-opus-5-5/dev_q01.json"
     dev_text, _ = _read_bounded_repo_file(root, dev_rel)
     dev_version = str((json.loads(dev_text).get("header") or {}).get("app_version", ""))
 

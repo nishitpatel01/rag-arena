@@ -198,7 +198,6 @@ CATALOG_IDS: tuple[str, ...] = (
     "gemini-4-neon",
     "gemini-4-hydrogen",
     "gemini-4-carbon",
-    "gemini-4-argon",
     "claude-sonnet-4-6",
     "claude-opus-5-5",
     "gemini-3.8-flash",

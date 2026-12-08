@@ -49,7 +49,7 @@ def test_level1_emits_canonical_stages_in_order_with_measured_payloads() -> None
     assert "VECTOR_SEARCH" in retrieve["sql"] and "@query_embedding" in retrieve["sql"]
     assert retrieve["params"]["query_embedding"]["dimensions"] == EMBED_DIMS
     synth = completed["synthesize"]["payload"]
-    assert synth["model"] == "gemini-4-argon" and synth["thinking_level"] == "HIGH"
+    assert synth["model"] == "gemini-4-neon" and synth["thinking_level"] == "HIGH"
     assert synth["prompt_tokens"] == 1842 and synth["output_tokens"] == 96 and synth["thinking_tokens"] == 230
     assert synth["answer"] == result.answer
     started = {e["stage"]: e for e in emitter.events if e["event"] == "stage_started"}
@@ -69,9 +69,9 @@ def test_level1_result_carries_usage_flags_cost_and_stage_log_without_eval_metri
     assert not hasattr(result, "eval_metrics")
     assert result.usage == TokenUsage(
         prompt_tokens=1842, output_tokens=96, embedding_tokens=14, thinking_tokens=230,
-        model="gemini-4-argon", embedding_model="gemini-embedding-2",
+        model="gemini-4-neon", embedding_model="gemini-embedding-2",
     )
-    assert result.cost_usd == cost_from_usage(result.usage, "gemini-4-argon") > 0
+    assert result.cost_usd == cost_from_usage(result.usage, "gemini-4-neon") > 0
     assert result.flags == EngineFlags(reranker_used=False, adk_runner_used=False, layout_source="pymupdf")
     assert [s.stage for s in result.stage_log] == ["query_prep", "embed_query", "retrieve", "synthesize"]
     assert result.stage_log == emitter.records

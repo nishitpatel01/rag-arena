@@ -1,7 +1,7 @@
 """Level 3 ingestion: Gemini vision transcription of diagram pages (spec §3 Level 3; audit §A: v2 never called vision).
 
 Pipeline per diagram page: render the page to PNG with PyMuPDF (bounded DPI / pixel size) → ``generate_content`` on
-Vertex AI (``VISION_MODEL``, default ``gemini-4-argon``) with ONE image part + a strict, grounded prompt → strict JSON
+Vertex AI (``VISION_MODEL``, default ``gemini-4-neon``) with ONE image part + a strict, grounded prompt → strict JSON
 parse into a ``DiagramSpec`` (components, labelled connections, regions, notes). Nothing is invented downstream: an
 empty, non-JSON, or component-less response raises ``VisionTranscriptionError`` naming the page and the reason, and
 the ingest ``parse`` stage fails (spec P2).

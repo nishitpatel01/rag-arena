@@ -171,7 +171,7 @@ def test_rag_engine_run_query_catalog_synthesis_and_redaction() -> None:
         rag_engine_corpus_id=_CORPUS_ID,
     )
     catalog = load_catalog(settings)
-    spec = catalog.get("gemini-4-argon")
+    spec = catalog.get("gemini-4-neon")
     engine = RagEngine(settings=settings, synthesis_model=spec, client=_rag_client(router))
     emitter = _RecordingEmitter()
 
@@ -191,7 +191,7 @@ def test_rag_engine_run_query_catalog_synthesis_and_redaction() -> None:
     assert len(result.citations) == 1
     assert result.citations[0].doc_name == "04_Pricing_Schedule_CLINs.pdf"
     assert result.citations[0].page_number == 2
-    assert result.usage.model == "gemini-4-argon"
+    assert result.usage.model == "gemini-4-neon"
     assert result.cost_usd > 0.0
     assert [r.stage for r in result.stage_log] == ["query_prep", "retrieve", "synthesize"]
     assert len(genai.calls) == 1 and genai.calls[0][0] == "generate_content"

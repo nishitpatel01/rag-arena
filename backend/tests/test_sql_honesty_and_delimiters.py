@@ -102,7 +102,7 @@ def test_synthesis_and_evaluator_wrap_untrusted_context_and_prevent_tag_breakout
         latency_ms=10,
         cost_usd=0.001,
         stage_log=(),
-        usage=TokenUsage(model="gemini-4-argon"),
+        usage=TokenUsage(model="gemini-4-neon"),
         flags=EngineFlags(),
     )
     judge_sys = build_judge_system_prompt(has_reference=False)

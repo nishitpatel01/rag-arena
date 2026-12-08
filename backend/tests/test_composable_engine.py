@@ -251,7 +251,7 @@ def test_composable_cross_level_rag_engine_plus_ranking_api_and_authority_order(
     assert result.retrieved_chunks[0].doc_name == "06_Amendment_0001.pdf"
     assert result.retrieved_chunks[0].score == 0.94
     assert result.flags.reranker_used is True
-    expected_cost = round(cost_from_usage(result.usage, "gemini-4-argon") + rank_cost_usd(rank_billed_counts(2)), 8)
+    expected_cost = round(cost_from_usage(result.usage, "gemini-4-neon") + rank_cost_usd(rank_billed_counts(2)), 8)
     assert result.cost_usd == expected_cost
     synth_prompt = str(genai.calls[0][1]["contents"])
     assert "[BASE ·" in synth_prompt or "[AMENDMENT" in synth_prompt  # authority_amendment_first formatting applied
@@ -443,7 +443,7 @@ def test_http_presets_validate_and_ablation_battle_stream_collision_free_with_qu
 
         # 3. POST /api/v1/battle/stream with 2 recipes on the SAME preset (level1_naive) + DIFFERENT synthesis models!
         base_dict = preset_spec("level1_naive", settings).to_dict()
-        r1 = {**base_dict, "slot_id": "slot_argon", "synthesis_model": "gemini-4-argon", "label": "L1 · Argon"}
+        r1 = {**base_dict, "slot_id": "slot_neon", "synthesis_model": "gemini-4-neon", "label": "L1 · Neon"}
         r2 = {**base_dict, "slot_id": "slot_flash", "synthesis_model": "gemini-3.8-flash", "label": "L1 · Flash"}
         stream_resp = client.post(
             "/api/v1/battle/stream",
@@ -455,20 +455,20 @@ def test_http_presets_validate_and_ablation_battle_stream_collision_free_with_qu
         )
         assert stream_resp.status_code == 200
         evs = _events(stream_resp.text)
-        assert evs[0]["event"] == "run_started" and evs[0]["engines"] == ["slot_argon", "slot_flash"]
-        assert set(evs[-1]["engines_completed"]) == {"slot_argon", "slot_flash"}
+        assert evs[0]["event"] == "run_started" and evs[0]["engines"] == ["slot_neon", "slot_flash"]
+        assert set(evs[-1]["engines_completed"]) == {"slot_neon", "slot_flash"}
 
         answers = {e["engine"]: e for e in evs if e["event"] == "answer_complete"}
         evals = {e["engine"]: e for e in evs if e["event"] == "eval_complete"}
-        assert set(answers) == {"slot_argon", "slot_flash"}
-        assert set(evals) == {"slot_argon", "slot_flash"}
-        assert answers["slot_argon"]["usage"]["model"] == "gemini-4-argon"
+        assert set(answers) == {"slot_neon", "slot_flash"}
+        assert set(evals) == {"slot_neon", "slot_flash"}
+        assert answers["slot_neon"]["usage"]["model"] == "gemini-4-neon"
         assert answers["slot_flash"]["usage"]["model"] == "gemini-3.8-flash"
 
         # Verify query_runs provenance rows carry canonical engine + pipeline_id + pipeline_spec JSON
         assert len(writer.rows) == 2
         by_synth = {row["synthesis_model"]: row for row in writer.rows}
-        assert set(by_synth) == {"gemini-4-argon", "gemini-3.8-flash"}
+        assert set(by_synth) == {"gemini-4-neon", "gemini-3.8-flash"}
         for synth_id, row in by_synth.items():
             assert row["engine"] == "level1_naive"
             assert row["pipeline_id"] == base_dict["pipeline_id"]

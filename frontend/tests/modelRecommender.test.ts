@@ -40,18 +40,18 @@ test("canonical recommender profiles enforce cross-family distinct pairs and mat
   assert.equal(byId[PROFILE_BALANCED_ENTERPRISE].synthesis_model, "gemini-4-carbon");
   assert.equal(byId[PROFILE_BALANCED_ENTERPRISE].judge_model, "claude-opus-5-5");
 
-  assert.equal(byId[PROFILE_MULTIMODAL_AGENTIC].synthesis_model, "gemini-4-argon");
+  assert.equal(byId[PROFILE_MULTIMODAL_AGENTIC].synthesis_model, "gemini-4-neon");
   assert.equal(byId[PROFILE_MULTIMODAL_AGENTIC].judge_model, "claude-opus-5-5");
 
   assert.equal(byId[PROFILE_ANTHROPIC_WORKER].synthesis_model, "claude-sonnet-4-6");
-  assert.equal(byId[PROFILE_ANTHROPIC_WORKER].judge_model, "gemini-4-argon");
+  assert.equal(byId[PROFILE_ANTHROPIC_WORKER].judge_model, "gemini-4-neon");
   assert.equal(byId[PROFILE_ANTHROPIC_WORKER].adk_compatible, false);
 
   for (const p of RECOMMENDED_PROFILES) {
     assert.notEqual(p.synthesis_model, p.judge_model);
     assert.equal(isCrossFamilyPair(p.synthesis_model, p.judge_model), true);
   }
-  assert.equal(isCrossFamilyPair("gemini-4-hydrogen", "gemini-4-argon"), false);
+  assert.equal(isCrossFamilyPair("gemini-4-hydrogen", "gemini-4-neon"), false);
   assert.equal(isCrossFamilyPair("gemini-4-hydrogen", VERTEX_GENAI_EVAL_MODEL_ID), true);
   assert.equal(PROVIDER_LABELS.vertex_genai_eval, "Vertex AI GenAI Eval");
   assert.equal(providerLabel("vertex_genai_eval"), "Vertex AI GenAI Eval");
@@ -68,10 +68,10 @@ test("recommendModelPair infers workload profiles, enforces Gemini-only ADK, and
   assert.equal(bq.profile_id, PROFILE_BALANCED_ENTERPRISE);
   assert.equal(bq.synthesis_model, "gemini-4-carbon");
 
-  // Level 8 ADK must override anthropic_worker to Gemini 4 Argon
+  // Level 8 ADK must override anthropic_worker to Gemini 4 Neon
   const adk = recommendModelPair({ levelId: "level4_agentic", profileId: PROFILE_ANTHROPIC_WORKER });
   assert.equal(modelFamily(adk.synthesis_model), "gemini");
-  assert.equal(adk.synthesis_model, "gemini-4-argon");
+  assert.equal(adk.synthesis_model, "gemini-4-neon");
   assert.equal(adk.judge_model, "claude-opus-5-5");
   assert.equal(adk.adk_compatible, true);
   assert.match(adk.rationale, /ADK/);
@@ -86,7 +86,7 @@ test("recommendModelPair infers workload profiles, enforces Gemini-only ADK, and
     ),
   };
   const fallbackWithEval = recommendModelPair({ profileId: PROFILE_COST_LATENCY, catalog: degraded });
-  assert.ok(fallbackWithEval.synthesis_model === "gemini-4-argon" || fallbackWithEval.synthesis_model === "gemini-4-carbon");
+  assert.ok(fallbackWithEval.synthesis_model === "gemini-4-neon" || fallbackWithEval.synthesis_model === "gemini-4-carbon");
   assert.equal(fallbackWithEval.judge_model, VERTEX_GENAI_EVAL_MODEL_ID);
   assert.equal(fallbackWithEval.cross_family, true);
 
@@ -139,5 +139,5 @@ test("GlobalModelPopover and ModelPicker render recommender presets and cross-fa
   assert.match(pickerHtml, /data-testid="model-picker-recommend"/);
   assert.match(pickerHtml, /data-testid="model-picker-apply-recommend"/);
   assert.match(pickerHtml, /Tables, Diagrams &amp; ADK Math/);
-  assert.match(pickerHtml, /Gemini 4 Argon → Claude Opus 5\.5/);
+  assert.match(pickerHtml, /Gemini 4 Neon → Claude Opus 5\.5/);
 });

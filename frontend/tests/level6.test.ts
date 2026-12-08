@@ -142,13 +142,13 @@ test("parseRagEngineSynthesize: distinguishes VertexRagStore grounded vs catalog
   assert.ok(grounded);
   assert.equal(grounded.mode, GROUNDED_MODE);
   assert.equal(grounded.groundingChunksCount, 5);
-  const labelFor = (id: string | null) => (id === "gemini-3.8-flash" ? "Gemini 3.8 Flash" : id === "gemini-4-argon" ? "Gemini 4 Argon" : id);
+  const labelFor = (id: string | null) => (id === "gemini-3.8-flash" ? "Gemini 3.8 Flash" : id === "gemini-4-neon" ? "Gemini 4 Neon" : id);
   assert.equal(ragSynthesizeModeLabel(grounded, labelFor), "VertexRagStore grounded (Gemini 3.8 Flash)");
   assert.equal(ragEngineSynthesizeSummary(grounded), "VertexRagStore · grounding_chunks=5");
   assert.equal(summarizeStage("synthesize", { provider: "vertex_rag_engine", grounding_chunks_count: 3 }), "VertexRagStore · grounding_chunks=3");
 
   const overContexts = parseRagEngineSynthesize({
-    model: "gemini-4-argon",
+    model: "gemini-4-neon",
     provider: "vertex_gemini",
     context_source: "Vertex AI RAG Engine RetrieveContexts",
     context_chunks: 10,
@@ -158,13 +158,13 @@ test("parseRagEngineSynthesize: distinguishes VertexRagStore grounded vs catalog
   });
   assert.ok(overContexts);
   assert.equal(overContexts.mode, MODEL_OVER_CONTEXTS_MODE);
-  assert.equal(ragSynthesizeModeLabel(overContexts, labelFor), "Gemini 4 Argon over RagCorpus contexts");
-  assert.equal(ragEngineSynthesizeSummary(overContexts), "gemini-4-argon · contexts=10");
+  assert.equal(ragSynthesizeModeLabel(overContexts, labelFor), "Gemini 4 Neon over RagCorpus contexts");
+  assert.equal(ragEngineSynthesizeSummary(overContexts), "gemini-4-neon · contexts=10");
 
   // Disjoint from Level 5 and Levels 1–3
   assert.equal(parseManagedSynthesize({ provider: "vertex_rag_engine", grounding_chunks_count: 2 }), null);
   assert.equal(parseRagEngineSynthesize({ mode: "vertex_ai_search_summary", summary: "x" }), null);
-  assert.equal(parseRagEngineSynthesize({ model: "gemini-4-argon", prompt_tokens: 10, output_tokens: 5 }), null);
+  assert.equal(parseRagEngineSynthesize({ model: "gemini-4-neon", prompt_tokens: 10, output_tokens: 5 }), null);
 });
 
 const mkEntry = (id: string, provider: string, roles: string[], extra: Partial<ModelCatalogEntry> = {}): ModelCatalogEntry => ({
@@ -185,12 +185,12 @@ const mkEntry = (id: string, provider: string, roles: string[], extra: Partial<M
 
 const CATALOG_6: ModelsResponse = {
   models: [
-    mkEntry("gemini-4-argon", "vertex_gemini", ["synthesis", "judge"]),
+    mkEntry("gemini-4-neon", "vertex_gemini", ["synthesis", "judge"]),
     mkEntry("claude-opus-5-5", "anthropic_vertex", ["synthesis", "judge"]),
     mkEntry(MANAGED_SUMMARY_MODEL, "vertex_ai_search", ["synthesis"], { allowed_levels: ["managed_vertex"] }),
     mkEntry(RAG_ENGINE_GROUNDED_MODEL, "vertex_rag_engine", ["synthesis"], { allowed_levels: ["rag_engine"] }),
   ],
-  defaults: { synthesis_model: "gemini-4-argon", judge_model: "claude-opus-5-5" },
+  defaults: { synthesis_model: "gemini-4-neon", judge_model: "claude-opus-5-5" },
   demo_mode: "live",
   recorded_pairs: [],
 };
@@ -216,7 +216,7 @@ test("model picker & Compare rules: vertex-rag-engine-grounded is Level 2 only, 
 
   // CompareTeaser baseline substitution works for Level 2 grounded model and lists Level 1
   assert.deepEqual(baselinePair(CATALOG_6, RAG_ENGINE_GROUNDED_MODEL, "claude-opus-5-5"), {
-    synthesisModel: "gemini-4-argon",
+    synthesisModel: "gemini-4-neon",
     judgeModel: "claude-opus-5-5",
     substituted: true,
   });
@@ -233,7 +233,7 @@ test("model picker & Compare rules: vertex-rag-engine-grounded is Level 2 only, 
   assert.equal(teaserTitle(lower), "Same question on Level 1");
 
   // Compare page offers all 10 levels in Order A (Level 2 is rag_engine)
-  const choices = levelChoices(allLevels, CATALOG_6, { synthesis: "gemini-4-argon", judge: "claude-opus-5-5" }, "q1");
+  const choices = levelChoices(allLevels, CATALOG_6, { synthesis: "gemini-4-neon", judge: "claude-opus-5-5" }, "q1");
   assert.equal(choices.length, 10);
   assert.equal(choices[1].levelId, "rag_engine");
   assert.equal(choices[1].disabledReason, null);

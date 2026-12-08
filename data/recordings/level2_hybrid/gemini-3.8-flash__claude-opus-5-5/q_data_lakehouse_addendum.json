@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -129,7 +129,7 @@
       "engine": "level2_hybrid",
       "stage": "embed_query",
       "label": "Query embedding",
-      "service": "Vertex AI \u00b7 gemini-embedding-2",
+      "service": "Vertex AI · gemini-embedding-2",
       "request": {
         "model": "gemini-embedding-2",
         "contents": "task: question answering | query: In Solicitation 02 (SOL-2026-DATA-02), how does Addendum 0001 modify the streaming ingestion latency SLA (DATA-SLA-3.1) and the annual cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004), and what are the three Medallion storage layers shown in the architecture diagram? (CLIN = Contract Line Item Number; SLA = Service Level Agreement)",
@@ -159,7 +159,7 @@
       "run_id": "run_3db8f65419d9",
       "engine": "level2_hybrid",
       "stage": "retrieve",
-      "label": "BigQuery VECTOR_SEARCH + SEARCH() \u2192 RRF",
+      "label": "BigQuery VECTOR_SEARCH + SEARCH() → RRF",
       "service": "BigQuery",
       "request": {
         "sql": "WITH vector_results AS (\n  SELECT\n    base.chunk_id,\n    distance AS vector_distance,\n    ROW_NUMBER() OVER (ORDER BY distance ASC, base.chunk_id) AS vector_rank\n  FROM VECTOR_SEARCH(\n    (SELECT chunk_id, embedding FROM `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3` WHERE tier_profile = 'hybrid'),\n    'embedding',\n    (SELECT @query_embedding AS embedding),\n    top_k => 50,\n    distance_type => 'COSINE'\n  )\n),\nlexical_scored AS (\n  SELECT\n    chunk_id,\n    SEARCH(content, REGEXP_REPLACE(@lexical_query, r'[^a-zA-Z0-9 ]', ' ')) AS all_terms_match,\n    (\n      SELECT SUM(IF(STRPOS(LOWER(content), term) > 0, IF(REGEXP_CONTAINS(term, r'[0-9]'), 3, 1), 0))\n      FROM UNNEST(@lexical_terms) AS term\n    ) AS lexical_score\n  FROM `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3`\n  WHERE tier_profile = 'hybrid'\n),\nlexical_results AS (\n  SELECT chunk_id, lexical_score, lexical_rank\n  FROM (\n    SELECT\n      chunk_id,\n      lexical_score,\n      ROW_NUMBER() OVER (ORDER BY all_terms_match DESC, lexical_score DESC, chunk_id) AS lexical_rank\n    FROM lexical_scored\n    WHERE all_terms_match OR lexical_score > 0\n  )\n  WHERE lexical_rank <= 50\n),\nfused AS (\n  SELECT\n    COALESCE(v.chunk_id, l.chunk_id) AS chunk_id,\n    v.vector_rank,\n    v.vector_distance,\n    l.lexical_rank,\n    l.lexical_score,\n    COALESCE(1.0 / (60 + v.vector_rank), 0.0) + COALESCE(1.0 / (60 + l.lexical_rank), 0.0) AS rrf_score\n  FROM vector_results v\n  FULL OUTER JOIN lexical_results l\n    ON v.chunk_id = l.chunk_id\n)\nSELECT\n  f.chunk_id,\n  c.solicitation_id,\n  c.doc_name,\n  c.doc_type,\n  c.element_type,\n  c.section_id,\n  c.amendment_number,\n  c.effective_date,\n  c.amends_section,\n  c.page_number,\n  c.bbox,\n  c.content,\n  f.vector_rank,\n  f.vector_distance,\n  f.lexical_rank,\n  f.lexical_score,\n  f.rrf_score\nFROM fused f\nJOIN `${GCP_PROJECT_ID}.rag_arena.document_chunks_v3` c\n  ON c.chunk_id = f.chunk_id\nWHERE c.tier_profile = 'hybrid'\nORDER BY f.rrf_score DESC, f.chunk_id\nLIMIT 50;\n",
@@ -1249,7 +1249,7 @@
       "engine": "level2_hybrid",
       "stage": "synthesize",
       "label": "Answer synthesis",
-      "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
@@ -1277,7 +1277,7 @@
         "stop_reason": "STOP",
         "response_id": "7BPZauWhE6PEptQP7cPzgAw",
         "attempts": 1,
-        "answer": "Based on the provided context for Solicitation 02 (SOL-2026-DATA-02), Addendum 0001 modifies the requirements and costs as follows:\n\n1. **Streaming Ingestion Latency SLA (DATA-SLA-3.1):**\n   * It reduces the maximum end-to-end streaming latency (Pub/Sub \u2192 Dataflow \u2192 BigQuery Silver) from **30 seconds down to 5 seconds** ($\\text{p99} \\le 5.0\\text{ seconds}$) using BigQuery Storage Write API committed streams.\n\n2. **Annual Cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004):**\n   * It applies a **15% volume discount** for storage exceeding 5 Petabytes (5,000 TB), lowering the effective rate from $20.00/TB/month to $17.00/TB/month. This reduces the annual total for 6,000 TB from **$1,440,000 down to $1,224,000**.\n\n3. **Three Medallion Storage Layers:**\n   * **Bronze Layer (Raw):** Raw append-only change-data-capture (CDC) tables.\n   * **Silver Layer (Curated):** Deduplicated, schema-enforced enterprise entity tables.\n   * **Gold Layer (Governed):** Governed semantic marts & Vertex AI Feature Store embeddings.",
+        "answer": "Based on the provided context for Solicitation 02 (SOL-2026-DATA-02), Addendum 0001 modifies the requirements and costs as follows:\n\n1. **Streaming Ingestion Latency SLA (DATA-SLA-3.1):**\n   * It reduces the maximum end-to-end streaming latency (Pub/Sub → Dataflow → BigQuery Silver) from **30 seconds down to 5 seconds** ($\\text{p99} \\le 5.0\\text{ seconds}$) using BigQuery Storage Write API committed streams.\n\n2. **Annual Cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004):**\n   * It applies a **15% volume discount** for storage exceeding 5 Petabytes (5,000 TB), lowering the effective rate from $20.00/TB/month to $17.00/TB/month. This reduces the annual total for 6,000 TB from **$1,440,000 down to $1,224,000**.\n\n3. **Three Medallion Storage Layers:**\n   * **Bronze Layer (Raw):** Raw append-only change-data-capture (CDC) tables.\n   * **Silver Layer (Curated):** Deduplicated, schema-enforced enterprise entity tables.\n   * **Gold Layer (Governed):** Governed semantic marts & Vertex AI Feature Store embeddings.",
         "thinking_level": "HIGH"
       },
       "ts": "2026-10-21T19:35:17.089Z",
@@ -1289,7 +1289,7 @@
       "engine": "level2_hybrid",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -1319,7 +1319,7 @@
         "input_tokens": 3759,
         "output_tokens": 340,
         "judge_cost_usd": 0.021836,
-        "rationale": "Every claim in the answer (the 30s\u21925s p99 SLA via Storage Write API, the 15% discount from $20 to $17/TB/mo, the $1,440,000\u2192$1,224,000 annual cost, and the Bronze/Silver/Gold descriptions) is directly supported by the retrieved chunks. The answer addresses all three parts and matches the reference, omitting only the explicit $216,000 annual savings figure. Four of five chunks are relevant to Solicitation 02, but the SOL-2026-CLOUD-01 Amendment 0002 chunk is off-topic noise.",
+        "rationale": "Every claim in the answer (the 30s→5s p99 SLA via Storage Write API, the 15% discount from $20 to $17/TB/mo, the $1,440,000→$1,224,000 annual cost, and the Bronze/Silver/Gold descriptions) is directly supported by the retrieved chunks. The answer addresses all three parts and matches the reference, omitting only the explicit $216,000 annual savings figure. Four of five chunks are relevant to Solicitation 02, but the SOL-2026-CLOUD-01 Amendment 0002 chunk is off-topic noise.",
         "judge_response_id": "msg_vrtx_011CgFwgaVAPpiU1GJkk4KtG"
       },
       "ts": "2026-10-21T19:35:20.750Z",
@@ -1329,7 +1329,7 @@
   "result": {
     "engine_id": "level2_hybrid",
     "engine_label": "Level 2: BigQuery Hybrid + Reranker",
-    "answer": "Based on the provided context for Solicitation 02 (SOL-2026-DATA-02), Addendum 0001 modifies the requirements and costs as follows:\n\n1. **Streaming Ingestion Latency SLA (DATA-SLA-3.1):**\n   * It reduces the maximum end-to-end streaming latency (Pub/Sub \u2192 Dataflow \u2192 BigQuery Silver) from **30 seconds down to 5 seconds** ($\\text{p99} \\le 5.0\\text{ seconds}$) using BigQuery Storage Write API committed streams.\n\n2. **Annual Cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004):**\n   * It applies a **15% volume discount** for storage exceeding 5 Petabytes (5,000 TB), lowering the effective rate from $20.00/TB/month to $17.00/TB/month. This reduces the annual total for 6,000 TB from **$1,440,000 down to $1,224,000**.\n\n3. **Three Medallion Storage Layers:**\n   * **Bronze Layer (Raw):** Raw append-only change-data-capture (CDC) tables.\n   * **Silver Layer (Curated):** Deduplicated, schema-enforced enterprise entity tables.\n   * **Gold Layer (Governed):** Governed semantic marts & Vertex AI Feature Store embeddings.",
+    "answer": "Based on the provided context for Solicitation 02 (SOL-2026-DATA-02), Addendum 0001 modifies the requirements and costs as follows:\n\n1. **Streaming Ingestion Latency SLA (DATA-SLA-3.1):**\n   * It reduces the maximum end-to-end streaming latency (Pub/Sub → Dataflow → BigQuery Silver) from **30 seconds down to 5 seconds** ($\\text{p99} \\le 5.0\\text{ seconds}$) using BigQuery Storage Write API committed streams.\n\n2. **Annual Cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004):**\n   * It applies a **15% volume discount** for storage exceeding 5 Petabytes (5,000 TB), lowering the effective rate from $20.00/TB/month to $17.00/TB/month. This reduces the annual total for 6,000 TB from **$1,440,000 down to $1,224,000**.\n\n3. **Three Medallion Storage Layers:**\n   * **Bronze Layer (Raw):** Raw append-only change-data-capture (CDC) tables.\n   * **Silver Layer (Curated):** Deduplicated, schema-enforced enterprise entity tables.\n   * **Gold Layer (Governed):** Governed semantic marts & Vertex AI Feature Store embeddings.",
     "citations": [
       {
         "chunk_id": "solicitation_02_02_architecture_requirements_p1_hybrid",
@@ -1556,7 +1556,7 @@
       {
         "stage": "embed_query",
         "label": "Query embedding",
-        "service": "Vertex AI \u00b7 gemini-embedding-2",
+        "service": "Vertex AI · gemini-embedding-2",
         "status": "completed",
         "started_at": "2026-10-21T19:35:06.864Z",
         "duration_ms": 251,
@@ -1572,7 +1572,7 @@
       },
       {
         "stage": "retrieve",
-        "label": "BigQuery VECTOR_SEARCH + SEARCH() \u2192 RRF",
+        "label": "BigQuery VECTOR_SEARCH + SEARCH() → RRF",
         "service": "BigQuery",
         "status": "completed",
         "started_at": "2026-10-21T19:35:07.116Z",
@@ -2592,7 +2592,7 @@
       {
         "stage": "synthesize",
         "label": "Answer synthesis",
-        "service": "Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-21T19:35:08.251Z",
         "duration_ms": 8837,
@@ -2606,7 +2606,7 @@
           "stop_reason": "STOP",
           "response_id": "7BPZauWhE6PEptQP7cPzgAw",
           "attempts": 1,
-          "answer": "Based on the provided context for Solicitation 02 (SOL-2026-DATA-02), Addendum 0001 modifies the requirements and costs as follows:\n\n1. **Streaming Ingestion Latency SLA (DATA-SLA-3.1):**\n   * It reduces the maximum end-to-end streaming latency (Pub/Sub \u2192 Dataflow \u2192 BigQuery Silver) from **30 seconds down to 5 seconds** ($\\text{p99} \\le 5.0\\text{ seconds}$) using BigQuery Storage Write API committed streams.\n\n2. **Annual Cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004):**\n   * It applies a **15% volume discount** for storage exceeding 5 Petabytes (5,000 TB), lowering the effective rate from $20.00/TB/month to $17.00/TB/month. This reduces the annual total for 6,000 TB from **$1,440,000 down to $1,224,000**.\n\n3. **Three Medallion Storage Layers:**\n   * **Bronze Layer (Raw):** Raw append-only change-data-capture (CDC) tables.\n   * **Silver Layer (Curated):** Deduplicated, schema-enforced enterprise entity tables.\n   * **Gold Layer (Governed):** Governed semantic marts & Vertex AI Feature Store embeddings.",
+          "answer": "Based on the provided context for Solicitation 02 (SOL-2026-DATA-02), Addendum 0001 modifies the requirements and costs as follows:\n\n1. **Streaming Ingestion Latency SLA (DATA-SLA-3.1):**\n   * It reduces the maximum end-to-end streaming latency (Pub/Sub → Dataflow → BigQuery Silver) from **30 seconds down to 5 seconds** ($\\text{p99} \\le 5.0\\text{ seconds}$) using BigQuery Storage Write API committed streams.\n\n2. **Annual Cost for 6,000 TB of Active Lakehouse Storage (CLIN-1004):**\n   * It applies a **15% volume discount** for storage exceeding 5 Petabytes (5,000 TB), lowering the effective rate from $20.00/TB/month to $17.00/TB/month. This reduces the annual total for 6,000 TB from **$1,440,000 down to $1,224,000**.\n\n3. **Three Medallion Storage Layers:**\n   * **Bronze Layer (Raw):** Raw append-only change-data-capture (CDC) tables.\n   * **Silver Layer (Curated):** Deduplicated, schema-enforced enterprise entity tables.\n   * **Gold Layer (Governed):** Governed semantic marts & Vertex AI Feature Store embeddings.",
           "thinking_level": "HIGH"
         },
         "error_type": null,
@@ -2641,7 +2641,7 @@
     "input_tokens": 3759,
     "output_tokens": 340,
     "judge_cost_usd": 0.021836,
-    "rationale": "Every claim in the answer (the 30s\u21925s p99 SLA via Storage Write API, the 15% discount from $20 to $17/TB/mo, the $1,440,000\u2192$1,224,000 annual cost, and the Bronze/Silver/Gold descriptions) is directly supported by the retrieved chunks. The answer addresses all three parts and matches the reference, omitting only the explicit $216,000 annual savings figure. Four of five chunks are relevant to Solicitation 02, but the SOL-2026-CLOUD-01 Amendment 0002 chunk is off-topic noise.",
+    "rationale": "Every claim in the answer (the 30s→5s p99 SLA via Storage Write API, the 15% discount from $20 to $17/TB/mo, the $1,440,000→$1,224,000 annual cost, and the Bronze/Silver/Gold descriptions) is directly supported by the retrieved chunks. The answer addresses all three parts and matches the reference, omitting only the explicit $216,000 annual savings figure. Four of five chunks are relevant to Solicitation 02, but the SOL-2026-CLOUD-01 Amendment 0002 chunk is off-topic noise.",
     "judge_response_id": "msg_vrtx_011CgFwgaVAPpiU1GJkk4KtG"
   }
 }

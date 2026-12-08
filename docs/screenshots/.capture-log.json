@@ -2,7 +2,7 @@
   "description": "Provenance of README screenshots. Captured headless (gbrowser) from a production build (vite preview) proxying the live backend, with Screen-share safe mode ON (?safe=1). Before every capture an in-page guard read identity values from /api/v1/health at runtime and asserted zero occurrences of project id, bucket, projects/<6+ digits> (project number), local home-directory paths, and the owner's tenant/corporate email domains in document outerHTML and body innerText; a failing guard aborts the capture.",
   "server": "live (DEMO_MODE=live, ENABLED_LEVELS=level1_naive)",
   "models": {
-    "synthesis": "gemini-4-argon",
+    "synthesis": "gemini-4-neon",
     "judge": "claude-opus-5-5"
   },
   "files": [
@@ -24,7 +24,7 @@
       "viewport": "1600x4800",
       "theme": "light",
       "capture": "element [data-panel=Architecture] (run complete; 6 nodes fit, no horizontal scroll)",
-      "source_run": "run_bfe2a2b81899 (q_exact_clin_lookup, replay of recording; synthesis gemini-4-argon, judge claude-opus-5-5)",
+      "source_run": "run_bfe2a2b81899 (q_exact_clin_lookup, replay of recording; synthesis retired-gemini-4-tier, judge claude-opus-5-5)",
       "source": "replay",
       "server": "replay (DEMO_MODE=replay, ALLOW_DEV_FIXTURES=0, ENABLED_LEVELS=level1_naive,level2_hybrid; port 8017)",
       "safe_mode": true,
@@ -38,7 +38,7 @@
       "viewport": "1600x1300",
       "theme": "light",
       "capture": "viewport (run complete; citation drawer open on the DIAGRAM citation 03_Technical_Exhibit_Architecture.pdf p.1: page image, region overlay labelled from bbox_source \"page\" = whole page, PyMuPDF text-match highlight, \"Diagram transcription (Gemini vision)\" box with the full stored chunk text from answer_complete.retrieved_chunks, scrollable)",
-      "source_run": "replay of recording run_1770b05d92c0 (q_vpc_failover_diagram, recorded 2026-10-22T14:54:49.897Z; synthesis gemini-4-argon, judge claude-opus-5-5)",
+      "source_run": "replay of recording run_1770b05d92c0 (q_vpc_failover_diagram, recorded 2026-10-22T14:54:49.897Z; synthesis retired-gemini-4-tier, judge claude-opus-5-5)",
       "source": "replay",
       "server": "replay (DEMO_MODE=replay, ALLOW_DEV_FIXTURES=0, ENABLED_LEVELS=level1_naive,level2_hybrid,level3_multimodal; port 8019; backend 4ad7e8b incl. codec fix 3735c1c)",
       "safe_mode": true,
@@ -52,7 +52,7 @@
       "viewport": "1600x1120",
       "theme": "light",
       "capture": "element [data-panel=Architecture] (run complete; 10-node ADK architecture diagram with 4 tool nodes + Node details pane showing 4 turns · 14 tool calls · repairs 0, final answer check 31 claims checked · 0 unsupported, calculate_contract_pricing 465500.0 + 1224000.0 + 576000.0 + 500000.0 = 2,765,500.00, verify_citations, and per-turn token counts)",
-      "source_run": "replay of recording run_cf9d38ff6468 (q_cross_solicitation_total_cost, recorded 2026-10-22T16:36:30.595Z; synthesis gemini-4-argon, judge claude-opus-5-5)",
+      "source_run": "replay of recording run_cf9d38ff6468 (q_cross_solicitation_total_cost, recorded 2026-10-22T16:36:30.595Z; synthesis retired-gemini-4-tier, judge claude-opus-5-5)",
       "source": "replay",
       "server": "replay (DEMO_MODE=replay, ALLOW_DEV_FIXTURES=0, ENABLED_LEVELS=level1_naive,level2_hybrid,level3_multimodal,level4_agentic; port 8021)",
       "safe_mode": true,
@@ -84,13 +84,13 @@
       "safe_mode": true,
       "server": "replay (DEMO_MODE=replay, ALLOW_DEV_FIXTURES=0, ENABLED_LEVELS=all 5; port 8030) via vite preview on 127.0.0.1:4330",
       "source": "replay",
-      "source_run": "replay battle run_c9c82e76b05f of the committed recordings for q_cross_solicitation_total_cost (levels 1-5; synthesis gemini-4-argon, judge claude-opus-5-5)",
+      "source_run": "replay battle run_c9c82e76b05f of the committed recordings for q_cross_solicitation_total_cost (levels 1-5; synthesis retired-gemini-4-tier, judge claude-opus-5-5)",
       "theme": "light",
       "viewport": "1600x4000 (cropped to 1600x1850)"
     },
     {
       "bytes": 253423,
-      "capture": "full page cropped to 1600x1000 (source Recordings, All questions, All levels: 79 runs read; one table per (synthesis, judge) pair — gemini-3.8-flash, gemini-4-argon, vertex-ai-search-summary, each judged by claude-opus-5-5 — with a provenance line per row: recording files, recorded date range, git SHAs; Battle Score footnote)",
+      "capture": "full page cropped to 1600x1000 (source Recordings, All questions, All levels: 79 runs read; one table per (synthesis, judge) pair — gemini-3.8-flash, prior Gemini 4 tier, vertex-ai-search-summary, each judged by claude-opus-5-5 — with a provenance line per row: recording files, recorded date range, git SHAs; Battle Score footnote)",
       "captured_at": "2026-10-23T18:48:40Z",
       "file": "23-leaderboard.png",
       "guard_passed": true,

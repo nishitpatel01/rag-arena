@@ -397,7 +397,7 @@ def test_level_recorder_persists_rag_corpus_id_and_delete_rag_corpus_cleans_up()
     assert pub["levels"]["rag_engine"]["rag_corpus_display_name"] == f"rag-arena-{_WS}"
 
     # 2. Verify estimate_cost("rag_engine", ...) requires no confirmation
-    est = estimate_cost("rag_engine", 12, "gemini-4-argon")
+    est = estimate_cost("rag_engine", 12, "gemini-4-neon")
     assert est["requires_confirmation"] is False and est["max_usd"] == 0.0 and "RAG Engine" in est["basis"]
 
     # 3. Verify UploadServices.delete_rag_corpus deletes recorded corpus + displayName fallback, never neighbor corpora

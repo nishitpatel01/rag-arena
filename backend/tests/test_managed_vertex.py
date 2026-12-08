@@ -153,11 +153,11 @@ def test_summary_mode_one_call_summary_answer_and_citations_from_cited_result_pa
 def test_model_mode_synthesizes_over_segments_with_catalog_model_and_cites_every_context_segment() -> None:
     send = _Send((200, _search_doc()))
     with fake_clients(genai=FakeGenaiClient(answer="Rate is $245.00/hr (06_Amendment_0001_Scope_Update.pdf p.1).")):
-        engine = _engine("gemini-4-argon", send)
+        engine = _engine("gemini-4-neon", send)
         emitter = RecordingStageEmitter(run_id="r", engine="managed_vertex")
         result = run(engine.run_query("CLIN-0004-AB rate?", question_id=None, solicitation_filter=None, emitter=emitter))
     assert "summarySpec" not in send.calls[0]["json"]["contentSearchSpec"]
-    assert result.usage.model == "gemini-4-argon" and result.usage.prompt_tokens > 0
+    assert result.usage.model == "gemini-4-neon" and result.usage.prompt_tokens > 0
     assert [c.page_number for c in result.citations] == [2, 1, 1]
     retrieve = next(e for e in emitter.events if e["event"] == "stage_completed" and e["stage"] == "retrieve")["payload"]
     assert retrieve["results"][0]["extractive_segments"][0] == {"content": "CLIN-0004-AB Senior Cloud Architect $210.00/hr", "page_number": 2, "relevance_score": 0.9}
@@ -192,7 +192,7 @@ def test_retry_only_on_transient_status_and_bounded() -> None:
 
 
 def test_missing_ids_and_solicitation_filter_fail_loud() -> None:
-    engine = _engine("gemini-4-argon", _Send(), settings=_settings(vais_engine_id=""))
+    engine = _engine("gemini-4-neon", _Send(), settings=_settings(vais_engine_id=""))
     for kwargs, exc_type in (({"solicitation_filter": None}, RuntimeError), ({"solicitation_filter": "solicitation_01"}, ValueError)):
         emitter = RecordingStageEmitter(run_id="r", engine="managed_vertex")
         with pytest.raises(exc_type):
@@ -205,7 +205,7 @@ def test_pseudo_model_is_synthesis_only_and_rejected_on_other_levels_with_http_4
     spec = catalog.get("vertex-ai-search-summary")
     assert spec.roles == ("synthesis",) and spec.allowed_levels == ("managed_vertex",) and spec.provider == "vertex_ai_search"
     with pytest.raises(ModelSelectionError):
-        catalog.select("gemini-4-argon", "vertex-ai-search-summary")
+        catalog.select("gemini-4-neon", "vertex-ai-search-summary")
     models = catalog.select("vertex-ai-search-summary", "claude-opus-5-5")
     for level in _ALL[:4]:
         with pytest.raises(ModelSelectionError):
@@ -223,7 +223,7 @@ def test_pseudo_model_is_synthesis_only_and_rejected_on_other_levels_with_http_4
 
 def test_claude_synthesis_on_level1_is_not_blocked_by_an_enabled_level4() -> None:
     settings = _settings()
-    models = load_catalog(settings).select("claude-opus-5-5", "gemini-4-argon")
+    models = load_catalog(settings).select("claude-opus-5-5", "gemini-4-neon")
     assert set(get_engine_registry(settings, models, level_ids=("level1_naive",))) == {"level1_naive"}
 
 
@@ -265,7 +265,7 @@ def test_no_local_search_fallback_code_paths_in_engine_module() -> None:
         assert forbidden not in src, forbidden
     with patch("app.engines.managed_vertex.build_search_client") as built:
         built.side_effect = AssertionError("client injected; factory must not be used")
-        _engine("gemini-4-argon", _Send())
+        _engine("gemini-4-neon", _Send())
 
 
 # ---------- v1.1 step 4c: scoped upload search on rag-arena-uploads ----------
@@ -374,13 +374,13 @@ def test_upload_scoped_query_targets_uploads_engine_filters_redacts_and_enforces
     }
     send_leak = _Send((200, leaked_resp))
     with fake_clients(genai=FakeGenaiClient(answer="never reached")):
-        leak_engine = _engine("gemini-4-argon", send_leak, settings=settings)
+        leak_engine = _engine("gemini-4-neon", send_leak, settings=settings)
         with pytest.raises(VaisResponseError, match="outside workspace"):
             run(leak_engine.run_query("q?", question_id=None, solicitation_filter=_WS,
                                       emitter=RecordingStageEmitter(run_id="r2", engine="managed_vertex")))
 
     # Missing uploads VAIS ids fail loud with RuntimeError on upload scope; malformed upl_ id fails with ValueError
-    no_uploads_cfg = _engine("gemini-4-argon", _Send(), settings=_settings())
+    no_uploads_cfg = _engine("gemini-4-neon", _Send(), settings=_settings())
     with pytest.raises(RuntimeError, match="VAIS_UPLOADS"):
         run(no_uploads_cfg.run_query("q?", question_id=None, solicitation_filter=_WS,
                                      emitter=RecordingStageEmitter(run_id="r3", engine="managed_vertex")))

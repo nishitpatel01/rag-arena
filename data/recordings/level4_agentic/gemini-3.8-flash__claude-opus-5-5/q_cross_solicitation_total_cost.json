@@ -8,7 +8,7 @@
     "judge_model": "claude-opus-5-5",
     "model_ids": {
       "generation": "gemini-3.8-flash",
-      "reasoning": "gemini-4-argon",
+      "reasoning": "gemini-4-neon",
       "embedding": "gemini-embedding-2",
       "judge": "claude-opus-5-5",
       "judge_provider": "anthropic_vertex"
@@ -195,7 +195,7 @@
       "engine": "level4_agentic",
       "stage": "agent_turn",
       "label": "ADK agent loop (tools)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
       "request": {
         "framework": "google-adk",
         "agent": "LlmAgent",
@@ -205,7 +205,7 @@
         "provider": "vertex_gemini",
         "location": "global",
         "thinking_level": "LOW",
-        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results \u2014 never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs \u2014 report the superseded and the governing value.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
+        "instruction": "You are an enterprise procurement analyst agent. Answer ONLY from tool results — never from memory.\nWorkflow:\n1. Call search_procurement_corpus to find the relevant clauses, CLIN pricing tables, SLA matrices or diagrams. For questions spanning several solicitations, search each solicitation separately (solicitation_id filter).\n2. For every CLIN or clause whose value you report, call check_amendments with its solicitation_id; when an amendment supersedes it, the latest amendment governs — report the superseded and the governing value.\n3. Compute every total, discount, credit or sum with calculate_contract_pricing (pass every number as a variable); never do arithmetic yourself.\n4. Before answering, call verify_citations with your full draft answer and the chunk_ids that support it. If it reports unsupported claims or unknown chunk ids, repair the draft (correct or remove those claims, or retrieve support) and call verify_citations exactly once more.\n5. Final answer: concise, cite document names, state amendment supersession explicitly, and end with exactly one line `CITED_CHUNK_IDS: <comma-separated chunk_ids>` listing only chunk_ids returned by tools that support the answer.\nBe efficient: batch independent tool calls in one turn, avoid redundant calculations, keep the answer under 250 words.\nRequest at most 8 tool calls in a single turn.",
         "tools": [
           "search_procurement_corpus",
           "check_amendments",
@@ -317,7 +317,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9913) \u00b7 41.3 MB scanned",
+      "tool_result_summary": "5 chunks of 50/50 RRF candidates · top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9913) · 41.3 MB scanned",
       "duration_ms": 1977,
       "status": "ok",
       "tokens": null,
@@ -335,7 +335,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 03_Pricing_and_Volume_Tiers.pdf p.1 (0.8685) \u00b7 41.3 MB scanned",
+      "tool_result_summary": "5 chunks of 50/50 RRF candidates · top 03_Pricing_and_Volume_Tiers.pdf p.1 (0.8685) · 41.3 MB scanned",
       "duration_ms": 1941,
       "status": "ok",
       "tokens": null,
@@ -353,7 +353,7 @@
       "kind": "tool_result",
       "tool_name": "search_procurement_corpus",
       "tool_args": null,
-      "tool_result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 04_Pricing_Labor_Categories.pdf p.1 (0.9113) \u00b7 41.3 MB scanned",
+      "tool_result_summary": "5 chunks of 50/50 RRF candidates · top 04_Pricing_Labor_Categories.pdf p.1 (0.9113) · 41.3 MB scanned",
       "duration_ms": 1894,
       "status": "ok",
       "tokens": null,
@@ -480,7 +480,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-15) \u00b7 06_Amendment_0001_Scope_Update.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-15) · 06_Amendment_0001_Scope_Update.pdf p.1 · 2 row(s) · 0.0 MB scanned",
       "duration_ms": 762,
       "status": "ok",
       "tokens": null,
@@ -498,7 +498,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-20) \u00b7 05_Amendments_and_Addenda.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-20) · 05_Amendments_and_Addenda.pdf p.1 · 2 row(s) · 0.0 MB scanned",
       "duration_ms": 5694,
       "status": "ok",
       "tokens": null,
@@ -516,7 +516,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "no amendment row names CLIN-1002 in solicitation_02 \u00b7 0.0 MB scanned",
+      "tool_result_summary": "no amendment row names CLIN-1002 in solicitation_02 · 0.0 MB scanned",
       "duration_ms": 590,
       "status": "ok",
       "tokens": null,
@@ -534,7 +534,7 @@
       "kind": "tool_result",
       "tool_name": "check_amendments",
       "tool_args": null,
-      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-25) \u00b7 05_Master_Services_Agreement_MSA.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+      "tool_result_summary": "governing: Amendment 0001 (effective 2026-03-25) · 05_Master_Services_Agreement_MSA.pdf p.1 · 2 row(s) · 0.0 MB scanned",
       "duration_ms": 622,
       "status": "ok",
       "tokens": null,
@@ -646,7 +646,7 @@
       "turn_index": 4,
       "kind": "tool_call",
       "tool_name": "verify_citations",
-      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal\", \"solicitation_02_03_pricing_and_volume_tiers_p1_e2_multimodal\", \"solicitation_02_05_amendments_and_addenda_p1_e2_multimodal\", \"solicitation_03_04_pricing_labor_categories_p1_e3_multimodal\", \"solicitation_03_05_master_services_agreement_msa_p1_e2_multimodal\"], \"draft_answer\": \"To calculate the combined Year 1 amended spend across all three solicitations:\\n\\n1. Solicitation 01 (CLIN-0004-AB Cloud Security Architect Labor):\\n- Base Rate: $210.00/hr ($420,000 for 2,000 hours; 04_Pricing_Schedule_CLINs.pdf).\\n- Amendment Supersession: Amendment 0001 (06_Amendment_0001_Scope_Update.pdf) supersedes CLIN-0004-AB, raising the rate to $245.00/hr with a 5% volume discount for exceeding 1,500 hours: 2,000 * $245.00 * (1 - 0.05) = $465,500.00.\\n\\n2. Solicitation 02 (CLIN-1004 & CLIN-1002):\\n- CLIN-1004 (Active Lakehouse Storage, 6,000 TB): Base rate is $20.00/TB/mo ($1,440,000/yr; 03_Pricing_and_Volume_Tiers.pdf). Addendum 0001 (05_Amendments_and_Addenda.pdf) supersedes CLIN-1004, providing a 15% volume discount (>5,000 TB) reducing the rate to $\u2026",
+      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal\", \"solicitation_02_03_pricing_and_volume_tiers_p1_e2_multimodal\", \"solicitation_02_05_amendments_and_addenda_p1_e2_multimodal\", \"solicitation_03_04_pricing_labor_categories_p1_e3_multimodal\", \"solicitation_03_05_master_services_agreement_msa_p1_e2_multimodal\"], \"draft_answer\": \"To calculate the combined Year 1 amended spend across all three solicitations:\\n\\n1. Solicitation 01 (CLIN-0004-AB Cloud Security Architect Labor):\\n- Base Rate: $210.00/hr ($420,000 for 2,000 hours; 04_Pricing_Schedule_CLINs.pdf).\\n- Amendment Supersession: Amendment 0001 (06_Amendment_0001_Scope_Update.pdf) supersedes CLIN-0004-AB, raising the rate to $245.00/hr with a 5% volume discount for exceeding 1,500 hours: 2,000 * $245.00 * (1 - 0.05) = $465,500.00.\\n\\n2. Solicitation 02 (CLIN-1004 & CLIN-1002):\\n- CLIN-1004 (Active Lakehouse Storage, 6,000 TB): Base rate is $20.00/TB/mo ($1,440,000/yr; 03_Pricing_and_Volume_Tiers.pdf). Addendum 0001 (05_Amendments_and_Addenda.pdf) supersedes CLIN-1004, providing a 15% volume discount (>5,000 TB) reducing the rate to $…",
       "tool_result_summary": null,
       "duration_ms": null,
       "tokens": null,
@@ -664,7 +664,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "27 claims checked \u00b7 1 unsupported ($1,800,000.00)",
+      "tool_result_summary": "27 claims checked · 1 unsupported ($1,800,000.00)",
       "duration_ms": 1,
       "status": "ok",
       "tokens": null,
@@ -774,7 +774,7 @@
       "turn_index": 6,
       "kind": "tool_call",
       "tool_name": "verify_citations",
-      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal\", \"solicitation_02_03_pricing_and_volume_tiers_p1_e2_multimodal\", \"solicitation_02_05_amendments_and_addenda_p1_e2_multimodal\", \"solicitation_03_04_pricing_labor_categories_p1_e3_multimodal\", \"solicitation_03_05_master_services_agreement_msa_p1_e2_multimodal\"], \"draft_answer\": \"To calculate the combined Year 1 amended spend across all three solicitations:\\n\\n1. Solicitation 01 (CLIN-0004-AB Cloud Security Architect Labor):\\n- Base Rate: $210.00/hr ($420,000 for 2,000 hours; 04_Pricing_Schedule_CLINs.pdf).\\n- Amendment Supersession: Amendment 0001 (06_Amendment_0001_Scope_Update.pdf) supersedes CLIN-0004-AB, raising the rate to $245.00/hr with a 5% volume discount for orders over 1,500 hours, yielding $465,500.00 for 2,000 hours.\\n\\n2. Solicitation 02:\\n- CLIN-1004 (Active Lakehouse Storage, 6,000 TB): Base rate is $20.00/TB/mo ($1,440,000/yr; 03_Pricing_and_Volume_Tiers.pdf). Addendum 0001 (05_Amendments_and_Addenda.pdf) supersedes CLIN-1004 with a 15% volume discount (>5,000 TB), lowering the rate to $17.00/TB/mo ($1,224,000 annual to\u2026",
+      "tool_args": "{\"cited_chunk_ids\": [\"solicitation_01_04_pricing_schedule_clins_p1_e2_multimodal\", \"solicitation_01_06_amendment_0001_scope_update_p1_e2_multimodal\", \"solicitation_02_03_pricing_and_volume_tiers_p1_e2_multimodal\", \"solicitation_02_05_amendments_and_addenda_p1_e2_multimodal\", \"solicitation_03_04_pricing_labor_categories_p1_e3_multimodal\", \"solicitation_03_05_master_services_agreement_msa_p1_e2_multimodal\"], \"draft_answer\": \"To calculate the combined Year 1 amended spend across all three solicitations:\\n\\n1. Solicitation 01 (CLIN-0004-AB Cloud Security Architect Labor):\\n- Base Rate: $210.00/hr ($420,000 for 2,000 hours; 04_Pricing_Schedule_CLINs.pdf).\\n- Amendment Supersession: Amendment 0001 (06_Amendment_0001_Scope_Update.pdf) supersedes CLIN-0004-AB, raising the rate to $245.00/hr with a 5% volume discount for orders over 1,500 hours, yielding $465,500.00 for 2,000 hours.\\n\\n2. Solicitation 02:\\n- CLIN-1004 (Active Lakehouse Storage, 6,000 TB): Base rate is $20.00/TB/mo ($1,440,000/yr; 03_Pricing_and_Volume_Tiers.pdf). Addendum 0001 (05_Amendments_and_Addenda.pdf) supersedes CLIN-1004 with a 15% volume discount (>5,000 TB), lowering the rate to $17.00/TB/mo ($1,224,000 annual to…",
       "tool_result_summary": null,
       "duration_ms": null,
       "tokens": null,
@@ -792,7 +792,7 @@
       "kind": "tool_result",
       "tool_name": "verify_citations",
       "tool_args": null,
-      "tool_result_summary": "29 claims checked \u00b7 0 unsupported",
+      "tool_result_summary": "29 claims checked · 0 unsupported",
       "duration_ms": 1,
       "status": "ok",
       "tokens": null,
@@ -897,13 +897,13 @@
       "engine": "level4_agentic",
       "stage": "synthesize",
       "label": "Final response (ADK agent)",
-      "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+      "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
       "request": {
         "model": "gemini-3.8-flash",
         "provider": "vertex_gemini",
         "source": "adk_final_response",
         "final_turn_index": 7,
-        "note": "no extra model call \u2014 the answer is the ADK runner's final response (measured in agent_turn)"
+        "note": "no extra model call — the answer is the ADK runner's final response (measured in agent_turn)"
       },
       "ts": "2026-10-22T16:49:18.132Z",
       "t_rel_ms": 115191
@@ -944,7 +944,7 @@
       "engine": "level4_agentic",
       "stage": "evaluate",
       "label": "LLM-as-a-judge",
-      "service": "Vertex AI \u00b7 Claude Opus 5.5 (judge)",
+      "service": "Vertex AI · Claude Opus 5.5 (judge)",
       "request": {
         "model": "claude-opus-5-5",
         "provider": "anthropic_vertex",
@@ -1490,7 +1490,7 @@
           "solicitation_id": "solicitation_01",
           "element_types": null
         },
-        "result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9913) \u00b7 41.3 MB scanned",
+        "result_summary": "5 chunks of 50/50 RRF candidates · top 04_Pricing_Schedule_CLINs.pdf p.1 (0.9913) · 41.3 MB scanned",
         "latency_ms": 1977
       },
       {
@@ -1501,7 +1501,7 @@
           "solicitation_id": "solicitation_02",
           "element_types": null
         },
-        "result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 03_Pricing_and_Volume_Tiers.pdf p.1 (0.8685) \u00b7 41.3 MB scanned",
+        "result_summary": "5 chunks of 50/50 RRF candidates · top 03_Pricing_and_Volume_Tiers.pdf p.1 (0.8685) · 41.3 MB scanned",
         "latency_ms": 1941
       },
       {
@@ -1512,7 +1512,7 @@
           "solicitation_id": "solicitation_03",
           "element_types": null
         },
-        "result_summary": "5 chunks of 50/50 RRF candidates \u00b7 top 04_Pricing_Labor_Categories.pdf p.1 (0.9113) \u00b7 41.3 MB scanned",
+        "result_summary": "5 chunks of 50/50 RRF candidates · top 04_Pricing_Labor_Categories.pdf p.1 (0.9113) · 41.3 MB scanned",
         "latency_ms": 1894
       },
       {
@@ -1522,7 +1522,7 @@
           "solicitation_id": "solicitation_01",
           "section_or_clin_id": "CLIN-0004-AB"
         },
-        "result_summary": "governing: Amendment 0001 (effective 2026-03-15) \u00b7 06_Amendment_0001_Scope_Update.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+        "result_summary": "governing: Amendment 0001 (effective 2026-03-15) · 06_Amendment_0001_Scope_Update.pdf p.1 · 2 row(s) · 0.0 MB scanned",
         "latency_ms": 762
       },
       {
@@ -1532,7 +1532,7 @@
           "solicitation_id": "solicitation_02",
           "section_or_clin_id": "CLIN-1004"
         },
-        "result_summary": "governing: Amendment 0001 (effective 2026-03-20) \u00b7 05_Amendments_and_Addenda.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+        "result_summary": "governing: Amendment 0001 (effective 2026-03-20) · 05_Amendments_and_Addenda.pdf p.1 · 2 row(s) · 0.0 MB scanned",
         "latency_ms": 5694
       },
       {
@@ -1542,7 +1542,7 @@
           "solicitation_id": "solicitation_02",
           "section_or_clin_id": "CLIN-1002"
         },
-        "result_summary": "no amendment row names CLIN-1002 in solicitation_02 \u00b7 0.0 MB scanned",
+        "result_summary": "no amendment row names CLIN-1002 in solicitation_02 · 0.0 MB scanned",
         "latency_ms": 590
       },
       {
@@ -1552,7 +1552,7 @@
           "solicitation_id": "solicitation_03",
           "section_or_clin_id": "CLIN-2001"
         },
-        "result_summary": "governing: Amendment 0001 (effective 2026-03-25) \u00b7 05_Master_Services_Agreement_MSA.pdf p.1 \u00b7 2 row(s) \u00b7 0.0 MB scanned",
+        "result_summary": "governing: Amendment 0001 (effective 2026-03-25) · 05_Master_Services_Agreement_MSA.pdf p.1 · 2 row(s) · 0.0 MB scanned",
         "latency_ms": 622
       },
       {
@@ -1584,7 +1584,7 @@
             "solicitation_03_05_master_services_agreement_msa_p1_e2_multimodal"
           ]
         },
-        "result_summary": "27 claims checked \u00b7 1 unsupported ($1,800,000.00)",
+        "result_summary": "27 claims checked · 1 unsupported ($1,800,000.00)",
         "latency_ms": 1
       },
       {
@@ -1614,7 +1614,7 @@
             "solicitation_03_05_master_services_agreement_msa_p1_e2_multimodal"
           ]
         },
-        "result_summary": "29 claims checked \u00b7 0 unsupported",
+        "result_summary": "29 claims checked · 0 unsupported",
         "latency_ms": 1
       }
     ],
@@ -1658,7 +1658,7 @@
       {
         "stage": "agent_turn",
         "label": "ADK agent loop (tools)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T16:47:22.941Z",
         "duration_ms": 115190,
@@ -1726,7 +1726,7 @@
       {
         "stage": "synthesize",
         "label": "Final response (ADK agent)",
-        "service": "Google ADK \u00b7 Vertex AI \u00b7 Gemini 3.8 Flash",
+        "service": "Google ADK · Vertex AI · Gemini 3.8 Flash",
         "status": "completed",
         "started_at": "2026-10-22T16:49:18.132Z",
         "duration_ms": 0,

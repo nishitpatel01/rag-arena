@@ -39,7 +39,6 @@ RECOMMENDATION_PROFILE_IDS: tuple[str, ...] = (
 
 _GEMINI_SYNTH_FALLBACKS: tuple[str, ...] = (
     "gemini-4-neon",
-    "gemini-4-argon",
     "gemini-4-carbon",
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
@@ -54,7 +53,6 @@ _ANTHROPIC_JUDGE_FALLBACKS: tuple[str, ...] = (
 )
 _GEMINI_JUDGE_FALLBACKS: tuple[str, ...] = (
     "gemini-4-neon",
-    "gemini-4-argon",
     "gemini-4-carbon",
     "gemini-4-hydrogen",
     "gemini-3.8-flash",
@@ -157,11 +155,11 @@ RECOMMENDED_PROFILES: tuple[ModelPairRecommendation, ...] = (
     ModelPairRecommendation(
         profile_id=PROFILE_MULTIMODAL_AGENTIC,
         profile_label="Tables, Diagrams & ADK Math",
-        synthesis_model="gemini-4-argon",
+        synthesis_model="gemini-4-neon",
         judge_model="claude-opus-5-5",
         alt_judge_model="claude-sonnet-4-6",
         rationale=(
-            "Gemini 4 Argon ($2.00 / $10.00 per 1M) is the flagship multimodal and Google ADK agentic worker "
+            "Gemini 4 Neon ($3.00 / $15.00 per 1M) is the flagship multimodal and Google ADK agentic worker "
             "for tables, diagrams, and multi-hop arithmetic."
         ),
         judge_rationale=(
@@ -172,16 +170,16 @@ RECOMMENDED_PROFILES: tuple[ModelPairRecommendation, ...] = (
     ),
     ModelPairRecommendation(
         profile_id=PROFILE_ANTHROPIC_WORKER,
-        profile_label="Claude Bake-Off (Levels 1–7)",
+        profile_label="Claude Bake-Off (Levels 1–9)",
         synthesis_model="claude-sonnet-4-6",
-        judge_model="gemini-4-argon",
+        judge_model="gemini-4-neon",
         alt_judge_model="gemini-4-carbon",
         rationale=(
-            "Claude Sonnet 4.6 ($3.00 / $15.00 per 1M) benchmarks Anthropic synthesis on single-pass Levels 1–7 "
+            "Claude Sonnet 4.6 ($3.00 / $15.00 per 1M) benchmarks Anthropic synthesis on single-pass Levels 1–9 "
             "(or upgrade to Claude Opus 5.5)."
         ),
         judge_rationale=(
-            "Gemini 4 Argon provides independent cross-family Google evaluation so Claude never grades its own family."
+            "Gemini 4 Neon provides independent cross-family Google evaluation so Claude never grades its own family."
         ),
         cross_family=True,
         adk_compatible=False,
@@ -215,7 +213,7 @@ def _pick_synthesis(preferred: str, catalog: ModelCatalog | None, *, require_gem
             if spec.available and ROLE_SYNTHESIS in spec.roles and not spec.allowed_levels:
                 if not require_gemini or spec.provider == PROVIDER_VERTEX_GEMINI:
                     return spec.id
-    return "gemini-4-argon" if require_gemini else preferred
+    return "gemini-4-neon" if require_gemini else preferred
 
 
 def _pick_judge(
@@ -332,8 +330,8 @@ def recommend_model_pair(
     rationale = base.rationale
     if adk_required and profile_id == PROFILE_ANTHROPIC_WORKER:
         rationale = (
-            "Level 8 Google ADK requires a Vertex Gemini worker (Claude is judge-only on ADK); "
-            "switched to Gemini 4 Argon."
+            "Level 10 Google ADK requires a Vertex Gemini worker (Claude is judge-only on ADK); "
+            "switched to Gemini 4 Neon."
         )
     judge_rationale = base.judge_rationale
     if judge == VERTEX_GENAI_EVAL_MODEL_ID and base.judge_model != VERTEX_GENAI_EVAL_MODEL_ID:

@@ -132,6 +132,6 @@ def test_judge_node_service_and_region_come_from_judge_settings() -> None:
         assert judge.service == "Vertex AI · claude-opus-5-5"
         assert judge.region == "us-east5"
         assert JUDGE_SERVICE_PLACEHOLDER not in json.dumps(desc.to_dict())
-    other = ArenaSettings(demo_mode="replay", judge_provider="gemini", judge_model="gemini-4-argon-judge")
+    other = ArenaSettings(demo_mode="replay", judge_provider="gemini", judge_model="gemini-4-neon-judge")
     judge = next(n for n in get_architecture_descriptor("level1_naive", other).nodes if n.id == "judge")
-    assert judge.service == "Vertex AI · gemini-4-argon-judge"
+    assert judge.service == "Vertex AI · gemini-4-neon-judge"

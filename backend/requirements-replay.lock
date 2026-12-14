@@ -9,6 +9,7 @@ httpcore==1.0.9
 httpx==0.29.0
 idna==3.22
 pymupdf==1.28.2
+rag-composer==0.1.0
 requests==2.34.2
 starlette==1.10.0
 typing-extensions==4.16.0

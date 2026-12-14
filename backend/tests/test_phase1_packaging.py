@@ -70,6 +70,7 @@ def test_requirements_lock_prunes_dead_and_pymupdf_ml_bloat_and_pins_http2() -> 
 
     assert any(line.startswith("h2==") for line in lines), "h2== must be locked for HTTP/2 pooling"
     assert any(line.startswith("starlette==") for line in lines), "starlette== must be locked"
+    assert any(line.startswith("rag-composer==") for line in lines), "rag-composer== must be locked"
     assert "google-adk==2.12.0" in lines, "google-adk==2.12.0 pin must be preserved"
     assert pkgs.get("pymupdf", "").startswith("1."), f"pymupdf must stay on 1.x, got {pkgs.get('pymupdf')!r}"
 
@@ -94,6 +95,7 @@ def test_requirements_txt_and_dev_txt_separate_runtime_from_test_deps() -> None:
     for required in (
         "starlette",
         "uvicorn",
+        "rag-composer",
         "google-genai",
         "google-adk",
         "google-cloud-bigquery",
@@ -123,6 +125,7 @@ def test_requirements_replay_lock_is_minimal_and_excludes_live_sdks() -> None:
 
     assert any(line.startswith("starlette==") for line in lines)
     assert any(line.startswith("uvicorn==") for line in lines)
+    assert any(line.startswith("rag-composer==") for line in lines)
     assert any(line.startswith("pymupdf==1.") for line in lines)
     # Replay app.main currently imports httpx (uploads/evaluation modules) and requests (app.core.auth) at module load.
     assert "httpx" in pkgs and "requests" in pkgs
@@ -161,7 +164,7 @@ def test_pyproject_toml_matches_pruned_runtime_and_optional_groups() -> None:
         "pytest-asyncio",
     ):
         assert removed not in dep_names, f"{removed} must not be in pyproject.toml dependencies"
-    for required in ("starlette", "h2", "google-adk", "pymupdf", "google-auth", "psycopg"):
+    for required in ("starlette", "rag-composer", "h2", "google-adk", "pymupdf", "google-auth", "psycopg"):
         assert required in dep_names, f"{required} missing from pyproject.toml dependencies"
     assert "google-adk>=2.12.0,<3" in deps
     assert "pymupdf>=1.24.0,<2" in deps
@@ -174,6 +177,7 @@ def test_pyproject_toml_matches_pruned_runtime_and_optional_groups() -> None:
     assert any(d.startswith("pytest-asyncio>=") for d in optional["dev"])
     assert any(d.startswith("starlette") for d in optional["replay"])
     assert any(d.startswith("uvicorn") for d in optional["replay"])
+    assert any(d.startswith("rag-composer") for d in optional["replay"])
     assert any(d.startswith("pymupdf") and "<2" in d for d in optional["replay"])
 
 
@@ -196,6 +200,7 @@ def test_dockerfile_defines_replay_and_live_stages_with_selective_compileall_and
         assert "python -m compileall -q" in body, f"{name} must precompile selective bytecode"
         for target in (
             "backend/app",
+            "/usr/local/lib/python3.12/site-packages/rag_composer",
             "/usr/local/lib/python3.12/site-packages/starlette",
             "/usr/local/lib/python3.12/site-packages/uvicorn",
             "/usr/local/lib/python3.12/site-packages/anyio",

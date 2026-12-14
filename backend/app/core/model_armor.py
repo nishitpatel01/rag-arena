@@ -25,6 +25,7 @@ from typing import Any, Callable
 import httpx
 
 from app.core.config import ArenaSettings
+from app.core.http_client import pooled_request
 
 MODEL_ARMOR_SERVICE_LABEL = "Google Cloud Model Armor"
 MODEL_ARMOR_PRICING_SOURCE = "https://cloud.google.com/security-command-center/pricing#model-armor"
@@ -468,7 +469,7 @@ class ModelArmorClient:
             return self._send(method, url, json=body, headers=self.headers(), timeout=timeout)
         if method == "POST" and self._post is not None:
             return self._post(url, json=body, headers=self.headers(), timeout=timeout)
-        return httpx.request(method, url, json=body, headers=self.headers(), timeout=timeout)
+        return pooled_request(method, url, json=body, headers=self.headers(), timeout=timeout)
 
     def _http_error(self, response: httpx.Response) -> ModelArmorHTTPError:
         redacted = redact_model_armor_text(

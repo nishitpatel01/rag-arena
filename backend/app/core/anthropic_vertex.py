@@ -15,6 +15,8 @@ from typing import Any, Callable
 
 import httpx
 
+from app.core.http_client import pooled_post
+
 ANTHROPIC_VERTEX_VERSION = "vertex-2023-10-16"
 RETRYABLE_STATUS: frozenset[int] = frozenset({429, 500, 503})
 MAX_ATTEMPTS = 3
@@ -100,7 +102,7 @@ class AnthropicVertexClient:
 
     def _post_once(self, body: dict[str, Any], timeout: float) -> httpx.Response:
         headers = {"Authorization": f"Bearer {self._token_provider()}", "Content-Type": "application/json; charset=utf-8"}
-        return httpx.post(self.endpoint_url, headers=headers, json=body, timeout=httpx.Timeout(timeout))
+        return pooled_post(self.endpoint_url, headers=headers, json=body, timeout=httpx.Timeout(timeout))
 
     def _http_error(self, response: httpx.Response) -> RawPredictHTTPError:
         text = redact_project(response.text[:_MAX_ERROR_BODY_CHARS], self.project_id)

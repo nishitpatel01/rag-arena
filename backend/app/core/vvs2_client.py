@@ -24,6 +24,7 @@ import httpx
 from app.core.acl import allowed_groups_for_doc
 from app.core.config import ArenaSettings
 from app.core.gcp_clients import get_access_token
+from app.core.http_client import pooled_request
 from app.recording.redaction import redact_text, redaction_tokens
 
 VVS2_HOST = "https://vectorsearch.googleapis.com"
@@ -342,7 +343,7 @@ def batch_search_body(
 
 
 def _default_transport(method: str, url: str, headers: dict[str, str], body: bytes | None, timeout: float) -> tuple[int, bytes]:
-    resp = httpx.request(method, url, headers=headers, content=body, timeout=timeout)
+    resp = pooled_request(method, url, headers=headers, content=body, timeout=timeout)
     return resp.status_code, resp.content
 
 

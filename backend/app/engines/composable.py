@@ -8,9 +8,10 @@ as Levels 1–6 (``StageEmitter``, zero local fallbacks, exact published Vertex/
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import replace
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.core import gcp_clients
 from app.core.acl import (
@@ -45,74 +46,30 @@ from app.core.pipeline_spec import (
     validate_pipeline_models,
 )
 from app.core.pricing import cost_from_usage, rank_billed_counts, rank_cost_usd, vais_query_cost_usd
-from app.core.rag_engine_client import VertexRagClient
-from app.core.ranking import RankingClient
 from app.core.telemetry import BaseStageEmitter, StageEmitter
-from app.core.vertex_search import DiscoveryEngineClient
-from app.engines.agent_ledger import AgentLedger
-from app.engines.agent_runtime import (
-    MODEL_CALL_ATTEMPTS,
-    AgentLimits,
-    AgentOutcome,
-    agent_instruction_for_tools,
-    build_agent,
-    ensure_agent_model,
-    run_agent,
-)
-from app.engines.agent_tools import ToolDeps, build_tools
-from app.engines.alloydb_scann import LAYOUT_SOURCE as ALLOYDB_LAYOUT_SOURCE, AlloyDBScaNNEngine
 from app.engines.base import BaseRAGEngine
-from app.engines.bigquery_graphrag import LAYOUT_SOURCE as GRAPHRAG_LAYOUT_SOURCE, BigQueryGraphRAGEngine
-from app.engines.cloudsql_pgvector import LAYOUT_SOURCE as CLOUDSQL_LAYOUT_SOURCE, CloudSQLPgVectorEngine
-from app.engines.common_stages import embed_query_stage, synthesize_stage
-from app.engines.level1_naive import _row_bbox, _run_vector_search_job, build_vector_search_sql
-from app.engines.level2_hybrid import (
-    ACRONYM_EXPANSIONS,
-    RANKING_SERVICE,
-    RRF_K,
-    HybridCandidate,
-    PreparedQuery,
-    RerankedCandidate,
-    _index_usage,
-    apply_rank_scores,
-    build_rank_records,
-    build_ranking_client,
-    prepare_query,
-    row_to_candidate,
-    run_hybrid_query_job,
-)
-from app.engines.level3_multimodal import (
-    ELEMENT_INTENT_KEYWORDS,
-    L3_INSTRUCTION,
-    L3PreparedQuery,
-    MultimodalSearch,
-    build_authority_context,
-    candidate_summary,
-    prepare_l3_query,
-)
-from app.engines.level4_agentic import (
-    DEADLINE_MARGIN_SECONDS,
-    FINAL_ANSWER_SOURCE,
-    MAX_JUDGE_CHUNKS,
-    ResolvedCitations,
-    _layout_source,
-    _tool_calls_by_name,
-    final_answer_check,
-    resolve_citations,
-    user_message,
-    verification_summary,
-)
-from app.engines.managed_vertex import ManagedVertexSearchEngine, is_upload_scope
-from app.engines.rag_engine import LAYOUT_SOURCE as RAG_ENGINE_LAYOUT_SOURCE, RagEngine, hits_to_chunks
 from app.engines.replay_engine import ReplayRAGEngine, ReplayUnavailableError
-from app.engines.vais_search import LAYOUT_SOURCE as VAIS_LAYOUT_SOURCE, segment_chunks
-from app.engines.vertex_vector_v2 import LAYOUT_SOURCE as VVS2_LAYOUT_SOURCE, VertexVectorSearchV2Engine
-from app.ingestion.bq_indexer import build_hybrid_rrf_sql, build_lexical_search_sql, build_lexical_terms
-from app.ingestion.uploads import check_workspace_id
+
+if TYPE_CHECKING:
+    from app.core.rag_engine_client import VertexRagClient
+    from app.core.ranking import RankingClient
+    from app.core.vertex_search import DiscoveryEngineClient
+    from app.engines.agent_runtime import AgentOutcome
+    from app.engines.level2_hybrid import HybridCandidate, RerankedCandidate
+    from app.engines.level3_multimodal import L3PreparedQuery, MultimodalSearch
+    from app.engines.level4_agentic import ResolvedCitations
 
 _MAX_CONTEXT_CHUNK_CHARS = 2400
 _MAX_CANDIDATES_IN_PAYLOAD = 20
 _EMBEDDING_PREVIEW_DIMS = 4
+_MODEL_ARMOR_MAX_CONCURRENCY = 3
+
+
+def build_agent(*args: Any, **kwargs: Any) -> Any:
+    """Lazy delegate to ``app.engines.agent_runtime.build_agent`` (preserves module-level patch target)."""
+    from app.engines.agent_runtime import build_agent as _build_agent
+
+    return _build_agent(*args, **kwargs)
 
 
 class _AdkChunkBlockedError(RuntimeError):
@@ -138,6 +95,8 @@ def run_lexical_query_job(
     """Execute a parameterized BigQuery SEARCH() + exact-term query in a worker thread."""
     from google.cloud import bigquery
 
+    from app.engines.level2_hybrid import _index_usage
+
     params: list[Any] = [
         bigquery.ScalarQueryParameter("lexical_query", "STRING", " ".join(lexical_terms)),
         bigquery.ArrayQueryParameter("lexical_terms", "STRING", list(lexical_terms)),
@@ -159,6 +118,9 @@ def run_lexical_query_job(
 
 
 def _row_to_bq_candidate(row: Any, rank: int, tier_profile: str, mode: str) -> HybridCandidate:
+    from app.engines.level1_naive import _row_bbox
+    from app.engines.level2_hybrid import HybridCandidate, row_to_candidate
+
     if mode == "hybrid_rrf":
         base = row_to_candidate(row, rank, tier_profile=tier_profile)
         chunk = replace(
@@ -200,6 +162,8 @@ def _row_to_bq_candidate(row: Any, rank: int, tier_profile: str, mode: str) -> H
 
 
 def _chunks_to_candidates(chunks: list[DocumentChunk]) -> list[HybridCandidate]:
+    from app.engines.level2_hybrid import HybridCandidate
+
     return [
         HybridCandidate(
             chunk=ch,
@@ -276,6 +240,8 @@ class ComposableRAGEngine(BaseRAGEngine):
             self.settings, self.settings.gemini_fast_model
         )
         if spec.slots.reasoning_mode == "adk_agent":
+            from app.engines.agent_runtime import ensure_agent_model
+
             ensure_agent_model(self.synthesis_model)
         self._ranking_client = ranking_client
         self._vais_client = vais_client
@@ -352,36 +318,53 @@ class ComposableRAGEngine(BaseRAGEngine):
                 )
                 return True, answer, model_armor_cost_usd(tokens)
 
-            for chunk in chunks:
-                chunk_verdict = await self.blocking(
-                    client.sanitize_user_prompt, chunk.content[:MAX_SANITIZE_TEXT_CHARS]
-                )
-                tokens += chunk_verdict.tokens_screened
-                latency_ms += chunk_verdict.duration_ms
-                calls += 1
-                if chunk_verdict.matched:
-                    filters = list(chunk_verdict.matched_filters)
-                    ctx.payload = {
-                        **model_armor_pricing_summary(tokens),
-                        "service_used": MODEL_ARMOR_SERVICE_LABEL,
-                        "match_state": "MATCH_FOUND",
-                        "blocked": True,
-                        "blocked_target": "retrieved_chunk",
-                        "blocked_chunk_id": chunk.chunk_id,
-                        "blocked_doc_name": chunk.doc_name,
-                        "matched_filters": filters,
-                        "prompt_verdict": prompt_verdict.summary_dict(),
-                        "chunk_verdict": chunk_verdict.summary_dict(),
-                        "chunks_screened": calls - 1,
-                        "calls": calls,
-                        "latency_ms": max(0, latency_ms),
-                    }
-                    answer = (
-                        "Synthesis halted by Google Cloud Model Armor before LLM invocation "
-                        f"(filterMatchState=MATCH_FOUND; target=retrieved_chunk; chunk_id={chunk.chunk_id}; "
-                        f"doc={chunk.doc_name}; matched_filters={', '.join(filters)})."
-                    )
-                    return True, answer, model_armor_cost_usd(tokens)
+            chunks_screened = 0
+            if chunks:
+                sem = asyncio.Semaphore(_MODEL_ARMOR_MAX_CONCURRENCY)
+
+                async def _screen_one(chunk: DocumentChunk) -> Any:
+                    async with sem:
+                        return await self.blocking(
+                            client.sanitize_user_prompt, chunk.content[:MAX_SANITIZE_TEXT_CHARS]
+                        )
+
+                for wave_start in range(0, len(chunks), _MODEL_ARMOR_MAX_CONCURRENCY):
+                    wave = chunks[wave_start : wave_start + _MODEL_ARMOR_MAX_CONCURRENCY]
+                    wave_t0 = time.perf_counter()
+                    if len(wave) == 1:
+                        wave_verdicts = [await _screen_one(wave[0])]
+                    else:
+                        wave_verdicts = list(await asyncio.gather(*(_screen_one(c) for c in wave)))
+                    wave_wall_ms = max(0, int((time.perf_counter() - wave_t0) * 1000))
+                    wave_reported_ms = max((v.duration_ms for v in wave_verdicts), default=0)
+                    latency_ms += max(wave_wall_ms, wave_reported_ms)
+                    tokens += sum(v.tokens_screened for v in wave_verdicts)
+                    calls += len(wave_verdicts)
+                    chunks_screened += len(wave_verdicts)
+                    for chunk, chunk_verdict in zip(wave, wave_verdicts):
+                        if chunk_verdict.matched:
+                            filters = list(chunk_verdict.matched_filters)
+                            ctx.payload = {
+                                **model_armor_pricing_summary(tokens),
+                                "service_used": MODEL_ARMOR_SERVICE_LABEL,
+                                "match_state": "MATCH_FOUND",
+                                "blocked": True,
+                                "blocked_target": "retrieved_chunk",
+                                "blocked_chunk_id": chunk.chunk_id,
+                                "blocked_doc_name": chunk.doc_name,
+                                "matched_filters": filters,
+                                "prompt_verdict": prompt_verdict.summary_dict(),
+                                "chunk_verdict": chunk_verdict.summary_dict(),
+                                "chunks_screened": chunks_screened,
+                                "calls": calls,
+                                "latency_ms": max(0, latency_ms),
+                            }
+                            answer = (
+                                "Synthesis halted by Google Cloud Model Armor before LLM invocation "
+                                f"(filterMatchState=MATCH_FOUND; target=retrieved_chunk; chunk_id={chunk.chunk_id}; "
+                                f"doc={chunk.doc_name}; matched_filters={', '.join(filters)})."
+                            )
+                            return True, answer, model_armor_cost_usd(tokens)
 
             ctx.payload = {
                 **model_armor_pricing_summary(tokens),
@@ -390,7 +373,7 @@ class ComposableRAGEngine(BaseRAGEngine):
                 "blocked": False,
                 "matched_filters": [],
                 "prompt_verdict": prompt_verdict.summary_dict(),
-                "chunks_screened": len(chunks),
+                "chunks_screened": chunks_screened,
                 "calls": calls,
                 "latency_ms": max(0, latency_ms),
             }
@@ -511,6 +494,9 @@ class ComposableRAGEngine(BaseRAGEngine):
         return "embedding_multimodal" if self.spec.index_profile in ("multimodal", "bigquery_graphrag") else "embedding"
 
     def _transform_query_local(self, query: str) -> tuple[str, str, L3PreparedQuery]:
+        from app.engines.level2_hybrid import PreparedQuery
+        from app.engines.level3_multimodal import L3PreparedQuery, prepare_l3_query
+
         l3 = prepare_l3_query(query)
         mode = self.spec.slots.query_transform
         if mode == "none":
@@ -530,13 +516,19 @@ class ComposableRAGEngine(BaseRAGEngine):
         }[mode]
         req: dict[str, Any] = {"query": query, "query_transform": mode}
         if mode != "none":
+            from app.engines.level2_hybrid import ACRONYM_EXPANSIONS
+
             req["acronym_map"] = [{"term": t, "expansion": e} for t, e in ACRONYM_EXPANSIONS]
         if mode == "acronym_plus_intent":
+            from app.engines.level3_multimodal import ELEMENT_INTENT_KEYWORDS
+
             req["intent_keywords"] = {i: list(w) for i, w in ELEMENT_INTENT_KEYWORDS}
         async with self.stage(emitter, "query_prep", label=label, service="Engine (local)", request=req) as ctx:
             prepared, original, l3 = self._transform_query_local(query)
             payload = l3.payload() if mode == "acronym_plus_intent" else l3.base.payload()
             if self.spec.slots.reasoning_mode == "adk_agent":
+                from app.engines.level4_agentic import user_message
+
                 payload = {**payload, "handed_to_agent": user_message(l3, upload_scope=upload_scope)}
             ctx.payload = payload
         return prepared, original, l3
@@ -563,12 +555,18 @@ class ComposableRAGEngine(BaseRAGEngine):
             "multimodal": "level3_multimodal",
             "bigquery_graphrag": "bigquery_graphrag",
         }.get(self.spec.index_profile, "level2_hybrid")
+        from app.engines.level3_multimodal import candidate_summary
+
         vector: list[float] = []
         emb_tokens = 0
         if mode in ("vector_cosine", "hybrid_rrf"):
+            from app.engines.common_stages import embed_query_stage
+
             vector, emb_tokens = await embed_query_stage(self, prepared, genai_client, emitter, model=self._embed_model)
 
         if mode == "vector_cosine":
+            from app.engines.level1_naive import _run_vector_search_job, build_vector_search_sql
+
             sql = build_vector_search_sql(
                 self.settings.gcp_project_id, self.settings.bq_dataset, self.settings.bq_table,
                 top_k=cand_k, include_solicitation_filter=bool(sol_filter),
@@ -601,6 +599,8 @@ class ComposableRAGEngine(BaseRAGEngine):
                     **({**acl_stage_metadata(acl_level, caller_access), "acl_access_denied": len(cands) == 0} if restricted else {}),
                 }
             return cands, emb_tokens
+
+        from app.ingestion.bq_indexer import build_hybrid_rrf_sql, build_lexical_search_sql, build_lexical_terms
 
         terms = build_lexical_terms(original)
         if mode == "lexical_bm25":
@@ -635,6 +635,8 @@ class ComposableRAGEngine(BaseRAGEngine):
                     **({**acl_stage_metadata(acl_level, caller_access), "acl_access_denied": len(cands) == 0} if restricted else {}),
                 }
             return cands, 0
+
+        from app.engines.level2_hybrid import RRF_K, run_hybrid_query_job
 
         leg_k = max(cand_k, 50)
         sql = build_hybrid_rrf_sql(
@@ -675,6 +677,13 @@ class ComposableRAGEngine(BaseRAGEngine):
         return cands, emb_tokens
 
     async def _rerank(self, query: str, candidates: list[HybridCandidate], emitter: StageEmitter) -> list[RerankedCandidate]:
+        from app.engines.level2_hybrid import (
+            RANKING_SERVICE,
+            apply_rank_scores,
+            build_rank_records,
+            build_ranking_client,
+        )
+
         client = self._ranking_client or build_ranking_client(self.settings)
         records = build_rank_records(candidates)
         top_n = len(records)
@@ -699,7 +708,11 @@ class ComposableRAGEngine(BaseRAGEngine):
     async def _synthesize_chunks(
         self, query: str, chunks: list[DocumentChunk], emitter: StageEmitter, emb_tokens: int
     ) -> tuple[str, TokenUsage]:
+        from app.engines.common_stages import synthesize_stage
+
         if self.spec.slots.context_order == "authority_amendment_first":
+            from app.engines.level3_multimodal import L3_INSTRUCTION, build_authority_context
+
             context_block, headers, mix = build_authority_context(chunks)
             return await synthesize_stage(
                 self, self.synthesis_model, query, context_block, len(chunks), emitter, emb_tokens,
@@ -766,11 +779,18 @@ class ComposableRAGEngine(BaseRAGEngine):
         *,
         caller_access: CallerAccessContext | None = None,
     ) -> EngineResult:
+        from app.engines.common_stages import embed_query_stage
+
         slots = self.spec.slots
         dense_only = slots.retrieval_mode == "vector_cosine"
         genai_client = gcp_clients.get_genai_client(self.settings)
         vector, emb_tokens = await embed_query_stage(self, prepared, genai_client, emitter, model=self._embed_model)
         if self.spec.index_profile == "cloudsql_pgvector":
+            from app.engines.cloudsql_pgvector import (
+                LAYOUT_SOURCE as CLOUDSQL_LAYOUT_SOURCE,
+                CloudSQLPgVectorEngine,
+            )
+
             helper_csql = CloudSQLPgVectorEngine(
                 settings=self.settings,
                 synthesis_model=self.synthesis_model,
@@ -788,6 +808,11 @@ class ComposableRAGEngine(BaseRAGEngine):
             )
             layout = CLOUDSQL_LAYOUT_SOURCE
         elif self.spec.index_profile == "alloydb_scann":
+            from app.engines.alloydb_scann import (
+                LAYOUT_SOURCE as ALLOYDB_LAYOUT_SOURCE,
+                AlloyDBScaNNEngine,
+            )
+
             helper_alloy = AlloyDBScaNNEngine(
                 settings=self.settings,
                 synthesis_model=self.synthesis_model,
@@ -805,6 +830,11 @@ class ComposableRAGEngine(BaseRAGEngine):
             )
             layout = ALLOYDB_LAYOUT_SOURCE
         else:
+            from app.engines.vertex_vector_v2 import (
+                LAYOUT_SOURCE as VVS2_LAYOUT_SOURCE,
+                VertexVectorSearchV2Engine,
+            )
+
             helper_vvs = VertexVectorSearchV2Engine(
                 settings=self.settings,
                 synthesis_model=self.synthesis_model,
@@ -859,8 +889,13 @@ class ComposableRAGEngine(BaseRAGEngine):
         *,
         caller_access: CallerAccessContext | None = None,
     ) -> EngineResult:
+        from app.engines.level2_hybrid import PreparedQuery
+
         slots = self.spec.slots
         if self.spec.index_profile == "vertex_ai_search":
+            from app.engines.managed_vertex import ManagedVertexSearchEngine, is_upload_scope
+            from app.engines.vais_search import LAYOUT_SOURCE as VAIS_LAYOUT_SOURCE, segment_chunks
+
             is_upload_scope(sol_filter)
             cfg = replace(self.settings, vais_page_size=slots.candidate_k, vais_summary_result_count=slots.top_k)
             helper = ManagedVertexSearchEngine(settings=cfg, synthesis_model=self.synthesis_model, client=self._vais_client)
@@ -896,6 +931,12 @@ class ComposableRAGEngine(BaseRAGEngine):
                         "Vertex AI RAG Engine enforces IAM at the RagCorpus boundary, not per-document chunk ACLs "
                         f"(cannot safely restrict persona '{caller_access.persona_id}' inside a shared corpus)."
                     )
+            from app.engines.rag_engine import (
+                LAYOUT_SOURCE as RAG_ENGINE_LAYOUT_SOURCE,
+                RagEngine,
+                hits_to_chunks,
+            )
+
             cfg = replace(self.settings, rag_engine_top_k=slots.candidate_k)
             helper_rag = RagEngine(settings=cfg, synthesis_model=self.synthesis_model, client=self._rag_client)
             hits, res, file_ids, corpus_label = await helper_rag._retrieve(
@@ -949,6 +990,8 @@ class ComposableRAGEngine(BaseRAGEngine):
         caller_access: CallerAccessContext | None = None,
     ) -> MultimodalSearch:
         """Retriever entrypoint used by ADK ``search_procurement_corpus`` across ALL index profiles & reranker slots."""
+        from app.engines.level3_multimodal import MultimodalSearch
+
         prepared, original, _ = self._transform_query_local(query)
         profile = self.spec.index_profile
         slots = self.spec.slots
@@ -958,6 +1001,8 @@ class ComposableRAGEngine(BaseRAGEngine):
                 prepared, original, solicitation_filter, genai_client, bq_client, emitter, caller_access=caller_access
             )
             if profile == "bigquery_graphrag":
+                from app.engines.bigquery_graphrag import BigQueryGraphRAGEngine
+
                 graph_helper = BigQueryGraphRAGEngine(
                     settings=self.settings,
                     synthesis_model=self.synthesis_model,
@@ -973,9 +1018,13 @@ class ComposableRAGEngine(BaseRAGEngine):
                     max_total=slots.candidate_k,
                 )
         elif profile in SCANN_INDEX_PROFILES:
+            from app.engines.common_stages import embed_query_stage
+
             dense_only = slots.retrieval_mode == "vector_cosine"
             vector, emb_tokens = await embed_query_stage(self, prepared, genai_client, emitter, model=self._embed_model)
             if profile == "cloudsql_pgvector":
+                from app.engines.cloudsql_pgvector import CloudSQLPgVectorEngine
+
                 helper_csql = CloudSQLPgVectorEngine(
                     settings=self.settings,
                     synthesis_model=self.synthesis_model,
@@ -987,6 +1036,8 @@ class ComposableRAGEngine(BaseRAGEngine):
                     candidate_k=slots.candidate_k, caller_access=caller_access, dense_only=dense_only,
                 )
             elif profile == "alloydb_scann":
+                from app.engines.alloydb_scann import AlloyDBScaNNEngine
+
                 helper_alloy = AlloyDBScaNNEngine(
                     settings=self.settings,
                     synthesis_model=self.synthesis_model,
@@ -998,6 +1049,8 @@ class ComposableRAGEngine(BaseRAGEngine):
                     candidate_k=slots.candidate_k, caller_access=caller_access, dense_only=dense_only,
                 )
             else:
+                from app.engines.vertex_vector_v2 import VertexVectorSearchV2Engine
+
                 helper_vvs = VertexVectorSearchV2Engine(
                     settings=self.settings,
                     synthesis_model=self.synthesis_model,
@@ -1009,6 +1062,10 @@ class ComposableRAGEngine(BaseRAGEngine):
                     candidate_k=slots.candidate_k, caller_access=caller_access, dense_only=dense_only,
                 )
         elif profile == "vertex_ai_search":
+            from app.engines.level2_hybrid import PreparedQuery
+            from app.engines.managed_vertex import ManagedVertexSearchEngine
+            from app.engines.vais_search import segment_chunks
+
             vais_scope = solicitation_filter if (solicitation_filter and solicitation_filter.startswith("upl_")) else None
             cfg = replace(self.settings, vais_page_size=slots.candidate_k, vais_summary_result_count=slots.top_k)
             helper_vais = ManagedVertexSearchEngine(settings=cfg, synthesis_model=self.synthesis_model, client=self._vais_client)
@@ -1017,6 +1074,9 @@ class ComposableRAGEngine(BaseRAGEngine):
             )
             cands = _chunks_to_candidates(segment_chunks(outcome.hits))
         else:  # rag_engine
+            from app.engines.level2_hybrid import PreparedQuery
+            from app.engines.rag_engine import RagEngine, hits_to_chunks
+
             if caller_access is not None and caller_access.is_restricted:
                 raise AclEnforcementUnsupportedError(
                     "Vertex AI RAG Engine enforces IAM at the RagCorpus boundary, not per-document chunk ACLs "
@@ -1040,15 +1100,26 @@ class ComposableRAGEngine(BaseRAGEngine):
             billed = 0
         if self._adk_screen_chunks and top:
             armor_client = self._resolve_model_armor_client()
-            for chunk in top:
-                verdict = await self.blocking(
-                    armor_client.sanitize_user_prompt, chunk.content[:MAX_SANITIZE_TEXT_CHARS]
-                )
-                self._adk_screened_tokens += verdict.tokens_screened
-                if verdict.matched:
-                    raise _AdkChunkBlockedError(
-                        chunk, verdict.matched_filters, self._adk_screened_tokens, verdict.duration_ms
+            sem = asyncio.Semaphore(_MODEL_ARMOR_MAX_CONCURRENCY)
+
+            async def _screen_adk_chunk(chunk: DocumentChunk) -> Any:
+                async with sem:
+                    return await self.blocking(
+                        armor_client.sanitize_user_prompt, chunk.content[:MAX_SANITIZE_TEXT_CHARS]
                     )
+
+            for wave_start in range(0, len(top), _MODEL_ARMOR_MAX_CONCURRENCY):
+                wave = top[wave_start : wave_start + _MODEL_ARMOR_MAX_CONCURRENCY]
+                if len(wave) == 1:
+                    wave_verdicts = [await _screen_adk_chunk(wave[0])]
+                else:
+                    wave_verdicts = list(await asyncio.gather(*(_screen_adk_chunk(c) for c in wave)))
+                self._adk_screened_tokens += sum(v.tokens_screened for v in wave_verdicts)
+                for chunk, verdict in zip(wave, wave_verdicts):
+                    if verdict.matched:
+                        raise _AdkChunkBlockedError(
+                            chunk, verdict.matched_filters, self._adk_screened_tokens, verdict.duration_ms
+                        )
         return MultimodalSearch(
             chunks=top, candidates=len(cands), filtered_candidates=len(kept),
             embedding_tokens=emb_tokens, rank_billed_counts=billed, stage_records=self.stage_log_of(emitter),
@@ -1063,10 +1134,32 @@ class ComposableRAGEngine(BaseRAGEngine):
         *,
         caller_access: CallerAccessContext | None = None,
     ) -> EngineResult:
+        from app.engines.agent_ledger import AgentLedger
+        from app.engines.agent_runtime import (
+            MODEL_CALL_ATTEMPTS,
+            AgentLimits,
+            agent_instruction_for_tools,
+            run_agent,
+        )
+        from app.engines.agent_tools import ToolDeps, build_tools
+        from app.engines.level4_agentic import (
+            DEADLINE_MARGIN_SECONDS,
+            FINAL_ANSWER_SOURCE,
+            MAX_JUDGE_CHUNKS,
+            _layout_source,
+            _tool_calls_by_name,
+            final_answer_check,
+            resolve_citations,
+            user_message,
+            verification_summary,
+        )
+
         upload_scope: str | None = None
         if sol_filter:
             if not sol_filter.startswith("upl_"):
                 raise ValueError("ADK agent chooses corpus solicitation filters itself; solicitation_filter is only for upl_* workspaces")
+            from app.ingestion.uploads import check_workspace_id
+
             upload_scope = check_workspace_id(sol_filter)
         deadline = time.monotonic() + self.settings.query_timeout_seconds - DEADLINE_MARGIN_SECONDS
         _, _, l3 = await self._run_query_prep(cleaned, emitter, upload_scope=upload_scope)
@@ -1288,7 +1381,14 @@ class ComposableRAGEngine(BaseRAGEngine):
         cands, emb_tokens = await self._retrieve_bq(
             prepared, original, solicitation_filter, genai_client, bq_client, emitter, caller_access=caller_access
         )
+        acl_zero_layout = "pymupdf"
         if self.spec.index_profile == "bigquery_graphrag":
+            from app.engines.bigquery_graphrag import (
+                LAYOUT_SOURCE as GRAPHRAG_LAYOUT_SOURCE,
+                BigQueryGraphRAGEngine,
+            )
+
+            acl_zero_layout = GRAPHRAG_LAYOUT_SOURCE
             graph_helper = BigQueryGraphRAGEngine(
                 settings=self.settings,
                 synthesis_model=self.synthesis_model,
@@ -1306,7 +1406,7 @@ class ComposableRAGEngine(BaseRAGEngine):
         if not cands and caller_access is not None and caller_access.is_restricted:
             return await self._acl_zero_result(
                 cleaned=cleaned, caller_access=caller_access, emb_tokens=emb_tokens,
-                base_cost=0.0, layout=GRAPHRAG_LAYOUT_SOURCE if self.spec.index_profile == "bigquery_graphrag" else "pymupdf",
+                base_cost=0.0, layout=acl_zero_layout,
                 start=start, emitter=emitter,
             )
         rank_cost = 0.0

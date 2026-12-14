@@ -12,9 +12,11 @@ Billed at the underlying Vertex AI Gemini Flash autorater token rate ($0 platfor
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import math
 import re
+import threading
 import time
 from typing import Any, Callable
 
@@ -29,6 +31,7 @@ from app.core.anthropic_vertex import (
 )
 from app.core.config import ArenaSettings
 from app.core.gcp_clients import get_access_token
+from app.core.http_client import pooled_post
 from app.core.models import EvalMetrics
 from app.core.models_catalog import (
     PROVIDER_VERTEX_GENAI_EVAL,
@@ -64,6 +67,10 @@ class JudgeResponseError(ValueError):
 
 class JudgeHTTPError(RawPredictHTTPError):
     """Raised when the judge or evaluation endpoint answers with a non-2xx status (after bounded retries)."""
+
+
+class _MetricCancelledError(Exception):
+    """Internal signal that a sibling metric already failed fatally and cancelled this worker."""
 
 
 @dataclass(frozen=True)
@@ -277,11 +284,20 @@ class VertexEvalClient:
             "Authorization": f"Bearer {self._token_provider()}",
             "Content-Type": "application/json; charset=utf-8",
         }
-        return httpx.post(self.endpoint_url, headers=headers, json=body, timeout=httpx.Timeout(timeout))
+        return pooled_post(self.endpoint_url, headers=headers, json=body, timeout=httpx.Timeout(timeout))
 
-    def _post_with_retries(self, metric_name: str, body: dict[str, Any], deadline: float) -> tuple[dict[str, Any], int]:
+    def _post_with_retries(
+        self,
+        metric_name: str,
+        body: dict[str, Any],
+        deadline: float,
+        *,
+        cancel_event: threading.Event | None = None,
+    ) -> tuple[dict[str, Any], int]:
         last_error: Exception | None = None
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            if cancel_event is not None and cancel_event.is_set():
+                raise _MetricCancelledError(metric_name)
             remaining = deadline - self._clock()
             if remaining < _MIN_ATTEMPT_SECONDS:
                 break
@@ -306,7 +322,21 @@ class VertexEvalClient:
                 if response.status_code not in RETRYABLE_STATUS:
                     raise last_error
             if attempt < MAX_ATTEMPTS:
-                self._sleep(BACKOFF_BASE_SECONDS * (2 ** (attempt - 1)))
+                delay = BACKOFF_BASE_SECONDS * (2 ** (attempt - 1))
+                if cancel_event is not None:
+                    if cancel_event.is_set():
+                        raise _MetricCancelledError(metric_name)
+                    if self._sleep is time.sleep:
+                        if cancel_event.wait(delay):
+                            raise _MetricCancelledError(metric_name)
+                    else:
+                        self._sleep(delay)
+                        if cancel_event.is_set():
+                            raise _MetricCancelledError(metric_name)
+                else:
+                    self._sleep(delay)
+        if cancel_event is not None and cancel_event.is_set():
+            raise _MetricCancelledError(metric_name)
         if last_error is None:
             raise TimeoutError(f"evaluateInstances budget ({self._budget:.0f} s) exhausted before completing {metric_name}")
         raise last_error
@@ -337,21 +367,52 @@ class VertexEvalClient:
             ),
             "FULFILLMENT": ("fulfillmentResult", "fulfillment_result", "Context Fulfillment"),
         }
+        cancel_event = threading.Event()
+
+        def _evaluate_one(metric_name: str) -> tuple[float, str, int, int, int]:
+            body = requests[metric_name]
+            try:
+                doc, attempts = self._post_with_retries(metric_name, body, deadline, cancel_event=cancel_event)
+                camel_key, snake_key, label = key_map[metric_name]
+                norm_score, explanation = _extract_result_block(doc, camel_key, snake_key, metric_name)
+                labeled = f"[{label}] {explanation}" if explanation else ""
+                inp, out = _extract_usage_tokens(doc, body, explanation)
+                return norm_score, labeled, attempts, inp, out
+            except _MetricCancelledError:
+                raise
+            except BaseException:
+                cancel_event.set()
+                raise
+
+        results_by_metric: dict[str, tuple[float, str, int, int, int]] = {}
+        first_error: BaseException | None = None
+        with ThreadPoolExecutor(max_workers=len(EVAL_METRIC_NAMES)) as pool:
+            futures = {metric_name: pool.submit(_evaluate_one, metric_name) for metric_name in EVAL_METRIC_NAMES}
+            for metric_name in EVAL_METRIC_NAMES:
+                try:
+                    results_by_metric[metric_name] = futures[metric_name].result()
+                except _MetricCancelledError:
+                    continue
+                except BaseException as exc:
+                    cancel_event.set()
+                    for fut in futures.values():
+                        fut.cancel()
+                    if first_error is None:
+                        first_error = exc
+        if first_error is not None:
+            raise first_error
+
         scores: dict[str, float] = {}
         explanations: list[str] = []
         total_in = 0
         total_out = 0
         total_attempts = 0
         for metric_name in EVAL_METRIC_NAMES:
-            body = requests[metric_name]
-            doc, attempts = self._post_with_retries(metric_name, body, deadline)
-            total_attempts += attempts
-            camel_key, snake_key, label = key_map[metric_name]
-            norm_score, explanation = _extract_result_block(doc, camel_key, snake_key, metric_name)
+            norm_score, labeled, attempts, inp, out = results_by_metric[metric_name]
             scores[metric_name] = norm_score
-            if explanation:
-                explanations.append(f"[{label}] {explanation}")
-            inp, out = _extract_usage_tokens(doc, body, explanation)
+            if labeled:
+                explanations.append(labeled)
+            total_attempts += attempts
             total_in += inp
             total_out += out
 

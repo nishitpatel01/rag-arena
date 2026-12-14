@@ -17,6 +17,8 @@ from urllib.parse import quote
 
 import httpx
 
+from app.core.http_client import pooled_request
+
 GCS_PREFIX = "sample_docs/procurement_corpus/"
 STORAGE_HOST = "https://storage.googleapis.com"
 MAX_LIST_PAGES = 20
@@ -108,7 +110,7 @@ class GcsClient:
         self.bucket = bucket.strip()
         self._token = token_provider
         self._timeout = float(timeout_seconds)
-        self._send = send or httpx.request
+        self._send = send or pooled_request
         self._sleep = sleep
 
     def _redact(self, text: str) -> str:

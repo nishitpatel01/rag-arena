@@ -19,7 +19,7 @@ from app.core.models import EvalMetrics
 from app.core.telemetry import utc_now_iso
 from app.evaluation.scoring import battle_score, resolve_engine_cost_usd
 from app.recording.codec import eval_outcome_from_dict
-from app.recording.store import RecordingInvalid, RecordingStore
+from app.recording.store import RecordingInvalid, RecordingStore, RecordingSummary
 
 SOURCES = ("recordings", "query_runs")
 SCOPES = ("golden", "uploads")
@@ -140,24 +140,32 @@ def _avg(values: list[float], digits: int) -> float | None:
 
 
 def _aggregate_row(engine: str, samples: list[RunSample], *, source: str, label: str, table: str | None) -> dict[str, Any]:
-    scored = [s for s in samples if s.scored]
-    scores = [
-        battle_score(
-            s.metrics,  # type: ignore[arg-type]
-            int(s.latency_ms),  # type: ignore[arg-type]
-            float(s.resolved_engine_cost_usd),  # type: ignore[arg-type]
-            judge_cost_usd=s.resolved_judge_cost_usd,
-        )
-        for s in scored
-    ]
-    engine_costs = [float(s.resolved_engine_cost_usd) for s in scored if s.resolved_engine_cost_usd is not None]
-    judge_costs = [float(s.resolved_judge_cost_usd) for s in scored if s.resolved_judge_cost_usd is not None]
-    total_costs = [float(s.resolved_total_cost_usd) for s in scored if s.resolved_total_cost_usd is not None]
+    scores = []
+    engine_costs: list[float] = []
+    judge_costs: list[float] = []
+    total_costs: list[float] = []
+    questions: set[str] = set()
+    for s in samples:
+        if s.metrics is None or s.latency_ms is None:
+            continue
+        eng_cost = s.resolved_engine_cost_usd
+        if eng_cost is None:
+            continue
+        jud_cost = s.resolved_judge_cost_usd
+        tot_cost = s.resolved_total_cost_usd
+        scores.append(battle_score(s.metrics, int(s.latency_ms), float(eng_cost), judge_cost_usd=jud_cost))
+        engine_costs.append(float(eng_cost))
+        if jud_cost is not None:
+            judge_costs.append(float(jud_cost))
+        if tot_cost is not None:
+            total_costs.append(float(tot_cost))
+        if s.question_id:
+            questions.add(s.question_id)
     stamps = sorted(s.run_at for s in samples if s.run_at)
     return {
         "engine": engine,
         "level_label": label,
-        "runs": len(scored),
+        "runs": len(scores),
         "avg_battle_score": _avg([b.battle_score for b in scores], 1),
         "avg_efficiency": _avg([b.efficiency for b in scores], 3),
         "avg_groundedness": _avg([b.groundedness for b in scores], 3),
@@ -167,8 +175,8 @@ def _aggregate_row(engine: str, samples: list[RunSample], *, source: str, label:
         "avg_engine_cost_usd": _avg(engine_costs, 6),
         "avg_judge_cost_usd": _avg(judge_costs, 6),
         "avg_cost_usd": _avg(total_costs, 6),
-        "questions_covered": len({s.question_id for s in scored if s.question_id}),
-        "failures": len(samples) - len(scored),
+        "questions_covered": len(questions),
+        "failures": len(samples) - len(scores),
         "first_run_at": stamps[0] if stamps else None,
         "last_run_at": stamps[-1] if stamps else None,
         "provenance": _row_provenance(source, samples, table),
@@ -223,6 +231,37 @@ def _recording_sample(rec: Any) -> RunSample:
     except RecordingInvalid:
         synthesis, judge = None, None
     metrics, latency, total_cost, engine_cost, judge_cost = None, None, None, None, None
+    if isinstance(rec, RecordingSummary):
+        if rec.has_evaluation:
+            if rec._malformed_evaluation is not None:
+                outcome = eval_outcome_from_dict(rec._malformed_evaluation)
+                metrics = outcome.metrics
+                judge_cost = round(float(outcome.judge_cost_usd), 8)
+            else:
+                metrics = EvalMetrics(
+                    groundedness=float(rec.groundedness),  # type: ignore[arg-type]
+                    qa_relevance=float(rec.qa_relevance),  # type: ignore[arg-type]
+                    context_precision=float(rec.context_precision),  # type: ignore[arg-type]
+                )
+                judge_cost = round(float(rec.judge_cost_usd or 0.0), 8)
+            latency = 0 if rec.latency_ms is None else rec.latency_ms
+            if rec.engine_cost_usd is not None:
+                engine_cost = rec.engine_cost_usd
+                total_cost = round(engine_cost + judge_cost, 8)
+        return RunSample(
+            engine=rec.engine,
+            synthesis_model=synthesis,
+            judge_model=judge,
+            question_id=rec.question_id,
+            run_at=rec.recorded_at,
+            git_sha=rec.git_sha,
+            demo_mode=rec.demo_mode,
+            latency_ms=latency,
+            cost_usd=total_cost,
+            metrics=metrics,
+            engine_cost_usd=engine_cost,
+            judge_cost_usd=judge_cost,
+        )
     if rec.evaluation is not None:
         outcome = eval_outcome_from_dict(rec.evaluation)
         metrics = outcome.metrics
@@ -264,7 +303,7 @@ def leaderboard_from_recordings(
             notes=[RECORDINGS_UPLOADS_NOTE], stats=stats,
         )
     samples = []
-    for rec in store.list_recordings(include_dev=store.allow_dev_fixtures):
+    for rec in store.list_recording_summaries(include_dev=store.allow_dev_fixtures):
         if rec.is_dev_fixture:
             continue
         if (flt.engine and rec.engine != flt.engine) or (flt.question_id and rec.question_id != flt.question_id):

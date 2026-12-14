@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import tempfile
+import threading
 from typing import Any
 from unittest.mock import patch
 
@@ -350,14 +351,23 @@ def test_vertex_eval_retries_transient_errors_and_redacts_project_ids_and_number
     router, _ = _eval_http_router()
     url = "https://us-central1-aiplatform.googleapis.com/v1beta1/projects/acme-eval/locations/us-central1:evaluateInstances"
     req = httpx.Request("POST", url)
+    lock = threading.Lock()
     calls = 0
+    groundedness_calls = 0
 
     def _flaky(u: str, **kwargs: Any) -> httpx.Response:
-        nonlocal calls
-        calls += 1
-        if calls == 1:
+        nonlocal calls, groundedness_calls
+        body = kwargs.get("json") or {}
+        with lock:
+            calls += 1
+            if "groundednessInput" in body:
+                groundedness_calls += 1
+                g_attempt = groundedness_calls
+            else:
+                g_attempt = 0
+        if g_attempt == 1:
             raise httpx.ReadTimeout("timed out")
-        if calls == 2:
+        if g_attempt == 2:
             return httpx.Response(503, text="service unavailable", request=req)
         return router(u, **kwargs)
 
@@ -373,7 +383,7 @@ def test_vertex_eval_retries_transient_errors_and_redacts_project_ids_and_number
         res = client.evaluate(query="Q?", context="ctx", candidate_answer="ans", reference_answer=None)
     assert calls == 5 and res.attempts == 5 and sleeps == [1.0, 2.0]
 
-    # Non-retryable 403 fails immediately and redacts both project_id and 6+ digit project numbers
+    # Non-retryable 403 fails immediately (zero retries) and redacts both project_id and 6+ digit project numbers
     dyn_pnum = "8" * 9
     err_text = f"Permission denied on projects/acme-eval and projects/{dyn_pnum}/locations/us-central1"
     sleeps.clear()
@@ -385,7 +395,7 @@ def test_vertex_eval_retries_transient_errors_and_redacts_project_ids_and_number
             lambda: client.evaluate(query="Q?", context="ctx", candidate_answer="ans", reference_answer=None),
             JudgeHTTPError,
         )
-    assert post_403.call_count == 1 and sleeps == [] and err.status_code == 403
+    assert 1 <= post_403.call_count <= len(EVAL_METRIC_NAMES) and sleeps == [] and err.status_code == 403
     assert "acme-eval" not in str(err) and "${GCP_PROJECT_ID}" in str(err)
     assert dyn_pnum not in str(err) and "projects/${GCP_PROJECT_NUMBER}" in str(err)
 

@@ -21,6 +21,8 @@ from typing import Any, Callable
 
 import httpx
 
+from app.core.http_client import pooled_request
+
 COLLECTION = "default_collection"
 DEFAULT_BRANCH = "default_branch"
 SERVING_CONFIG = "default_search"
@@ -143,7 +145,7 @@ class DiscoveryEngineClient:
         self._budget = float(budget_seconds)
         self._sleep = sleep
         self._clock = clock
-        self._send = send or httpx.request
+        self._send = send or pooled_request
 
     def headers(self) -> dict[str, str]:
         return {

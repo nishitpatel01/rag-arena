@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Lock } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppData } from "../app/AppDataProvider";
@@ -15,7 +15,6 @@ import type { ModelSelection } from "../features/levels/modelSelection";
 import { COMPARE_SESSION } from "../features/levels/useLevelRun";
 import { MODELS_CHANGED_EVENT, useModelCatalog } from "../features/levels/useModelCatalog";
 import { ArchitectureWizard } from "../features/wizard/ArchitectureWizard";
-import { TcoCalculatorPanel } from "../features/wizard/TcoCalculatorPanel";
 import {
   DEFAULT_WORKLOAD,
   estimateEnterpriseTco,
@@ -25,6 +24,10 @@ import {
 } from "../features/wizard/tcoModel";
 import { api } from "../lib/api";
 import type { LeaderboardResponse } from "../types/arena";
+
+const LazyTcoCalculatorPanel = React.lazy(() =>
+  import("../features/wizard/TcoCalculatorPanel").then((m) => ({ default: m.TcoCalculatorPanel }))
+);
 
 const PRINCIPLES: readonly { readonly id: string; readonly text: string }[] = [
   { id: "P1", text: "Measured, not simulated — every stage event originates inside the engine with its measured duration." },
@@ -127,12 +130,16 @@ export const OverviewPage: React.FC = () => {
         showAdvanced={showAdvanced}
         onToggleAdvanced={() => setShowAdvanced((v) => !v)}
         advancedContent={
-          <TcoCalculatorPanel
-            estimate={estimate}
-            levels={levels}
-            leaderboardLoading={leaderboardLoading}
-            onCompareCandidates={handleCompareCandidates}
-          />
+          showAdvanced ? (
+            <Suspense fallback={<p className="text-xs text-ink-3">Loading TCO cost matrix…</p>}>
+              <LazyTcoCalculatorPanel
+                estimate={estimate}
+                levels={levels}
+                leaderboardLoading={leaderboardLoading}
+                onCompareCandidates={handleCompareCandidates}
+              />
+            </Suspense>
+          ) : null
         }
       />
 

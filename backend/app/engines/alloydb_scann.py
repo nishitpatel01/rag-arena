@@ -20,8 +20,6 @@ import threading
 import time
 from typing import Any, Callable
 
-from psycopg import sql as pg_sql
-
 from app.core import gcp_clients
 from app.core.acl import CallerAccessContext, acl_refusal_answer, acl_stage_metadata
 from app.core.config import ArenaSettings
@@ -372,6 +370,8 @@ class AlloyDBScaNNEngine(BaseRAGEngine):
         filtered: bool,
         caller_groups: tuple[str, ...] | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
+        from psycopg import sql as pg_sql
+
         tokens = redaction_tokens(self.settings)
         try:
             conn = self._conn_factory(self.settings)

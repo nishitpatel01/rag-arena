@@ -25,6 +25,8 @@ from urllib.parse import quote
 
 import httpx
 
+from app.core.http_client import pooled_request
+
 STORAGE_HOST = "https://storage.googleapis.com"
 BUCKET_SUFFIX = "-rag-arena-uploads"
 MODES: frozenset[str] = frozenset({"auto", "existing"})
@@ -166,7 +168,7 @@ class UploadBucketManager:
         self.kms_key = kms_key or ""
         self._token = token_provider
         self._timeout = float(timeout_seconds)
-        self._send = send or httpx.request
+        self._send = send or pooled_request
         self._sleep = sleep
 
     # ---------- transport ----------

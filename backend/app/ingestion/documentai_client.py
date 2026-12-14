@@ -23,6 +23,8 @@ from typing import Any, Callable
 
 import httpx
 
+from app.core.http_client import pooled_get, pooled_post
+
 RETRYABLE_STATUS: frozenset[int] = frozenset({429, 500, 503, 504})
 MAX_ATTEMPTS = 3
 BACKOFF_BASE_SECONDS = 1.0
@@ -121,8 +123,8 @@ class DocumentAIClient:
         self.location = validate_location(location)
         self._token_provider = token_provider
         self._timeout = float(timeout_seconds)
-        self._post = post or httpx.post
-        self._get = get or httpx.get
+        self._post = post or pooled_post
+        self._get = get or pooled_get
         self._sleep = sleep
 
     @property

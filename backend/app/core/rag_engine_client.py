@@ -21,6 +21,7 @@ from typing import Any, Callable
 
 import httpx
 
+from app.core.http_client import pooled_request
 from app.core.vertex_search import (
     BACKOFF_BASE_SECONDS,
     MAX_ATTEMPTS,
@@ -205,7 +206,7 @@ class VertexRagClient:
         self._budget = float(budget_seconds)
         self._sleep = sleep
         self._clock = clock
-        self._send = send or httpx.request
+        self._send = send or pooled_request
 
     def headers(self) -> dict[str, str]:
         return {

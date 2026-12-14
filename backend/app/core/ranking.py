@@ -20,6 +20,8 @@ from typing import Any, Callable
 
 import httpx
 
+from app.core.http_client import pooled_post
+
 RANKING_HOST = "https://discoveryengine.googleapis.com"
 RANKING_CONFIG = "default_ranking_config"
 RETRYABLE_STATUS: frozenset[int] = frozenset({429, 500, 503})
@@ -160,7 +162,7 @@ class RankingClient:
         return RankResponse(scores=scores, attempts=attempts, duration_ms=max(0, int((self._clock() - start) * 1000)))
 
     def _post_once(self, body: dict[str, Any], timeout: float) -> httpx.Response:
-        poster = self._post or httpx.post
+        poster = self._post or pooled_post
         return poster(self.endpoint_url, json=body, headers=self.headers(), timeout=timeout)
 
     def _http_error(self, response: httpx.Response) -> RankingHTTPError:

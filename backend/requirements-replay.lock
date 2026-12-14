@@ -1,0 +1,16 @@
+# Locked for the Cloud Run replay image (public PyPI, Python 3.12). Regenerate with:
+#   uv pip compile backend/requirements-replay.txt --python-version 3.12 --index-url https://pypi.org/simple --no-header --no-annotate -o backend/requirements-replay.lock
+anyio==4.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+pymupdf==1.28.2
+requests==2.34.2
+starlette==1.10.0
+typing-extensions==4.16.0
+urllib3==2.8.0
+uvicorn==0.57.0

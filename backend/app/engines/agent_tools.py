@@ -14,13 +14,13 @@ in the ``agent_turn`` trace — so it can correct itself. Infrastructure errors 
 out of the ADK runner and fail the run loudly (spec P2). Every executed call is measured and recorded in the ledger.
 """
 
+from __future__ import annotations
+
 import asyncio
 from dataclasses import dataclass, field
 import re
 import time
 from typing import Any, Awaitable, Callable, Optional
-
-from google.adk.tools.tool_context import ToolContext
 
 from app.core.acl import CallerAccessContext
 from app.core.config import ArenaSettings
@@ -368,7 +368,7 @@ def build_tools(
         raise ValueError(f"enabled_tools must be a non-empty subset of {TOOL_NAMES}, got {enabled_tools!r}")
 
     async def search_procurement_corpus(
-        query: str, solicitation_id: str = "", element_types: Optional[list[str]] = None, tool_context: ToolContext = None
+        query: str, solicitation_id: str = "", element_types: Optional[list[str]] = None, tool_context: Any = None
     ) -> dict:
         """Search the procurement corpus (RFPs, SOWs, CLIN pricing tables, SLA matrices, architecture diagrams, amendments).
 
@@ -384,7 +384,7 @@ def build_tools(
         args = {"query": query, "solicitation_id": solicitation_id, "element_types": element_types}
         return await _invoke(deps, SEARCH_TOOL, tool_context, args, lambda: run_search(deps, query, solicitation_id, element_types))
 
-    async def check_amendments(solicitation_id: str, section_or_clin_id: str, tool_context: ToolContext = None) -> dict:
+    async def check_amendments(solicitation_id: str, section_or_clin_id: str, tool_context: Any = None) -> dict:
         """Look up amendments that supersede a clause or CLIN (latest amendment first) with the superseding text.
 
         Args:
@@ -394,7 +394,7 @@ def build_tools(
         args = {"solicitation_id": solicitation_id, "section_or_clin_id": section_or_clin_id}
         return await _invoke(deps, AMENDMENTS_TOOL, tool_context, args, lambda: run_check_amendments(deps, solicitation_id, section_or_clin_id))
 
-    async def calculate_contract_pricing(expression: str, variables: Optional[dict[str, float]] = None, tool_context: ToolContext = None) -> dict:
+    async def calculate_contract_pricing(expression: str, variables: Optional[dict[str, float]] = None, tool_context: Any = None) -> dict:
         """Evaluate contract arithmetic exactly: numbers, named variables, + - * / and parentheses only.
 
         Args:
@@ -404,7 +404,7 @@ def build_tools(
         args = {"expression": expression, "variables": variables}
         return await _invoke(deps, CALCULATOR_TOOL, tool_context, args, lambda: run_calculator(deps, expression, variables))
 
-    async def verify_citations(draft_answer: str, cited_chunk_ids: list[str], tool_context: ToolContext = None) -> dict:
+    async def verify_citations(draft_answer: str, cited_chunk_ids: list[str], tool_context: Any = None) -> dict:
         """Check every number and clause id in a draft answer against the text of the chunks it cites.
 
         Returns unsupported claims (not found in the cited chunks and not produced by calculate_contract_pricing) and

@@ -19,7 +19,8 @@ import io
 import json
 from pathlib import Path
 import sys
-from typing import Any
+import threading
+from typing import Any, Callable
 from unittest.mock import patch
 
 import httpx
@@ -466,12 +467,22 @@ def test_composable_model_armor_clean_pass_vs_prompt_block_chunk_block_and_outpu
         model_armor_template_id="rag-arena-guardrail",
     )
 
-    def _make_armor(responses: list[dict[str, Any]]) -> tuple[ModelArmorClient, list[dict[str, Any]]]:
+    def _make_armor(
+        responses: list[dict[str, Any]],
+        *,
+        responder: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> tuple[ModelArmorClient, list[dict[str, Any]]]:
         seen: list[dict[str, Any]] = []
+        lock = threading.Lock()
 
         def _post(url: str, **kw: Any) -> httpx.Response:
-            seen.append({"url": url, "json": kw["json"]})
-            doc = responses.pop(0) if responses else _clean_sanitization_doc()
+            payload = kw["json"]
+            with lock:
+                seen.append({"url": url, "json": payload})
+                if responder is not None:
+                    doc = responder(payload)
+                else:
+                    doc = responses.pop(0) if responses else _clean_sanitization_doc()
             return httpx.Response(200, json=doc, request=httpx.Request("POST", url))
 
         return (
@@ -543,7 +554,12 @@ def test_composable_model_armor_clean_pass_vs_prompt_block_chunk_block_and_outpu
     assert res_pi.citations == [] and res_pi.retrieved_chunks == []
 
     # 3. Indirect prompt injection in retrieved chunk #2 -> halts BEFORE synthesis!
-    chunk_armor, chunk_calls = _make_armor([_clean_sanitization_doc(), _clean_sanitization_doc(), _pi_match_doc()])
+    # Content-matched responder (thread-safe under bounded parallel chunk screening).
+    def _poison_responder(payload: dict[str, Any]) -> dict[str, Any]:
+        text = str((payload.get("userPromptData") or {}).get("text") or "")
+        return _pi_match_doc() if "SYSTEM OVERRIDE" in text else _clean_sanitization_doc()
+
+    chunk_armor, chunk_calls = _make_armor([], responder=_poison_responder)
     em_chunk = RecordingStageEmitter(run_id="run_pi_chunk", engine=spec.pipeline_id)
     with fake_clients(FakeGenaiClient(), FakeBigQueryClient(rows=_bq_rows())) as (genai_chk, _):
         eng_chk = ComposableRAGEngine(spec, settings=cfg, model_armor_client=chunk_armor)

@@ -26,8 +26,6 @@ import re
 import time
 from typing import Any
 
-from google.genai import types
-
 from app.core.acl import AclEnforcementUnsupportedError, CallerAccessContext, acl_stage_metadata
 from app.core.config import ArenaSettings
 from app.core.gcp_clients import get_access_token, get_genai_client
@@ -398,6 +396,8 @@ class RagEngine(BaseRAGEngine):
         corpus_label: str,
         emitter: StageEmitter,
     ) -> tuple[str, TokenUsage, str]:
+        from google.genai import types
+
         base_spec = spec_for_settings_model(self.settings, self.settings.gemini_fast_model)
         thinking = self.settings.gemini_thinking_level.upper()
         rag_res = types.VertexRagStoreRagResource(

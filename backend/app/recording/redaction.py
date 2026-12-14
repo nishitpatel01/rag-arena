@@ -1,30 +1,23 @@
-"""Recording redaction (spec §10 leak rule): identity values are replaced before any recording is written.
-
-Exact (substring) occurrences of the project id, corpus bucket, ``CLOUDSDK_CONFIG``,
-``GOOGLE_APPLICATION_CREDENTIALS`` and the user's home directory are replaced by ``${NAME}`` placeholders in
-every string and dict key, recursively; project NUMBERS in resource names (``projects/<digits>``) become
-``projects/${GCP_PROJECT_NUMBER}``. ``assert_redacted`` then proves none remain (raises otherwise).
-"""
+"""Recording redaction (spec §10 leak rule), delegating core scrubbing to ``rag_composer.recording.redaction``."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-import re
 from typing import Any
+
+from rag_composer.recording.redaction import (
+    MAX_REDACTION_DEPTH,
+    PROJECT_NUMBER_PLACEHOLDER,
+    RedactionError,
+    Redactor,
+    normalize_tokens,
+)
 
 from app.core.config import ArenaSettings
 
-_MAX_DEPTH = 64
+_MAX_DEPTH = MAX_REDACTION_DEPTH
 _MIN_TOKEN_CHARS = 4
-_PROJECT_NUMBER_RE = re.compile(r"projects/\d{6,}")
-_POSTGRES_DSN_RE = re.compile(r"postgres(?:ql)?://(?!\$\{(?:ALLOYDB|CLOUDSQL)_DSN\})[^\s\"'`]+", re.IGNORECASE)
-PROJECT_NUMBER_PLACEHOLDER = "projects/${GCP_PROJECT_NUMBER}"
 POSTGRES_DSN_PLACEHOLDER = "postgresql://${ALLOYDB_DSN}"
-
-
-class RedactionError(RuntimeError):
-    """Raised when an identity value would survive into a recording."""
 
 
 def redaction_tokens(settings: ArenaSettings, *, home: str | None = None) -> tuple[tuple[str, str], ...]:
@@ -51,55 +44,40 @@ def redaction_tokens(settings: ArenaSettings, *, home: str | None = None) -> tup
         (settings.google_application_credentials, "${GOOGLE_APPLICATION_CREDENTIALS}"),
         (home_dir, "${HOME}"),
     )
-    pairs = {value.strip(): label for value, label in candidates if isinstance(value, str) and len(value.strip()) >= _MIN_TOKEN_CHARS}
-    return tuple(sorted(pairs.items(), key=lambda kv: len(kv[0]), reverse=True))
+    str_candidates = [(v, label) for v, label in candidates if isinstance(v, str)]
+    return normalize_tokens(str_candidates, min_token_chars=_MIN_TOKEN_CHARS)
 
 
-def _redact_str(text: str, tokens: tuple[tuple[str, str], ...]) -> str:
-    for value, label in tokens:
-        text = text.replace(value, label)
-    text = _POSTGRES_DSN_RE.sub(POSTGRES_DSN_PLACEHOLDER, text)
-    return _PROJECT_NUMBER_RE.sub(PROJECT_NUMBER_PLACEHOLDER, text)
+def _redactor(tokens: tuple[tuple[str, str], ...]) -> Redactor:
+    return Redactor(
+        tokens,
+        min_token_chars=1,
+        postgres_dsn_placeholder=POSTGRES_DSN_PLACEHOLDER,
+    )
 
 
 def redact_text(text: str, tokens: tuple[tuple[str, str], ...]) -> str:
     """Redact one string (identity tokens + project numbers)."""
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
-    return _redact_str(text, tokens)
+    return _redactor(tokens).redact_text(text)
 
 
 def redact_value(value: Any, tokens: tuple[tuple[str, str], ...], _depth: int = 0) -> Any:
     """Recursively redact strings, dict keys, lists and tuples (tuples become lists, as in JSON)."""
-    if _depth > _MAX_DEPTH:
-        raise RedactionError(f"recording nesting exceeds {_MAX_DEPTH} levels; refusing to write an unscanned document")
-    if isinstance(value, str):
-        return _redact_str(value, tokens)
-    if isinstance(value, dict):
-        return {_redact_str(str(k), tokens): redact_value(v, tokens, _depth + 1) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [redact_value(v, tokens, _depth + 1) for v in value]
-    if value is None or isinstance(value, (bool, int, float)):
-        return value
-    raise RedactionError(f"unsupported value type in recording: {type(value).__name__}")
+    return _redactor(tokens).redact_value(value, _depth=_depth)
 
 
 def assert_redacted(value: Any, tokens: tuple[tuple[str, str], ...]) -> None:
     """Raise ``RedactionError`` naming the placeholder of any identity value still present."""
-    blob = json.dumps(value, ensure_ascii=False)
-    leaked = [label for token, label in tokens if token in blob]
-    if _POSTGRES_DSN_RE.search(blob) and "${ALLOYDB_DSN}" not in leaked:
-        leaked.append("${ALLOYDB_DSN}")
-    if _PROJECT_NUMBER_RE.search(blob):
-        leaked.append("${GCP_PROJECT_NUMBER}")
-    if leaked:
-        raise RedactionError(f"recording still contains identity values for {leaked}")
+    _redactor(tokens).assert_redacted(value)
 
 
 __all__ = [
+    "POSTGRES_DSN_PLACEHOLDER",
     "PROJECT_NUMBER_PLACEHOLDER",
     "RedactionError",
+    "Redactor",
     "assert_redacted",
+    "normalize_tokens",
     "redact_text",
     "redact_value",
     "redaction_tokens",

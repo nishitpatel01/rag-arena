@@ -47,6 +47,7 @@ COPY --from=spa /src/frontend/dist frontend/dist
 # Selective bytecode precompilation for fast cold starts without bloating the image with compiled SDK site-packages.
 RUN python -m compileall -q \
     backend/app \
+    /usr/local/lib/python3.12/site-packages/rag_composer \
     /usr/local/lib/python3.12/site-packages/starlette \
     /usr/local/lib/python3.12/site-packages/uvicorn \
     /usr/local/lib/python3.12/site-packages/anyio
@@ -89,6 +90,7 @@ COPY --from=spa /src/frontend/dist frontend/dist
 # Selective bytecode precompilation for fast cold starts without bloating the image with compiled SDK site-packages.
 RUN python -m compileall -q \
     backend/app \
+    /usr/local/lib/python3.12/site-packages/rag_composer \
     /usr/local/lib/python3.12/site-packages/starlette \
     /usr/local/lib/python3.12/site-packages/uvicorn \
     /usr/local/lib/python3.12/site-packages/anyio

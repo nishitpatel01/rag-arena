@@ -302,6 +302,9 @@ def test_http_client_reuses_singleton_handles_h2_and_honors_httpx_patches() -> N
         assert isinstance(first, httpx.Client)
         assert all(c is first for c in clients)
         assert not first.is_closed
+        registry = http_client.get_client_registry()
+        assert isinstance(registry, http_client.ClientRegistry)
+        assert registry.http_client is first
 
         # 2. close_http_client() closes cleanly and allows lazy reconstruction.
         http_client.close_http_client()

@@ -33,12 +33,7 @@ _GROUP_ORDER: dict[str, int] = {g: idx for idx, g in enumerate(VALID_ACL_GROUPS)
 _GENERATED_PREFIX_RE = re.compile(r"^\d{2}_")
 
 
-class AclValidationError(ValueError):
-    """Raised when an access persona or ACL group list fails strict allow-list validation."""
-
-
-class AclEnforcementUnsupportedError(RuntimeError):
-    """Raised fail-closed when a store cannot enforce per-document chunk ACLs (e.g. RagCorpus)."""
+from rag_composer.core.acl import AclEnforcementUnsupportedError, AclValidationError
 
 
 @dataclass(frozen=True)

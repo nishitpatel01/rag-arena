@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = [
     "starlette>=0.38.0",
     "uvicorn>=0.29.0",
-    "rag-composer>=0.1.0,<0.2",
+    "rag-composer>=0.2.0,<0.3",
     "google-genai>=1.0.0",
     "google-adk>=2.12.0,<3",
     "google-cloud-bigquery>=3.20.0",
@@ -29,7 +29,7 @@ dev = [
 replay = [
     "starlette>=0.38.0",
     "uvicorn>=0.29.0",
-    "rag-composer>=0.1.0,<0.2",
+    "rag-composer>=0.2.0,<0.3",
     "pymupdf>=1.24.0,<2",
     "httpx>=0.27.0",
     "requests>=2.31.0",

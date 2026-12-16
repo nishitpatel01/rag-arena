@@ -2,9 +2,9 @@
 
 **Ten RAG architectures, one procurement corpus (or your own PDFs), every stage measured live — pick the right architecture with evidence, not demos.**
 
-![Release v1.6.5](https://img.shields.io/badge/release-v1.6.5-informational.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg) ![Node 20+](https://img.shields.io/badge/node-20%2B-339933.svg) ![Backend tests: 525 passed](https://img.shields.io/badge/backend%20tests-525%20passed-brightgreen.svg) ![Frontend tests: 241 passed](https://img.shields.io/badge/frontend%20tests-241%20passed-brightgreen.svg) ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-Vertex%20AI%20%C2%B7%20BigQuery%20Graph%20%C2%B7%20Cloud%20SQL%20%C2%B7%20AlloyDB%20%C2%B7%20Model%20Armor%20%C2%B7%20ADK-4285F4.svg)
+![Release v1.6.6](https://img.shields.io/badge/release-v1.6.6-informational.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg) ![Node 20+](https://img.shields.io/badge/node-20%2B-339933.svg) ![Backend tests: 547 passed](https://img.shields.io/badge/backend%20tests-547%20passed-brightgreen.svg) ![Frontend tests: 245 passed](https://img.shields.io/badge/frontend%20tests-245%20passed-brightgreen.svg) ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-Vertex%20AI%20%C2%B7%20BigQuery%20Graph%20%C2%B7%20Cloud%20SQL%20%C2%B7%20AlloyDB%20%C2%B7%20Model%20Armor%20%C2%B7%20ADK-4285F4.svg)
 
-**Release:** v1.6.5 (2026-12-08, see [CHANGELOG.md](CHANGELOG.md)) · **Status:** all ten architectures in customer complexity order (Levels 1–4 & 8–10 standing live at `$0/mo` idle + Levels 5–7 ephemeral Cloud SQL `pgvector` / AlloyDB `ScaNN` / Vector Search 2.0 torn down to `$0/mo` idle), standing BigQuery Property Graph GraphRAG via ISO GQL (`procurement_graph`), Gemini 4 Neon + Hydrogen + Carbon + Claude Global Model Selector (`183` baseline + `10` isolated ACL refusal demo runs), Identity-Aware Document ACLs & RLS (`5` personas), Composable Workbench (`/workbench` with ADK across all 9 stores, dense-only ablation & Model Armor), Controlled Ablation Lab & Executive Export (`/compare`), Vertex AI GenAI Eval & Split Cost (`/leaderboard`), Releases & Docs (`/releases`), private PDF uploads, and restricted-org VPC-SC Cloud Run deploy.
+**Release:** v1.6.6 (2026-12-16, see [CHANGELOG.md](CHANGELOG.md)) · **Status:** powered by the standalone [`rag-composer`](https://pypi.org/project/rag-composer/) (`0.2.1`) PyPI SDK (`-9,139` net LOC delegated across `45` backend modules); all ten architectures in customer complexity order (Levels 1–4 & 8–10 standing live at `$0/mo` idle + Levels 5–7 ephemeral Cloud SQL `pgvector` / AlloyDB `ScaNN` / Vector Search 2.0 torn down to `$0/mo` idle), standing BigQuery Property Graph GraphRAG via ISO GQL (`procurement_graph`), Gemini 4 Neon + Hydrogen + Carbon + Claude Global Model Selector (`183` baseline + `10` isolated ACL refusal demo runs), Identity-Aware Document ACLs & RLS (`5` personas), Composable Workbench (`/workbench` with ADK across all 9 stores, dense-only ablation & Model Armor), Controlled Ablation Lab & Executive Export (`/compare`), Vertex AI GenAI Eval & Split Cost (`/leaderboard`), Releases & Docs (`/releases`), private PDF uploads, and restricted-org VPC-SC Cloud Run deploy.
 
 ## The problem
 
@@ -216,7 +216,7 @@ Set `DOCAI_PROCESSOR_ID` (plus `VAIS_*` via `scripts/provision_vertex_search.py`
 
 ![Leaderboard: committed 183 baseline recordings showing the 8-architecture Gemini 4 Neon and 6-architecture Gemini 4 Hydrogen + Claude Opus 5.5 cohorts with split Engine and Judge costs](docs/screenshots/11-leaderboard-hydrogen.png)
 
-![Releases & Documentation: in-app v1.6.5 release timeline with 10 architectures, 183 golden recordings, quick-launch pills, and compiled system docs](docs/screenshots/12-releases-docs.png)
+![Releases & Documentation: in-app release timeline with 10 architectures, 183 golden recordings, quick-launch pills, and compiled system docs](docs/screenshots/12-releases-docs.png)
 
 ## Deploy to Cloud Run (your own project)
 
@@ -246,11 +246,12 @@ Run streams are `data: {json}\n\n` frames bounded by `MAX_SSE_FRAMES` (600). Eve
 
 ## Quality & tests
 
-All tests run offline (fakes for Vertex AI, BigQuery + Property Graph, Cloud Storage, Document AI, Vertex AI Search, Vertex AI RAG Engine, Cloud SQL `pgvector`, AlloyDB, Vertex AI Vector Search 2.0, Model Armor, Vertex GenAI Eval and ADK). Measured 2026-12-08:
+All tests run offline (fakes for Vertex AI, BigQuery + Property Graph, Cloud Storage, Document AI, Vertex AI Search, Vertex AI RAG Engine, Cloud SQL `pgvector`, AlloyDB, Vertex AI Vector Search 2.0, Model Armor, Vertex GenAI Eval and ADK). Measured 2026-12-16:
 
 | Suite | Checks | What it guards |
 | :-- | --: | :-- |
-| **Backend total** (`pytest`, 56 files) | **525 passed** | engines (L1–L10), Cloud SQL `pgvector`, BQ Property Graph GQL, Document ACLs & RLS, TCO advisor, Model Armor, Vertex Eval, workbench, `/releases`, uploads, IAP/CSP |
+| **Backend total** (`pytest`, 59 files) | **547 passed** | engines (L1–L10), `rag-composer` delegation, Cloud SQL `pgvector`, BQ Property Graph GQL, Document ACLs & RLS, TCO advisor, Model Armor, Vertex Eval, workbench, `/releases`, uploads, IAP/CSP |
+| `test_phase1_{lazy_imports,packaging,perf_and_cache}.py` | 8 · 6 · 8 | lazy SDK/engine imports, locked live/replay dependency hygiene & 3-stage `Dockerfile`, `RecordingStore` cache & HTTP/2 concurrency |
 | `test_v164_cloudsql_graphrag.py` · `test_v163_document_acls.py` | 6 · 8 | `halfvec(3072)` HNSW + RLS + dense-only SQL, BQ Property Graph DDL & ISO GQL, 45-PDF ACL partition, ADK closure-pinning, `403` viewer guard |
 | `test_routes_no_timers.py` · `test_no_silent_fallbacks.py` | 2 · 3 | zero-timer SSE forwarder and zero-fallback engine AST invariants |
 | `test_recording_redaction.py` · `test_recording_roundtrip.py` | 3 · 6 | `${…}` redaction incl. `${CLOUDSQL_DSN}`, `${ALLOYDB_DSN}`, `${UPLOAD_BUCKET}`, `${MODEL_ARMOR_TEMPLATE_ID}` and project numbers; replay fidelity |
@@ -258,12 +259,12 @@ All tests run offline (fakes for Vertex AI, BigQuery + Property Graph, Cloud Sto
 | `test_vertex_genai_eval.py` · `test_uploads*.py` · `test_auth_and_headers.py` | 9 · 24 · 7 | `183`-run split cost & Vertex `:evaluateInstances`, bucket privacy, IDOR/replay `404`, ES256 IAP JWT, CSP/headers |
 | `test_pipeline_spec.py` · `test_composable_engine.py` · `test_releases_docs.py` | 10 · 8 · 6 | 10-level `PipelineSpec` + ADK-across-stores + dense-only ablation, `/api/v1/releases` manifest, 6-way version sync |
 | `test_publish_manifest.py` · `test_cloudrun_deploy.py` · `test_terraform*.py` | 5 · 23 · 4 | tracked-repo + `frontend/dist` leak scan; restricted-org VPC-SC & pre-provisioned SA Terraform/deploy parity |
-| **Frontend total** (`npm test`, 30 suites) | **241 passed** | 10-level Order A & Neon TCO, GraphRAG `GraphExpandDetail`, Workbench ADK/dense-only, Document ACLs, WCAG AA tokens, nav menu, responsive SVG, brief export |
+| **Frontend total** (`npm test`, 31 suites) | **245 passed** | 10-level Order A & Neon TCO, lazy `TcoCalculatorPanel`, GraphRAG `GraphExpandDetail`, Workbench ADK/dense-only, Document ACLs, WCAG AA tokens, nav menu, responsive SVG, brief export |
 
 ```bash
-PYTHONPATH=backend .venv/bin/pytest backend/tests -q            # 525 passed across 56 files
+PYTHONPATH=backend .venv/bin/pytest backend/tests -q            # 547 passed across 59 files
 PYTHONPATH=backend .venv/bin/python scripts/build_docs_manifest.py --check
-cd frontend && npm test && npm run build                        # 241 passed across 30 suites + tsc/vite
+cd frontend && npm test && npm run build                        # 245 passed across 31 suites + tsc/vite
 ```
 
 ## Repository layout
@@ -272,10 +273,10 @@ cd frontend && npm test && npm run build                        # 241 passed acr
 rag-arena/
 ├── backend/
 │   ├── app/                 api/ · core/ (acl, tco, model_armor, ...) · engines/ (L1–L10 + composable + ADK) · evaluation/ · ingestion/ (bq_graph, ...) · recording/
-│   └── tests/               525 offline tests + fakes (56 files)
+│   └── tests/               547 offline tests + fakes (59 files)
 ├── frontend/
 │   ├── src/                 app/ · features/ (acl/ wizard/ models/ levels/ workbench/ compare/ export/ packs/ releases/ ingest/ uploads/) · components/ · lib/ · pages/ · theme/ styles/ types/
-│   └── tests/               30 offline test suites (241 checks)
+│   └── tests/               31 offline test suites (245 checks)
 ├── data/                    sample_docs/ (45 PDFs) · golden_benchmarks/ (8 questions) · recordings/ (183 baseline + 10 ACL demo runs)
 ├── deploy/ · infra/         Cloud Run env template (real file git-ignored) · Terraform (main.tf with VPC-SC/SA/CMEK toggles)
 ├── scripts/                 bootstrap, provisioning (incl. provision_bq_graph.py), ephemeral DB/ANN scripts, live recorders, deploy/teardown
@@ -298,7 +299,8 @@ rag-arena/
 | `v1.6.0` – `v1.6.2` | ES256 IAP JWT & CSP Hardening, Use-Case Architecture Advisor & TCO Calculator, Model Armor Guardrails, Vertex GenAI Eval + Split Cost, Gemini 4 Hydrogen Refresh (`183` runs), Single-Row Nav, WCAG AA | ✅ live |
 | `v1.6.3` | Identity-Aware Document ACLs & Row-Level Security (`5` personas, native BigQuery/AlloyDB/VVS2/VAIS RLS pre-filtering, ADK closure-pinning, `403` viewer guard, honest `RagCorpus` fail-closed, `6` ACL demos) | ✅ live |
 | `v1.6.4` | Cloud SQL `pgvector 0.8.5` (L5), Standing BigQuery Property Graph GraphRAG via ISO GQL (L9), Gemini 4 Neon (`16` initial runs), Workbench ADK-Across-Stores & Dense-Only Ablation, Restricted-Org VPC-SC/SA Toggles | ✅ live |
-| `v1.6.5` | Full Gemini 4 Neon (`gemini-4-neon`) standardization across UI, defaults, vision transcription, and all `64` standing + Cloud SQL + GraphRAG + `8` `VertexRagStore` live recordings (`183` baseline + `10` ACL runs) | ✅ ready |
+| `v1.6.5` | Full Gemini 4 Neon (`gemini-4-neon`) standardization across UI, defaults, vision transcription, and all `64` standing + Cloud SQL + GraphRAG + `8` `VertexRagStore` live recordings (`183` baseline + `10` ACL runs) | ✅ live |
+| `v1.6.6` | Phase 1 performance/hygiene (lazy imports, `RecordingStore` cache, HTTP/2 pooling, 3-stage split-replay `Dockerfile`, lazy `TcoCalculatorPanel`) + full backend adoption of standalone `rag-composer==0.2.1` PyPI SDK (`-9,139` net LOC across `45` modules, lazy bounded `RlsConnectionPool`) | ✅ ready |
 
 ## License
 

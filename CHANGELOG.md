@@ -3,6 +3,29 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.6] - 2026-12-16
+
+Startup & runtime performance overhaul plus full backend adoption of the standalone [`rag-composer`](https://pypi.org/project/rag-composer/) (`0.2.1`) PyPI SDK (`-9,139` net LOC across `45` backend modules in PRs #39–#44; `-6,753` net LOC overall since `v1.6.5`), with identical UI, API, and replay semantics (`$0.00/mo` standing idle; `183` official baseline + `10` isolated ACL demo recordings).
+
+### Added
+- **Standalone `rag-composer` (`0.2.1`) PyPI SDK & Split Replay Packaging (`backend/pyproject.toml`, `backend/requirements*.txt`, `backend/requirements*.lock`, `Dockerfile`)**:
+  - Pinned `rag-composer==0.2.1` (zero-dependency core with PEP 562 lazy imports and PEP 621 optional extras) and pruned redundant runtime dependencies (`79` → `68` locked live packages in `requirements.lock`, including live-only `psycopg-pool==3.3.4`; added `15`-package `requirements-replay.lock` excluding Vertex/ADK/BigQuery/PostgreSQL SDKs).
+  - Upgraded `Dockerfile` to a 3-stage build (`spa`, minimal `runtime-replay` target, and default `runtime` target for live + replay) with selective `compileall` bytecode precompilation.
+  - Added `22` backend offline tests (`test_phase1_lazy_imports.py`, `test_phase1_packaging.py`, `test_phase1_perf_and_cache.py`) and `4` frontend tests (`lazyTcoPanel.test.ts`).
+
+### Changed
+- **Backend & Frontend Performance Hardening (`PR #38`)**:
+  - Deferred heavy engine and GCP SDK imports to call time, added a bounded leaf-mtime metadata cache in `RecordingStore`, pooled HTTP/2 transports via `ClientRegistry`, ran the 3-metric `VertexEvalClient` scoring concurrently, and bounded parallel Model Armor chunk screening.
+  - Lazy-loaded the collapsed `TcoCalculatorPanel` behind `React.lazy` + `<Suspense>` without adding an extra LCP waterfall on `/`.
+- **Full Backend Delegation to `rag-composer` (`PRs #39–#45`)**:
+  - Delegated `core` (models, telemetry, pricing, ACL, pipeline spec, TCO), `tools` (calculator, verifier, ledger), `recording` (store, redaction, recorder), `clients` (`ClientRegistry` + 7 REST clients), `evaluation` (scoring, judges, Vertex Eval, evaluator, leaderboard), and `engines` (base, embeddings, synthesis, replay, BigQuery naive/hybrid/multimodal/GraphRAG, Cloud SQL `pgvector` & AlloyDB `ScaNN` with lazy bounded shared `RlsConnectionPool`, Vertex AI Search, Vertex AI RAG Engine, Vector Search 2.0, Google ADK agent runtime/tools, and `ComposableRAGEngine`) across `45` backend modules while preserving RAG Arena's exact API contracts, telemetry labels, and UI behavior.
+  - Bumped to `rag-composer==0.2.1` (`PR #45`), incorporating fail-closed `VertexAISearchEngine` upload scope checks, regional `VertexRagEngine` grounded synthesis location handling, skipped post-block output screening plus `full`-mode chunk screening in `ComposableRAGEngine`, preserved `AUTHORITY_SYNTHESIS_INSTRUCTION`, zero-dep `ModelArmorConfigurationError` + full verdict provenance, `FORCE ROW LEVEL SECURITY` in Postgres DDL, `QUALIFY` deduplication on BigQuery hybrid outer joins, and `asyncio.to_thread` offloading for sync ADK handlers.
+
+### Fixed
+- **AlloyDB Restricted-ACL Zero-Row Path & Fail-Closed Connection Checks (`alloydb_scann.py`, `test_alloydb_scann_engine.py`, `test_v164_cloudsql_graphrag.py`, `test_phase1_perf_and_cache.py`)**:
+  - Fixed a latent missing `TokenUsage` import on the AlloyDB restricted-ACL zero-row refusal path by delegating to `rag_composer.engines.postgres`.
+  - Updated test fake PostgreSQL connections (`_FakeConn`, `_FakePgConn`) to set `autocommit = False` to match `rag-composer 0.2.1`'s fail-closed `conn_factory` check, and isolated the `RecordingStore` `tracemalloc` check in a fresh subprocess to avoid CPython 3.12 `sys.intern()` dictionary-resize noise (**547 backend tests** across `59` files; **245 frontend tests** across `31` suites).
+
 ## [1.6.5] - 2026-12-08
 
 Full Gemini 4 Neon (`gemini-4-neon`) standardization across the UI, backend defaults, vision transcription, TCO advisor, model catalog, and live recorded benchmark cohorts (`$0.00/mo` standing idle; `183` official baseline + `10` isolated ACL demo recordings; `0` retired-tier model references remaining across the project).

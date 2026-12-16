@@ -136,6 +136,7 @@ def test_requirements_replay_lock_is_minimal_and_excludes_live_sdks() -> None:
         "google-cloud-bigquery",
         "psycopg",
         "psycopg-binary",
+        "psycopg-pool",
         "grpcio",
         "onnxruntime",
         "numpy",
@@ -170,6 +171,7 @@ def test_pyproject_toml_matches_pruned_runtime_and_optional_groups() -> None:
     assert "pymupdf>=1.24.0,<2" in deps
     assert any(d.startswith("google-auth[requests]") for d in deps)
     assert any(d.startswith("psycopg[binary]") for d in deps)
+    assert any(d.startswith("psycopg-pool") for d in deps)
 
     optional = data["project"]["optional-dependencies"]
     assert "dev" in optional and "replay" in optional

@@ -1,65 +1,45 @@
-"""Level 4: Agentic RAG with Google ADK (real ``LlmAgent`` + ``InMemoryRunner``; tools over real data).
+"""Level 4: Agentic RAG with Google ADK — thin adapter over ``rag_composer.engines.adk``.
 
-Stages (spec §3), all emitted from inside this engine at the moment they happen (spec P1):
-
-* ``query_prep`` — Level 3 acronym expansions + element intent; handed to the agent as context.
-* ``agent_turn`` — ONE stage spanning the ADK loop. Every ADK event is forwarded immediately as an ``agent_turn`` SSE
-  event (``kind`` model | tool_call | tool_result, measured ``duration_ms``, tokens from ``usage_metadata``). Tools:
-  ``search_procurement_corpus`` (Level 3 retrieve + rerank), ``check_amendments`` (BigQuery ``amends_section``),
-  ``calculate_contract_pricing`` (AST-safe), ``verify_citations`` (claims ↔ cited chunks; one repair turn required).
-* ``synthesize`` — the ADK final response (no extra model call): model, tokens summed over turns, answer.
-* ``evaluate`` — owned by the evaluator; the judge sees every chunk the tools actually returned (deduped).
-
-Fail loud (spec P2): ADK/tool infrastructure errors, max turns, max tool calls per turn, timeout, a final answer
-without a tool-returned citation → ``stage_failed(agent_turn)`` → ``engine_error``. There is no procedural fallback.
+Subclasses ``rag_composer.engines.adk.AgenticRAGEngine`` via cooperative diamond MRO with
+``app.engines.base.BaseRAGEngine``, delegating citation resolution, verification summaries, final-answer claim
+re-checks, step conversion, cost accounting, tool registry binding, and ADK runtime execution to ``rag_composer``.
+Preserves ``ArenaSettings`` validation, ``DEMO_MODE=live|record`` gating, Level 3 acronym/element-intent
+``query_prep`` telemetry, ``InMemoryRunner`` / ``max_turns`` stage payloads, restricted-ACL
+``allow_empty_abstention=True`` citation resolution, and module-level monkeypatch seams (``get_genai_client``,
+``get_bigquery_client``, ``build_agent``).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-import re
+from dataclasses import replace
 import time
 from typing import Any
 
 from app.core.acl import CallerAccessContext, acl_stage_metadata
 from app.core.config import ArenaSettings
 from app.core.gcp_clients import get_bigquery_client, get_genai_client
-from app.core.models import AgentStep, Citation, DocumentChunk, EngineFlags, EngineResult, TokenUsage
-from app.core.models_catalog import ModelSpec, spec_for_settings_model
-from app.core.pricing import cost_from_usage, rank_cost_usd
+from app.core.models import Citation, DocumentChunk, EngineFlags, EngineResult, TokenUsage
+from app.core.models_catalog import ModelSpec
 from app.core.telemetry import BaseStageEmitter, StageEmitter
 from app.engines.agent_ledger import AgentLedger
 from app.engines.agent_runtime import (
-    MODEL_CALL_ATTEMPTS,
-    agent_instruction,
-    AgentLimits,
-    AgentOutcome,
-    AgentProtocolError,
-    build_agent,
-    ensure_agent_model,
-    run_agent,
+    AGENT_NAME, APP_NAME, MODEL_CALL_ATTEMPTS, AgentLimits, AgentOutcome,
+    agent_instruction, build_agent, ensure_agent_model, run_agent,
 )
 from app.engines.agent_tools import TOOL_NAMES, ToolDeps, build_tools
-from app.engines.agent_verify import check_claims
 from app.engines.base import BaseRAGEngine
+from app.engines.level1_naive import _resolve_arena_settings_and_model
 from app.engines.level2_hybrid import ACRONYM_EXPANSIONS
 from app.engines.level3_multimodal import ELEMENT_INTENT_KEYWORDS, L3PreparedQuery, Level3MultimodalEngine, prepare_l3_query
 from app.ingestion.uploads import check_workspace_id
+from rag_composer.engines.adk import (
+    AgenticConfig, AgenticRAGEngine as _SdkAgenticRAGEngine, DEFAULT_MAX_SEEN_CHUNKS as MAX_JUDGE_CHUNKS,
+    FINAL_ANSWER_SOURCE, ResolvedCitations, final_answer_check, ledger_to_agent_steps,
+    resolve_citations as _sdk_resolve_citations, verification_summary,
+)
 
-FINAL_ANSWER_SOURCE = "adk_final_response"
 MAX_CITATIONS = 10
-MAX_JUDGE_CHUNKS = 24
 DEADLINE_MARGIN_SECONDS = 2.0
-_CITED_LINE_RE = re.compile(r"^[ \t>*_`]*CITED_CHUNK_IDS\s*:\s*(.*)$", re.IGNORECASE | re.MULTILINE)
-_ID_SPLIT_RE = re.compile(r"[\s,;]+")
-
-
-@dataclass(frozen=True)
-class ResolvedCitations:
-    answer: str
-    chunks: tuple[DocumentChunk, ...]
-    rejected_ids: tuple[str, ...]
-    source: str  # "cited_chunk_ids_line" | "inline_chunk_ids"
 
 
 def resolve_citations(
@@ -69,53 +49,9 @@ def resolve_citations(
     allow_empty_abstention: bool = False,
 ) -> ResolvedCitations:
     """Citations = chunk ids the agent lists that a tool really returned this run (others are rejected, reported)."""
-    matches = list(_CITED_LINE_RE.finditer(final_text))
-    if matches:
-        listed = [t.strip("`[]()'\"") for t in _ID_SPLIT_RE.split(matches[-1].group(1)) if t.strip("`[]()'\"")]
-        answer = _CITED_LINE_RE.sub("", final_text).strip()
-        source = "cited_chunk_ids_line"
-    else:
-        listed = [c.chunk_id for c in ledger.chunks if c.chunk_id in final_text]
-        answer, source = final_text.strip(), "inline_chunk_ids"
-    listed = list(dict.fromkeys(listed))
-    valid = tuple(ledger.chunk(i) for i in listed if ledger.chunk(i) is not None)
-    rejected = tuple(i for i in listed if ledger.chunk(i) is None)
-    if not answer:
-        raise AgentProtocolError("final answer is empty after removing the CITED_CHUNK_IDS line")
-    if not valid:
-        normalized_listed = [item.lower() for item in listed]
-        if allow_empty_abstention and (not normalized_listed or all(item in {"none", "n/a", "null", "[]"} for item in normalized_listed)):
-            return ResolvedCitations(answer=answer, chunks=(), rejected_ids=(), source="acl_abstention")
-        raise AgentProtocolError(
-            f"final answer cites no chunk returned by a tool this run (listed: {listed[:10]}; source: {source})"
-        )
-    return ResolvedCitations(answer=answer, chunks=valid[:MAX_CITATIONS], rejected_ids=rejected, source=source)
-
-
-def verification_summary(ledger: AgentLedger) -> dict[str, Any]:
-    """unsupported_claims_before/after + repair_turns from the agent's own verify_citations calls."""
-    reports = ledger.verifications
-    if not reports:
-        return {"verify_calls": 0, "unsupported_claims_before": None, "unsupported_claims_after": None, "repair_turns": 0}
-    repairs = sum(1 for prev in reports[:-1] if prev.unsupported or prev.unknown_chunk_ids)
-    return {
-        "verify_calls": len(reports),
-        "unsupported_claims_before": len(reports[0].unsupported),
-        "unsupported_claims_after": len(reports[-1].unsupported),
-        "unknown_chunk_ids_before": len(reports[0].unknown_chunk_ids),
-        "unknown_chunk_ids_after": len(reports[-1].unknown_chunk_ids),
-        "unsupported_before_list": [c.text for c in reports[0].unsupported][:20],
-        "unsupported_after_list": [c.text for c in reports[-1].unsupported][:20],
-        "repair_turns": repairs,
-    }
-
-
-def final_answer_check(answer: str, cited: tuple[DocumentChunk, ...], ledger: AgentLedger) -> dict[str, Any]:
-    """Engine-side re-check of the FINAL answer with the same verifier (measurement only; the answer is not edited)."""
-    texts = [f"{c.content}\n{c.section_id or ''}\n{c.amends_section or ''}" for c in cited]
-    checks = check_claims(answer, texts, ledger.calc_values)
-    unsupported = [c.claim.text for c in checks if not c.supported_by]
-    return {"checked_claims": len(checks), "unsupported_claims": len(unsupported), "unsupported_list": unsupported[:20]}
+    return _sdk_resolve_citations(
+        final_text, ledger, allow_empty_abstention=allow_empty_abstention, max_citations=MAX_CITATIONS,
+    )
 
 
 def user_message(prepared: L3PreparedQuery, *, upload_scope: str | None = None) -> str:
@@ -144,7 +80,20 @@ def _layout_source(chunks: tuple[DocumentChunk, ...]) -> str:
     return "+".join(sources)
 
 
-class Level4AgenticEngine(BaseRAGEngine):
+def _to_sdk_config(settings: ArenaSettings, model: ModelSpec) -> AgenticConfig:
+    return AgenticConfig(
+        model=model.id, location=model.location or settings.vertex_genai_location, project_id=settings.gcp_project_id,
+        thinking_level=settings.agent_thinking_level.upper(),
+        max_tool_calls=settings.agent_max_turns * settings.agent_max_tool_calls_per_turn,
+        max_llm_calls=settings.agent_max_turns,
+        timeout_seconds=min(600.0, max(1.0, float(settings.query_timeout_seconds) - DEADLINE_MARGIN_SECONDS)),
+        app_name=APP_NAME, agent_name=AGENT_NAME,
+        system_instruction=agent_instruction(settings.agent_max_tool_calls_per_turn),
+        embedding_model=settings.multimodal_embedding_model,
+    )
+
+
+class Level4AgenticEngine(_SdkAgenticRAGEngine, BaseRAGEngine):
     """Level 4: Google ADK agent (Gemini) choosing among four real-data tools."""
 
     engine_id: str = "level4_agentic"
@@ -153,12 +102,12 @@ class Level4AgenticEngine(BaseRAGEngine):
     stages: tuple[str, ...] = ("query_prep", "agent_turn", "synthesize", "evaluate")
 
     def __init__(self, settings: ArenaSettings | None = None, *, synthesis_model: ModelSpec | None = None, retriever: Level3MultimodalEngine | None = None) -> None:
-        super().__init__(settings=settings)
-        if synthesis_model is not None and not isinstance(synthesis_model, ModelSpec):
-            raise TypeError("synthesis_model must be a ModelSpec or None")
-        self.synthesis_model: ModelSpec = synthesis_model or spec_for_settings_model(self.settings, self.settings.gemini_fast_model)
-        ensure_agent_model(self.synthesis_model)
-        self._retriever = retriever or Level3MultimodalEngine(settings=self.settings, synthesis_model=None)
+        resolved, model = _resolve_arena_settings_and_model(settings, synthesis_model)
+        ensure_agent_model(model)
+        self.settings: ArenaSettings = resolved
+        self.synthesis_model: ModelSpec = model
+        _SdkAgenticRAGEngine.__init__(self, _to_sdk_config(resolved, model), max_citations=MAX_CITATIONS, max_seen_chunks=MAX_JUDGE_CHUNKS)
+        self._retriever = retriever or Level3MultimodalEngine(settings=resolved, synthesis_model=None)
 
     def limits(self, budget_seconds: float) -> AgentLimits:
         return AgentLimits(
@@ -209,7 +158,8 @@ class Level4AgenticEngine(BaseRAGEngine):
         message = user_message(prepared, upload_scope=deps.upload_scope)
         limits = self.limits(deadline - time.monotonic())
         req = self._agent_request(message, limits)
-        if deps.caller_access is not None and deps.caller_access.is_restricted:
+        restricted = bool(deps.caller_access is not None and deps.caller_access.is_restricted)
+        if restricted:
             req.update(acl_stage_metadata(self.engine_id, deps.caller_access))
         async with self.stage(
             emitter, "agent_turn", label="ADK agent loop (tools)", service=f"Google ADK · Vertex AI · {self.synthesis_model.label}",
@@ -217,13 +167,9 @@ class Level4AgenticEngine(BaseRAGEngine):
         ) as ctx:
             agent = build_agent(self.synthesis_model, self.settings, build_tools(deps))
             outcome = await run_agent(agent, message, limits=limits, ledger=deps.ledger, emitter=emitter)
-            cites = resolve_citations(
-                outcome.final_text,
-                deps.ledger,
-                allow_empty_abstention=bool(deps.caller_access and deps.caller_access.is_restricted),
-            )
+            cites = resolve_citations(outcome.final_text, deps.ledger, allow_empty_abstention=restricted)
             payload = self._agent_payload(outcome, deps.ledger, cites)
-            if deps.caller_access is not None and deps.caller_access.is_restricted:
+            if restricted:
                 payload.update(acl_stage_metadata(self.engine_id, deps.caller_access))
             ctx.payload = payload
         return outcome, cites
@@ -242,22 +188,18 @@ class Level4AgenticEngine(BaseRAGEngine):
                 "turns": len(outcome.turns), "final_turn": {"turn_index": final.turn_index, "duration_ms": final.duration_ms, "tokens": final.tokens.to_dict()},
                 "final_answer_source": FINAL_ANSWER_SOURCE, "answer": answer,
             }
-        return TokenUsage(prompt_tokens=tokens.prompt, output_tokens=tokens.output, thinking_tokens=tokens.thinking,
-                          model=spec.id, embedding_model=self.settings.multimodal_embedding_model)
+        return outcome.token_usage(spec.id, embedding_model=self.settings.multimodal_embedding_model)
 
     def _result(self, cites: ResolvedCitations, ledger: AgentLedger, usage: TokenUsage, start: float, emitter: StageEmitter) -> EngineResult:
-        usage = TokenUsage(prompt_tokens=usage.prompt_tokens, output_tokens=usage.output_tokens, thinking_tokens=usage.thinking_tokens,
-                           embedding_tokens=ledger.usage.embedding_tokens, model=usage.model, embedding_model=usage.embedding_model)
-        steps = [AgentStep(step_number=i, tool_name=r.tool_name, tool_args=r.args, result_summary=r.summary, latency_ms=r.duration_ms)
-                 for i, r in enumerate(ledger.tool_records, start=1)]
+        usage = replace(usage, embedding_tokens=ledger.usage.embedding_tokens)
         citations: list[Citation] = (
             self.chunks_to_citations(list(cites.chunks), max_citations=len(cites.chunks)) if cites.chunks else []
         )
         return EngineResult(
             engine_id=self.engine_id, engine_label=self.engine_label, answer=cites.answer, citations=citations,
-            retrieved_chunks=list(ledger.chunks[:MAX_JUDGE_CHUNKS]), agent_steps=steps,
+            retrieved_chunks=list(ledger.chunks[:MAX_JUDGE_CHUNKS]), agent_steps=list(ledger_to_agent_steps(ledger)),
             latency_ms=max(1, int((time.perf_counter() - start) * 1000)),
-            cost_usd=round(cost_from_usage(usage, self.synthesis_model.id) + rank_cost_usd(ledger.usage.rank_billed_counts), 8),
+            cost_usd=self._compute_cost_usd(usage, ledger.usage.rank_billed_counts),
             stage_log=self.stage_log_of(emitter), usage=usage,
             flags=EngineFlags(reranker_used=ledger.usage.rank_billed_counts > 0, adk_runner_used=True, layout_source=_layout_source(ledger.chunks)),
         )
@@ -285,13 +227,8 @@ class Level4AgenticEngine(BaseRAGEngine):
         start, deadline = time.perf_counter(), time.monotonic() + self.settings.query_timeout_seconds - DEADLINE_MARGIN_SECONDS
         ledger = AgentLedger(run_id=emitter.run_id)
         deps = ToolDeps(
-            settings=self.settings,
-            retriever=self._retriever,
-            genai_client=get_genai_client(self.settings),
-            bq_client=get_bigquery_client(self.settings),
-            ledger=ledger,
-            upload_scope=upload_scope,
-            caller_access=caller_access,
+            settings=self.settings, retriever=self._retriever, genai_client=get_genai_client(self.settings),
+            bq_client=get_bigquery_client(self.settings), ledger=ledger, upload_scope=upload_scope, caller_access=caller_access,
         )
         prepared = await self._query_prep(cleaned, emitter, upload_scope=upload_scope)
         outcome, cites = await self._agent_turn(prepared, deps, emitter, deadline)

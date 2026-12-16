@@ -1,62 +1,48 @@
-"""Level 4 ADK tools over real data (no hardcoded ledgers, no defaults invented for the model).
+"""Level 4 ADK tools over real data — thin adapter over ``rag_composer.engines.adk``.
 
-``build_tools(deps)`` returns four async functions bound to one run's ``ToolDeps`` (closures; nothing global):
-
-* ``search_procurement_corpus`` — the Level 3 retrieve + rerank pipeline (``Level3MultimodalEngine.search_multimodal``:
-  gemini-embedding-2 multimodal → BigQuery RRF over tier 'multimodal' → Ranking API) returning the top chunks.
-* ``check_amendments`` — parameterized BigQuery lookup of AMENDMENT rows whose ``amends_section`` names the clause/CLIN,
-  latest amendment first, with the superseding text and effective date.
-* ``calculate_contract_pricing`` — AST-validated arithmetic (``agent_calculator``).
-* ``verify_citations`` — every numeric/clause claim of a draft checked against the cited chunks' text (``agent_verify``).
-
-Argument errors (bad ids, forbidden expressions) are returned to the model as ``{"status": "error"}`` results — visible
-in the ``agent_turn`` trace — so it can correct itself. Infrastructure errors (BigQuery, Vertex, Ranking API) propagate
-out of the ADK runner and fail the run loudly (spec P2). Every executed call is measured and recorded in the ledger.
+Delegates tool binding, invocation timing, ledger recording, ``ToolArgumentError`` / ``CalculatorError`` trapping,
+runtime-resolvable type hints, and closure-pinned ``caller_access`` / ``solicitation_filter`` isolation to
+``AgentToolRegistry`` and ``AgentToolDeps`` (plus ``rag_composer.tools.calculator`` and ``rag_composer.tools.verifier``).
+Preserves RAG Arena's procurement tool names/order, parameterized BigQuery SQL / Property Graph GQL amendment lookup,
+upload-workspace scope pinning, and monkeypatch seams (``run_amendment_query``, ``bq_client``, ``genai_client``,
+``retriever``). ``google.cloud.bigquery`` loads lazily inside ``run_amendment_query``.
 """
 
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import re
-import time
 from typing import Any, Awaitable, Callable, Optional
 
 from app.core.acl import CallerAccessContext
 from app.core.config import ArenaSettings
 from app.core.models import DocumentChunk
 from app.core.telemetry import NullStageEmitter
-from app.engines.agent_calculator import CalculatorError, evaluate_expression
-from app.engines.agent_ledger import AgentLedger, ToolRecord, bounded_summary
-from app.engines.agent_verify import MAX_DRAFT_CHARS, VerificationReport, check_claims
+from app.engines.agent_ledger import AgentLedger
 from app.engines.level1_naive import _row_bbox
-from app.engines.level3_multimodal import Level3MultimodalEngine, MultimodalSearch, authority_header
+from app.engines.level3_multimodal import MultimodalSearch, authority_header
 from app.ingestion.bq_graph import build_graph_amendment_lookup_gql
 from app.ingestion.bq_indexer import build_amendment_lookup_sql
 from app.ingestion.uploads import check_workspace_id
+from rag_composer.engines.adk import (
+    AMENDMENTS_TOOL, AgentToolDeps, AgentToolRegistry, MAX_CITED_IDS, MAX_QUERY_CHARS, MAX_TOOL_CHUNK_CHARS,
+    ToolArgumentError, ToolOutput,
+)
+from rag_composer.tools.calculator import evaluate_expression
+from rag_composer.tools.verifier import MAX_DRAFT_CHARS, VerificationReport, verify_against_chunks
 
-MAX_TOOL_CHUNK_CHARS = 2500
-MAX_QUERY_CHARS = 500
-MAX_CITED_IDS = 24
 ELEMENT_TYPES: tuple[str, ...] = ("narrative_text", "table", "diagram")
 _SOLICITATION_RE = re.compile(r"solicitation_\d{2}")
 _SECTION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9.\-_]{0,63}")
 SEARCH_TOOL = "search_procurement_corpus"
-AMENDMENTS_TOOL = "check_amendments"
 CALCULATOR_TOOL = "calculate_contract_pricing"
 VERIFY_TOOL = "verify_citations"
 TOOL_NAMES: tuple[str, ...] = (SEARCH_TOOL, AMENDMENTS_TOOL, CALCULATOR_TOOL, VERIFY_TOOL)
-
-
-class ToolArgumentError(ValueError):
-    """The model passed invalid arguments; reported back to the model as a tool error result."""
-
-
-@dataclass(frozen=True)
-class ToolOutput:
-    response: dict[str, Any]
-    summary: str
-    chunk_ids: tuple[str, ...] = ()
+_ALLOWED_TIER_PROFILES: tuple[str, ...] = (
+    "naive", "hybrid", "multimodal", "bigquery_graphrag", "vertex_ai_search",
+    "rag_engine", "cloudsql_pgvector", "alloydb_scann", "vertex_vector_v2",
+)
 
 
 @dataclass(frozen=True)
@@ -71,49 +57,13 @@ class ToolDeps:
     upload_scope: str | None = None
     tier_profile: str = "multimodal"
     caller_access: CallerAccessContext | None = None
-    sequence: list[int] = field(default_factory=lambda: [0])  # per-run call counter (ids when ADK gives none)
+    sequence: list[int] = field(default_factory=lambda: [0])  # per-run call counter (unique search sub-emitter ids)
 
     def __post_init__(self) -> None:
         if self.upload_scope is not None:
             check_workspace_id(self.upload_scope)
-        allowed_profiles = (
-            "naive",
-            "hybrid",
-            "multimodal",
-            "bigquery_graphrag",
-            "vertex_ai_search",
-            "rag_engine",
-            "cloudsql_pgvector",
-            "alloydb_scann",
-            "vertex_vector_v2",
-        )
-        if self.tier_profile not in allowed_profiles:
-            raise ValueError(f"tier_profile must be one of {allowed_profiles}, got {self.tier_profile!r}")
-
-
-# ---------------------------------------------------------------- shared invocation wrapper
-
-
-async def _invoke(
-    deps: ToolDeps, name: str, tool_context: Any, args: dict[str, Any], body: Callable[[], Awaitable[ToolOutput]]
-) -> dict[str, Any]:
-    """Run ``body``, measure it, record a ToolRecord; argument errors become an error result for the model."""
-    deps.sequence[0] += 1
-    seq = deps.sequence[0]
-    call_id = str(getattr(tool_context, "function_call_id", "") or f"{name}_{seq}")
-    t0 = time.perf_counter()
-    try:
-        out = await body()
-        status = "ok"
-    except (ToolArgumentError, CalculatorError) as exc:
-        out = ToolOutput(response={"status": "error", "error": str(exc)}, summary=f"argument error: {exc}")
-        status = "error"
-    duration_ms = max(0, int((time.perf_counter() - t0) * 1000))
-    deps.ledger.record_tool(
-        ToolRecord(call_id=call_id, tool_name=name, args=args, summary=bounded_summary(out.summary),
-                   duration_ms=duration_ms, status=status, chunk_ids=out.chunk_ids, seq=seq)
-    )
-    return out.response
+        if self.tier_profile not in _ALLOWED_TIER_PROFILES:
+            raise ValueError(f"tier_profile must be one of {_ALLOWED_TIER_PROFILES}, got {self.tier_profile!r}")
 
 
 def _chunk_view(chunk: DocumentChunk) -> dict[str, Any]:
@@ -126,6 +76,16 @@ def _chunk_view(chunk: DocumentChunk) -> dict[str, Any]:
     }
 
 
+def _check_upload_scope(solicitation_id: Any, upload_scope: str) -> str:
+    pinned = check_workspace_id(upload_scope)
+    sol = (solicitation_id or "").strip() if isinstance(solicitation_id, str) or solicitation_id is None else None
+    if sol is None or (sol and sol != pinned):
+        raise ToolArgumentError(
+            f"this run is scoped to upload workspace {pinned}; cross-scope solicitation_id {solicitation_id!r} is forbidden"
+        )
+    return pinned
+
+
 # ---------------------------------------------------------------- search_procurement_corpus
 
 
@@ -134,17 +94,12 @@ def validate_search_args(
 ) -> tuple[str, str | None, tuple[str, ...]]:
     if not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY_CHARS:
         raise ToolArgumentError(f"query must be a non-empty string of at most {MAX_QUERY_CHARS} characters")
-    sol = (solicitation_id or "").strip() if isinstance(solicitation_id, str) or solicitation_id is None else None
     types_in = element_types or []
     if not isinstance(types_in, list) or len(types_in) > len(ELEMENT_TYPES) or any(t not in ELEMENT_TYPES for t in types_in):
         raise ToolArgumentError(f"element_types must be a list drawn from {list(ELEMENT_TYPES)}")
     if upload_scope is not None:
-        pinned = check_workspace_id(upload_scope)
-        if sol is None or (sol and sol != pinned):
-            raise ToolArgumentError(
-                f"this run is scoped to upload workspace {pinned}; cross-scope solicitation_id {solicitation_id!r} is forbidden"
-            )
-        return query.strip(), pinned, tuple(types_in)
+        return query.strip(), _check_upload_scope(solicitation_id, upload_scope), tuple(types_in)
+    sol = (solicitation_id or "").strip() if isinstance(solicitation_id, str) or solicitation_id is None else None
     if sol is None or (sol and not _SOLICITATION_RE.fullmatch(sol)):
         raise ToolArgumentError("solicitation_id must be empty or look like 'solicitation_01'")
     return query.strip(), sol or None, tuple(types_in)
@@ -161,21 +116,15 @@ def _search_summary(found: MultimodalSearch) -> str:
 
 async def run_search(deps: ToolDeps, query: Any, solicitation_id: Any, element_types: Any) -> ToolOutput:
     q, sol, types_ = validate_search_args(query, solicitation_id, element_types, upload_scope=deps.upload_scope)
+    deps.sequence[0] += 1
     emitter = NullStageEmitter(run_id=f"{deps.ledger.run_id}_search{deps.sequence[0]}", engine="level3_multimodal")
+    search_kw: dict[str, Any] = {
+        "solicitation_filter": sol, "element_types": types_,
+        "genai_client": deps.genai_client, "bq_client": deps.bq_client, "emitter": emitter,
+    }
     if deps.caller_access is not None and deps.caller_access.is_restricted:
-        found = await deps.retriever.search_multimodal(
-            q,
-            solicitation_filter=sol,
-            element_types=types_,
-            genai_client=deps.genai_client,
-            bq_client=deps.bq_client,
-            emitter=emitter,
-            caller_access=deps.caller_access,
-        )
-    else:
-        found = await deps.retriever.search_multimodal(
-            q, solicitation_filter=sol, element_types=types_, genai_client=deps.genai_client, bq_client=deps.bq_client, emitter=emitter
-        )
+        search_kw["caller_access"] = deps.caller_access
+    found = await deps.retriever.search_multimodal(q, **search_kw)
     retrieve = found.stage_payload("retrieve")
     deps.ledger.add_usage(
         embedding_tokens=found.embedding_tokens, rank_counts=found.rank_billed_counts,
@@ -201,13 +150,7 @@ def validate_amendment_args(
     if not isinstance(section_or_clin_id, str) or not _SECTION_RE.fullmatch(section_or_clin_id.strip()):
         raise ToolArgumentError("section_or_clin_id must be a clause or CLIN id such as 'CLIN-0004-AB' or 'SEC-4.2.1'")
     if upload_scope is not None:
-        pinned = check_workspace_id(upload_scope)
-        sol = (solicitation_id or "").strip() if isinstance(solicitation_id, str) or solicitation_id is None else None
-        if sol is None or (sol and sol != pinned):
-            raise ToolArgumentError(
-                f"this run is scoped to upload workspace {pinned}; cross-scope solicitation_id {solicitation_id!r} is forbidden"
-            )
-        return pinned, section_or_clin_id.strip()
+        return _check_upload_scope(solicitation_id, upload_scope), section_or_clin_id.strip()
     if not isinstance(solicitation_id, str) or not _SOLICITATION_RE.fullmatch(solicitation_id.strip()):
         raise ToolArgumentError("solicitation_id must look like 'solicitation_01' (use the solicitation_id of a search result)")
     return solicitation_id.strip(), section_or_clin_id.strip()
@@ -267,49 +210,22 @@ async def run_check_amendments(deps: ToolDeps, solicitation_id: Any, section_or_
     restricted = bool(deps.caller_access and deps.caller_access.is_restricted)
     caller_groups = deps.caller_access.effective_groups if restricted and deps.caller_access is not None else None
     bq_tier = "multimodal" if deps.tier_profile == "bigquery_graphrag" else deps.tier_profile
-    use_graph = (
-        deps.upload_scope is None
-        and bq_tier == "multimodal"
-        and bool((getattr(s, "bq_graph_name", "") or "").strip())
-    )
+    use_graph = deps.upload_scope is None and bq_tier == "multimodal" and bool((getattr(s, "bq_graph_name", "") or "").strip())
     if use_graph:
-        sql = build_graph_amendment_lookup_gql(
-            s.gcp_project_id,
-            s.bq_dataset,
-            s.bq_table,
-            s.bq_graph_name,
-            include_acl_filter=restricted,
-        )
+        sql = build_graph_amendment_lookup_gql(s.gcp_project_id, s.bq_dataset, s.bq_table, s.bq_graph_name, include_acl_filter=restricted)
         query_engine = "bigquery_property_graph_gql"
     else:
-        sql = build_amendment_lookup_sql(
-            s.gcp_project_id,
-            s.bq_dataset,
-            s.bq_table,
-            tier_profile=bq_tier,
-            include_acl_filter=restricted,
-        )
+        sql = build_amendment_lookup_sql(s.gcp_project_id, s.bq_dataset, s.bq_table, tier_profile=bq_tier, include_acl_filter=restricted)
         query_engine = "bigquery_sql"
-    if caller_groups:
-        rows, stats = await asyncio.to_thread(
-            run_amendment_query,
-            deps.bq_client,
-            sql,
-            sol,
-            section,
-            s.query_timeout_seconds,
-            caller_groups=caller_groups,
-        )
-    else:
-        rows, stats = await asyncio.to_thread(run_amendment_query, deps.bq_client, sql, sol, section, s.query_timeout_seconds)
+    query_kw: dict[str, Any] = {"caller_groups": caller_groups} if caller_groups else {}
+    rows, stats = await asyncio.to_thread(run_amendment_query, deps.bq_client, sql, sol, section, s.query_timeout_seconds, **query_kw)
     chunks = [amendment_row_to_chunk(r, tier_profile=bq_tier) for r in rows]
     deps.ledger.add_usage(bq_bytes=stats["bytes_processed"], bq_jobs=1)
     ids = deps.ledger.register_chunks(chunks)
     views = [_amendment_view(c) for c in chunks]
     response = {
         "status": "ok", "solicitation_id": sol, "section_or_clin_id": section, "has_amendment": bool(chunks),
-        "governing_amendment": views[0] if views else None, "amendments": views,
-        "query_engine": query_engine,
+        "governing_amendment": views[0] if views else None, "amendments": views, "query_engine": query_engine,
     }
     if chunks:
         g = chunks[0]
@@ -333,15 +249,7 @@ def verify_draft(ledger: AgentLedger, draft_answer: Any, cited_chunk_ids: Any) -
         raise ToolArgumentError(f"draft_answer must be a non-empty string of at most {MAX_DRAFT_CHARS} characters")
     if not isinstance(cited_chunk_ids, list) or not cited_chunk_ids or len(cited_chunk_ids) > MAX_CITED_IDS:
         raise ToolArgumentError(f"cited_chunk_ids must be a non-empty list of at most {MAX_CITED_IDS} chunk ids")
-    ids = tuple(dict.fromkeys(str(c).strip() for c in cited_chunk_ids if str(c).strip()))
-    known = tuple(i for i in ids if ledger.chunk(i) is not None)
-    unknown = tuple(i for i in ids if ledger.chunk(i) is None)
-    texts = []
-    for cid in known:
-        ch = ledger.chunk(cid)
-        texts.append(f"{ch.content}\n{ch.section_id or ''}\n{ch.amends_section or ''}")
-    checks = check_claims(draft_answer, texts, ledger.calc_values)
-    return VerificationReport(checks=checks, unknown_chunk_ids=unknown, cited_chunk_ids=known)
+    return verify_against_chunks(draft_answer, ledger.chunks, cited_chunk_ids, calculator_values=ledger.calc_values)
 
 
 async def run_verify(deps: ToolDeps, draft_answer: Any, cited_chunk_ids: Any) -> ToolOutput:
@@ -355,7 +263,7 @@ async def run_verify(deps: ToolDeps, draft_answer: Any, cited_chunk_ids: Any) ->
     return ToolOutput(response=report.to_dict(), summary=summary)
 
 
-# ---------------------------------------------------------------- ADK-facing functions
+# ---------------------------------------------------------------- ADK-facing functions (via AgentToolRegistry)
 
 
 def build_tools(
@@ -367,9 +275,15 @@ def build_tools(
     if not enabled_tools or any(t not in TOOL_NAMES for t in enabled_tools):
         raise ValueError(f"enabled_tools must be a non-empty subset of {TOOL_NAMES}, got {enabled_tools!r}")
 
+    def _pinned_deps(caller_access: Any, solicitation_filter: Any) -> ToolDeps:
+        if caller_access is deps.caller_access and solicitation_filter == deps.upload_scope:
+            return deps
+        return replace(deps, caller_access=caller_access, upload_scope=solicitation_filter)
+
     async def search_procurement_corpus(
-        query: str, solicitation_id: str = "", element_types: Optional[list[str]] = None, tool_context: Any = None
-    ) -> dict:
+        query: str, solicitation_id: str = "", element_types: Optional[list[str]] = None,
+        *, caller_access: Any = None, solicitation_filter: Any = None,
+    ) -> ToolOutput:
         """Search the procurement corpus (RFPs, SOWs, CLIN pricing tables, SLA matrices, architecture diagrams, amendments).
 
         Hybrid vector + keyword retrieval with a cross-encoder rerank; returns the top chunks with chunk_id, document,
@@ -381,30 +295,30 @@ def build_tools(
             solicitation_id: Optional filter such as 'solicitation_01'; empty searches all solicitations.
             element_types: Optional subset of ['narrative_text', 'table', 'diagram'] to keep.
         """
-        args = {"query": query, "solicitation_id": solicitation_id, "element_types": element_types}
-        return await _invoke(deps, SEARCH_TOOL, tool_context, args, lambda: run_search(deps, query, solicitation_id, element_types))
+        return await run_search(_pinned_deps(caller_access, solicitation_filter), query, solicitation_id, element_types)
 
-    async def check_amendments(solicitation_id: str, section_or_clin_id: str, tool_context: Any = None) -> dict:
+    async def check_amendments(
+        solicitation_id: str, section_or_clin_id: str,
+        *, caller_access: Any = None, solicitation_filter: Any = None,
+    ) -> ToolOutput:
         """Look up amendments that supersede a clause or CLIN (latest amendment first) with the superseding text.
 
         Args:
             solicitation_id: Solicitation of the clause, e.g. 'solicitation_01'.
             section_or_clin_id: Clause or CLIN identifier, e.g. 'CLIN-0004-AB', 'SEC-4.2.1', 'DATA-SLA-3.1'.
         """
-        args = {"solicitation_id": solicitation_id, "section_or_clin_id": section_or_clin_id}
-        return await _invoke(deps, AMENDMENTS_TOOL, tool_context, args, lambda: run_check_amendments(deps, solicitation_id, section_or_clin_id))
+        return await run_check_amendments(_pinned_deps(caller_access, solicitation_filter), solicitation_id, section_or_clin_id)
 
-    async def calculate_contract_pricing(expression: str, variables: Optional[dict[str, float]] = None, tool_context: Any = None) -> dict:
+    async def calculate_contract_pricing(expression: str, variables: Optional[dict[str, float]] = None) -> ToolOutput:
         """Evaluate contract arithmetic exactly: numbers, named variables, + - * / and parentheses only.
 
         Args:
             expression: Arithmetic such as 'hours * rate * (1 - discount)'.
             variables: Values for every name used in the expression, e.g. {'hours': 2000, 'rate': 245, 'discount': 0.05}.
         """
-        args = {"expression": expression, "variables": variables}
-        return await _invoke(deps, CALCULATOR_TOOL, tool_context, args, lambda: run_calculator(deps, expression, variables))
+        return await run_calculator(deps, expression, variables)
 
-    async def verify_citations(draft_answer: str, cited_chunk_ids: list[str], tool_context: Any = None) -> dict:
+    async def verify_citations(draft_answer: str, cited_chunk_ids: list[str]) -> ToolOutput:
         """Check every number and clause id in a draft answer against the text of the chunks it cites.
 
         Returns unsupported claims (not found in the cited chunks and not produced by calculate_contract_pricing) and
@@ -414,16 +328,13 @@ def build_tools(
             draft_answer: The full draft answer text.
             cited_chunk_ids: chunk_id values (from tool results) that support the draft.
         """
-        args = {"draft_answer": draft_answer, "cited_chunk_ids": cited_chunk_ids}
-        return await _invoke(deps, VERIFY_TOOL, tool_context, args, lambda: run_verify(deps, draft_answer, cited_chunk_ids))
+        return await run_verify(deps, draft_answer, cited_chunk_ids)
 
-    by_name = {
-        SEARCH_TOOL: search_procurement_corpus,
-        AMENDMENTS_TOOL: check_amendments,
-        CALCULATOR_TOOL: calculate_contract_pricing,
-        VERIFY_TOOL: verify_citations,
-    }
-    return [by_name[name] for name in TOOL_NAMES if name in enabled_tools]
+    registry = AgentToolRegistry()
+    for fn in (search_procurement_corpus, check_amendments, calculate_contract_pricing, verify_citations):
+        registry.register(fn, replace=True)
+    sdk_deps = AgentToolDeps(ledger=deps.ledger, caller_access=deps.caller_access, solicitation_filter=deps.upload_scope)
+    return registry.bind(sdk_deps, include_builtins=False, enabled_tools=[n for n in TOOL_NAMES if n in enabled_tools])
 
 
 __all__ = [

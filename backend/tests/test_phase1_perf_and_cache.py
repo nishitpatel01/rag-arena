@@ -122,44 +122,62 @@ def _make_recording(
 
 
 def test_recording_store_warm_cache_skips_json_reads_and_keeps_memory_under_500kib() -> None:
-    import app.core.acl  # noqa: F401 - exclude one-time module import from retained cache measurement
-
-    store = RecordingStore(_RECORDINGS)
-    # Prime once and immediately clear so one-time CPython 3.12 pathlib.PurePath._parse_path
-    # sys.intern() global hash-table resizes (~3.7 MiB single allocation when the process-wide
-    # interned-string dict crosses a 2^k bucket threshold) are excluded from the cold-cache delta.
-    store.list_recording_summaries()
-    clear_recording_summary_cache(_RECORDINGS)
-    gc.collect()
-
+    import subprocess
     import sys
 
-    before_modules = set(sys.modules)
-    tracemalloc.start()
-    try:
-        before_snap = tracemalloc.take_snapshot()
-        before_mem, _ = tracemalloc.get_traced_memory()
-        summaries = store.list_recording_summaries()
-        gc.collect()
-        after_mem, _ = tracemalloc.get_traced_memory()
-        after_snap = tracemalloc.take_snapshot() if (after_mem - before_mem) >= 500 * 1024 else None
-    finally:
-        tracemalloc.stop()
+    # Measure retained cold-cache memory in a fresh interpreter so tracemalloc (which only sees
+    # allocations made after start()) cannot misattribute a CPython 3.12 sys.intern() global
+    # PyDictKeysObject tombstone-resize (~3.7 MiB single allocation at pathlib.py:404 when
+    # replacing an earlier untracked 131k-slot table accumulated across prior pytest modules).
+    backend_dir = _PROJECT_ROOT / "backend"
+    probe = f"""
+import gc, json, sys, tracemalloc
+from pathlib import Path
+import app.core.acl  # noqa: F401
+from app.recording.store import RecordingStore, RecordingSummary, clear_recording_summary_cache
 
+rec_dir = Path({str(_RECORDINGS)!r})
+clear_recording_summary_cache(rec_dir)
+store = RecordingStore(rec_dir)
+gc.collect()
+
+tracemalloc.start()
+before_snap = tracemalloc.take_snapshot()
+before_mem, _ = tracemalloc.get_traced_memory()
+summaries = store.list_recording_summaries()
+gc.collect()
+after_mem, _ = tracemalloc.get_traced_memory()
+retained = after_mem - before_mem
+top = [str(s) for s in tracemalloc.take_snapshot().compare_to(before_snap, "lineno")[:15]] if retained >= 500 * 1024 else []
+tracemalloc.stop()
+
+assert len(summaries) >= 180
+assert all(isinstance(s, RecordingSummary) for s in summaries)
+assert not hasattr(summaries[0], "events")
+assert not hasattr(summaries[0], "retrieved_chunks")
+print(json.dumps({{"count": len(summaries), "retained_bytes": retained, "top": top}}))
+"""
+    existing_pp = os.environ.get("PYTHONPATH", "")
+    env = {**os.environ, "PYTHONPATH": f"{backend_dir}{os.pathsep}{existing_pp}" if existing_pp else str(backend_dir)}
+    proc = subprocess.run(
+        [sys.executable, "-c", probe],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+        check=False,
+    )
+    assert proc.returncode == 0, f"memory probe failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    measured = json.loads(proc.stdout.strip().splitlines()[-1])
+    retained_bytes = int(measured["retained_bytes"])
+    if retained_bytes >= 500 * 1024:
+        top = "\n  ".join(measured["top"])
+        raise AssertionError(f"Expected <500 KiB retained metadata, got {retained_bytes} bytes\ntop_allocs:\n  {top}")
+
+    clear_recording_summary_cache(_RECORDINGS)
+    store = RecordingStore(_RECORDINGS)
+    summaries = store.list_recording_summaries()
     assert len(summaries) >= 180
-    assert all(isinstance(s, RecordingSummary) for s in summaries)
-    assert not hasattr(summaries[0], "events")
-    assert not hasattr(summaries[0], "retrieved_chunks")
-    # Retain lightweight metadata only (<500 KiB RAM instead of ~60 MiB full Recording dicts).
-    retained_bytes = after_mem - before_mem
-    if retained_bytes >= 500 * 1024 and after_snap is not None:
-        top = "\n  ".join(str(s) for s in after_snap.compare_to(before_snap, "lineno")[:15])
-        added_mods = sorted(set(sys.modules) - before_modules)[:25]
-        threads = [(t.name, t.is_alive(), t.daemon) for t in threading.enumerate()]
-        raise AssertionError(
-            f"Expected <500 KiB retained metadata, got {retained_bytes} bytes\n"
-            f"added_modules={added_mods}\nthreads={threads}\ntop_allocs:\n  {top}"
-        )
 
     # Warm hits (even through freshly constructed RecordingStore instances, as in routes.py) must not re-read JSON.
     with patch.object(RecordingStore, "_read", side_effect=AssertionError("warm cache must not re-read JSON")):

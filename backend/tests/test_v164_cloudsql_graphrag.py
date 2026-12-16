@@ -129,6 +129,7 @@ class _FakePgCursor:
 class _FakePgConn:
     def __init__(self, seed_rows: list[dict[str, Any]], table: str = "document_chunks") -> None:
         self.seed_rows = seed_rows
+        self.autocommit = False
         self.table = table
         self.executed: list[tuple[str, Any]] = []
         self.committed = 0

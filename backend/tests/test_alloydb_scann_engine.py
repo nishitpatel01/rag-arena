@@ -133,6 +133,7 @@ class _FakeCursor:
 class _FakeConn:
     def __init__(self, rows: list[tuple[Any, ...]]) -> None:
         self.rows = rows
+        self.autocommit = False
         self.executed: list[tuple[str, Any]] = []
         self.committed = 0
         self.rolled_back = 0

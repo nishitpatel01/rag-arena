@@ -27,7 +27,7 @@ from app.engines.composable import _MODEL_ARMOR_MAX_CONCURRENCY, ComposableRAGEn
 from fakes import live_settings, run
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAVY_SDK_PREFIXES = ("google.genai", "psycopg", "google.adk", "google.cloud.bigquery")
+HEAVY_SDK_PREFIXES = ("google.genai", "psycopg", "psycopg_pool", "google.adk", "google.cloud.bigquery")
 LIVE_ENGINE_MODULES = tuple(meta.module_path for meta in _ENGINE_META.values())
 
 

@@ -235,6 +235,10 @@ Owner decisions: bucket auto-created by default with explicit permission / org-p
 - [x] **v1.6.5 — Full Gemini 4 Neon Standardization & Complete Live Neon Cohort (`$0/mo` standing idle)** — branch `v1.6.5/neon-standardization`:
   - [x] Removed retired mid-tier Gemini 4 model from backend, frontend UI, TCO advisor, recommender, configs, docs, tests, and recordings (`0` matches across entire repo and `frontend/dist`); defaulted synthesis, vision, and ADK recommendations to `gemini-4-neon` (`$3.00/$15.00`).
   - [x] Re-transcribed all 3 multimodal diagram rows live in BigQuery `document_chunks_v3` using `gemini-4-neon` + `gemini-embedding-2`, re-verified all 8 active catalog models (`data/model_verification.json`), and recorded `56` live Neon runs (`48` standing `gemini-4-neon__claude-opus-5-5` + `8` Neon-backed `vertex-rag-engine-grounded__claude-opus-5-5`; total spend `\$4.63`; `183` baseline + `10` ACL recordings).
+- [x] **v1.6.6 — Performance Overhaul & Standalone `rag-composer==0.2.1` PyPI SDK Adoption (`$0/mo` standing idle)** — PRs #38–#45 + release branch `v1.6.6/release`:
+  - [x] Phase 1 perf/hygiene (`PR #38`): lazy engine/SDK imports, `RecordingStore` leaf-mtime metadata cache, pooled HTTP/2 `http_client.py`, concurrent 3-metric `VertexEvalClient`, bounded parallel Model Armor screening, pruned lockfiles (`79` → `68` live pkgs, `15`-pkg `requirements-replay.lock`), 3-stage `Dockerfile` (`runtime-replay` + `runtime`), and lazy `TcoCalculatorPanel`.
+  - [x] Full `rag-composer` delegation (`PRs #39–#44`): delegated `45` backend modules (`core`, `tools`, `recording`, `clients`, `evaluation`, and all `engines` including lazy bounded `RlsConnectionPool` + live-only `psycopg-pool==3.3.4`), `-9,139` net LOC (`-6,753` net LOC overall since `v1.6.5`), fixing latent `TokenUsage` import on AlloyDB restricted-ACL zero-row path.
+  - [x] `rag-composer==0.2.1` bump (`PR #45`) + 6-way `1.6.6` release alignment (`547` backend tests across `59` files, `245` frontend tests across `31` suites).
 
 ---
 

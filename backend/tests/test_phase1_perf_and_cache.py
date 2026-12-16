@@ -128,12 +128,17 @@ def test_recording_store_warm_cache_skips_json_reads_and_keeps_memory_under_500k
     store = RecordingStore(_RECORDINGS)
     gc.collect()
 
+    import sys
+
+    before_modules = set(sys.modules)
     tracemalloc.start()
     try:
+        before_snap = tracemalloc.take_snapshot()
         before_mem, _ = tracemalloc.get_traced_memory()
         summaries = store.list_recording_summaries()
         gc.collect()
         after_mem, _ = tracemalloc.get_traced_memory()
+        after_snap = tracemalloc.take_snapshot() if (after_mem - before_mem) >= 500 * 1024 else None
     finally:
         tracemalloc.stop()
 
@@ -143,7 +148,14 @@ def test_recording_store_warm_cache_skips_json_reads_and_keeps_memory_under_500k
     assert not hasattr(summaries[0], "retrieved_chunks")
     # Retain lightweight metadata only (<500 KiB RAM instead of ~60 MiB full Recording dicts).
     retained_bytes = after_mem - before_mem
-    assert retained_bytes < 500 * 1024, f"Expected <500 KiB retained metadata, got {retained_bytes} bytes"
+    if retained_bytes >= 500 * 1024 and after_snap is not None:
+        top = "\n  ".join(str(s) for s in after_snap.compare_to(before_snap, "lineno")[:15])
+        added_mods = sorted(set(sys.modules) - before_modules)[:25]
+        threads = [(t.name, t.is_alive(), t.daemon) for t in threading.enumerate()]
+        raise AssertionError(
+            f"Expected <500 KiB retained metadata, got {retained_bytes} bytes\n"
+            f"added_modules={added_mods}\nthreads={threads}\ntop_allocs:\n  {top}"
+        )
 
     # Warm hits (even through freshly constructed RecordingStore instances, as in routes.py) must not re-read JSON.
     with patch.object(RecordingStore, "_read", side_effect=AssertionError("warm cache must not re-read JSON")):

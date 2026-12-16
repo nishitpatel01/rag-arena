@@ -10,6 +10,11 @@ class BaseRAGEngine(_BaseRAGEngine):
     """``rag_composer.BaseRAGEngine`` validated against ``ArenaSettings``."""
 
     def __init__(self, settings: ArenaSettings | None = None, *, config: object | None = None) -> None:
+        if settings is None and config is not None and isinstance(getattr(self, "settings", None), ArenaSettings):
+            # Cooperative diamond-MRO pass-through when a rag_composer engine subclass forwards its
+            # typed SDK config after the Arena subclass has already validated and bound self.settings.
+            super().__init__(config=config)
+            return
         raw = config if (settings is None and config is not None) else settings
         resolved = get_settings() if raw is None else raw
         if not isinstance(resolved, ArenaSettings):

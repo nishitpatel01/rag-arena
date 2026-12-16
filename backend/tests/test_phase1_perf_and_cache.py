@@ -124,8 +124,12 @@ def _make_recording(
 def test_recording_store_warm_cache_skips_json_reads_and_keeps_memory_under_500kib() -> None:
     import app.core.acl  # noqa: F401 - exclude one-time module import from retained cache measurement
 
-    clear_recording_summary_cache(_RECORDINGS)
     store = RecordingStore(_RECORDINGS)
+    # Prime once and immediately clear so one-time CPython 3.12 pathlib.PurePath._parse_path
+    # sys.intern() global hash-table resizes (~3.7 MiB single allocation when the process-wide
+    # interned-string dict crosses a 2^k bucket threshold) are excluded from the cold-cache delta.
+    store.list_recording_summaries()
+    clear_recording_summary_cache(_RECORDINGS)
     gc.collect()
 
     import sys
